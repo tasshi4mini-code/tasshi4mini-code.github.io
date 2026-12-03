@@ -296,6 +296,34 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
   .grid{grid-template-columns:1fr}
   .ext{margin-left:0}
 }
+
+/* ---- 設備保全予定表 ---- */
+#hzPage{position:relative;flex:1 1 auto;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}#hzPage[hidden]{display:none}
+.hztool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.hztool button{min-height:42px;padding:0 14px;border-radius:10px;font-weight:bold}
+.hztool .pri{background:#00695c;color:#fff;border:0}.hztool .qt{background:#fff;color:#00695c;border:2px solid #00695c}
+.hzsec{background:#fff;border-radius:14px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.hzsec h3{margin:0 0 8px;border-left:5px solid #00695c;padding-left:8px;font-size:17px}
+.hzsoon{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hzchip{border:1px solid #80cbc4;background:#e0f2f1;color:#004d40;border-radius:999px;padding:6px 12px;font-size:14px}.hzchip.ov{background:#ffebee;border-color:#ef9a9a;color:#b71c1c}
+.hzbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:190px}.hzbar{display:flex;flex-direction:column;align-items:center;height:100%}
+.hzbar .v{font-size:11px;white-space:nowrap;height:16px}.hzbar .b{flex:1;width:70%;display:flex;flex-direction:column-reverse;background:#f5f7fa;border-radius:4px;overflow:hidden}
+.hzbar .b i{display:block;width:100%}.hzbar .b i.d{background:#43a047}.hzbar .b i.p{background:#64b5f6}.hzbar .m{font-size:13px;font-weight:bold}.hzbar.now .m{color:#00695c;text-decoration:underline}
+.lgp,.lgd{display:inline-block;width:12px;height:12px;border-radius:3px;background:#64b5f6;margin:0 4px 0 10px;vertical-align:middle}.lgd{background:#43a047}
+.hzt td,.hzt th{white-space:nowrap}.hzt .sx{position:sticky;left:0;background:#fff;z-index:1;text-align:left}.hzt .sx2{text-align:left;min-width:150px}.hzt tr.eqtop td{border-top:2px solid #80cbc4}
+.hzt th.now,.hzt td.now{background:#e0f2f1}.hzt td.hzc{min-width:44px;text-align:center}
+.hzname{border:0;background:none;color:#00695c;font-weight:bold;text-decoration:underline;font-size:15px;padding:0;cursor:pointer;text-align:left}
+.hzo{display:inline-block;min-width:34px;min-height:30px;margin:1px;border-radius:8px;border:2px solid #1e88e5;background:#e3f2fd;color:#0d47a1;font-weight:bold;font-size:13px;cursor:pointer}
+.hzo.done{border-color:#43a047;background:#e8f5e9;color:#1b5e20}.hzo.ov{border-color:#e53935;background:#ffebee;color:#b71c1c}
+dialog.hzdlg{border:0;border-radius:14px;padding:16px 18px;max-width:640px;width:94vw}dialog.hzdlg h3{margin:0 0 10px}
+.hzf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hzf label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#455a64}.hzf .w{grid-column:1/-1}
+.hzf input,.hzf select,.hzf textarea{font-size:16px;min-height:42px;border:2px solid #b0bec5;border-radius:8px;padding:0 8px}.hzf textarea{min-height:60px;padding:6px 8px}
+.hzseg{display:flex;gap:6px}.hzseg button{flex:1;min-height:42px;border-radius:10px;border:2px solid #00695c;background:#fff;color:#00695c;font-weight:bold}.hzseg button.on{background:#00695c;color:#fff}
+.hzdt{display:inline-flex;align-items:center;gap:4px;background:#e3f2fd;border-radius:999px;padding:4px 10px;margin:3px;font-weight:bold}.hzdt button{border:0;background:none;color:#b71c1c;font-size:14px}
+.hzbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.hzbtns button{min-height:44px;padding:0 18px;border-radius:10px}.hzbtns .pri{background:#00695c;color:#fff;border:0;font-weight:bold}
+.hzlog{font-size:13px;color:#1b5e20}
+#hzQC{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#hzQC button{border:2px solid #90a4ae;background:#fff;border-radius:10px;padding:6px 12px;text-align:left}#hzQC button.on{border-color:#00695c;background:#e0f2f1}#hzQC b{display:block;font-size:18px}#hzQC small{color:#5d6778}
+#hzQTxt{max-height:160px;overflow:auto;background:#f5f7fa;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap;margin-top:6px}
+.hzhome{background:#e0f2f1;border:2px solid #80cbc4;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}.hzhome[hidden]{display:none}.hzhome button{margin-left:6px;min-height:36px;border-radius:8px;border:1px solid #00695c;background:#fff;color:#00695c;font-weight:bold}
+body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameBox,body.phz .hztool,body.phz #monPage,body.phz #chkPage{display:none!important}
+@media print{ body.phz #hzPage{display:block!important;overflow:visible} .hzo{border-width:1px} }
 </style>
 </head>
 <body>
@@ -308,7 +336,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v31</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v33</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -322,6 +350,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
   <a class="ext" id="ext" href="#" target="_blank" rel="noopener">別のタブで開く ↗</a>
 </div>
 <div id="home">
+  <div class="hzhome" id="hzHomeBox" hidden></div>
   <div class="sum" id="sum"></div>
   <div class="chgbox" id="chgBox" hidden></div>
   <div class="runst" id="runSt" hidden></div>
@@ -349,6 +378,33 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
   ・すぐにやり直したいときは、パソコンのデスクトップ「日報Excel自動出力」の「整合性チェックを今すぐ.bat」をダブルクリックしてください。</div>
 </div></div>
 <div id="bsPage" hidden></div>
+<div id="hzPage" hidden>
+  <div class="hztool"><button id="hzPrev">◀ 3か月</button><b id="hzRange"></b><button id="hzNext">3か月 ▶</button><span style="flex:1"></span>
+    <button class="pri" id="hzAdd">＋ 項目を追加</button><button class="qt" id="hzQuote">📄 見積書を読み込む</button><button id="hzReload">最新にする</button><button id="hzPrint">🖨 印刷</button><span class="subt" id="hzStat"></span>
+    <input type="file" id="hzFile" accept=".pdf,.xlsx,.xlsm,.xls,.csv,.txt,image/*" hidden></div>
+  <div id="hzBody"></div>
+</div>
+<dialog class="hzdlg" id="dlgHz"><h3>保全項目</h3><div class="hzf">
+  <label>設備<select id="hzEq"></select></label><label>保全項目（何をするか）<input id="hzName" placeholder="例 築炉・ライナ交換・オイル交換"></label>
+  <div class="w"><div class="subt">予定の決め方</div><div class="hzseg" id="hzKind"><button data-k="cyc">周期で自動（○か月ごと など）</button><button data-k="man">日付を手で決める</button></div></div>
+  <div class="w" id="hzCyc"><div class="hzf"><label>周期<span style="display:flex;gap:6px"><input id="hzEvery" type="number" min="1" style="width:90px"><select id="hzUnit"><option value="d">日ごと</option><option value="w">週ごと</option><option value="m">か月ごと</option><option value="y">年ごと</option></select></span></label>
+    <label>はじめの予定日（基準日）<input type="date" id="hzStart"></label></div><div class="subt">実施を記録すると、その日から周期で次回の予定日を自動で出します</div></div>
+  <div class="w" id="hzMan"><div class="subt">予定日</div><div id="hzDateList"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="date" id="hzNewDate"><button id="hzAddDate">＋ 予定日を足す</button></div></div>
+  <label>1回の費用（円）<input id="hzCost" inputmode="numeric" placeholder="見積の金額"></label><label>業者<input id="hzVendor"></label>
+  <label class="w">メモ<textarea id="hzNote"></textarea></label><div class="w subt" id="hzQ"></div><div class="w" id="hzLogs"></div></div>
+  <div class="hzbtns"><button id="hzDel" style="color:#b71c1c;margin-right:auto">削除</button><button id="hzCancel">閉じる</button><button class="pri" id="hzSaveBtn">保存</button></div></dialog>
+<dialog class="hzdlg" id="dlgHzO"><h3 id="hzOT"></h3><div class="subt" id="hzOP"></div><div class="hzf" style="margin-top:8px">
+  <label>実施した日<input type="date" id="hzOD"></label><label>費用（円）<input id="hzOC" inputmode="numeric"></label><label>業者<input id="hzOV"></label><label>メモ<input id="hzOM"></label>
+  <label class="w">予定日を変える（日付を手で決める項目）<input type="date" id="hzOMoveD"></label></div>
+  <div class="hzbtns"><button id="hzOUndo" style="color:#b71c1c;margin-right:auto">実施の記録を取り消す</button><button id="hzOMove">予定日を変える</button><button id="hzOClose">閉じる</button><button class="pri" id="hzODone">✓ 実施を記録</button></div></dialog>
+<dialog class="hzdlg" id="dlgHzQ"><h3>📄 見積書の読み込み</h3><div class="subt"><b id="hzQF"></b>　<span id="hzQMsg"></span></div><div id="hzQC"></div>
+  <div class="hzf"><label>金額（円）<input id="hzQA" inputmode="numeric"></label><label>税<select id="hzQTax"><option>税抜</option><option>税込</option></select></label>
+  <label>業者<input id="hzQV"></label><label>見積日<input type="date" id="hzQD"></label><label>件名<input id="hzQS"></label><label>見積番号<input id="hzQNo"></label>
+  <label class="w">どの保全項目の見積？<select id="hzQItem"></select></label>
+  <label id="hzQNew" class="w">設備（新しい項目のとき）<select id="hzQEq"></select></label>
+  <label class="w">工事の予定日（日付を手で決める項目に足します）<input type="date" id="hzQWhen"></label></div>
+  <details><summary class="subt">読み取った文字を見る</summary><div id="hzQTxt"></div></details>
+  <div class="hzbtns"><button id="hzQCancel">閉じる</button><button class="pri" id="hzQSave">この金額で登録</button></div></dialog>
 <div id="hsPage" hidden><div id="hsNewBox"></div><div class="hswrap" hidden>
   <div class="hsbar"><input id="hsQ" placeholder="品番を入力（例 RD2331B　一部だけでも可）" autocapitalize="characters" autocomplete="off" spellcheck="false"><select id="hsPer"><option value="1">今月</option><option value="3" selected>3か月</option><option value="6">6か月</option><option value="12">12か月</option></select><button class="pri" id="hsGoOld">🔍 検索</button></div>
   <div class="subt">造型・注湯・ショット・検査の日報から、その品番を「いつ・どの号機で・何個」作り、いつ検査したかを出します。ロット（造型日）ごとのつながりも出します。</div>
@@ -421,6 +477,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
+  `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
   `<button class="pb ${st.tab==="bs"?"on":""}" data-t="bs" style="--c:#b71c1c">災害対応<small>訓練・記録</small></button>`+
   `<button class="pb ${st.tab==="qr"?"on":""}" data-t="qr" style="--c:#1565c0">QR・URL<small>配布用</small></button>`+
   `<button class="pb ${st.tab==="del"?"on":""}" data-t="del" style="--c:#c62828">日報の削除<small>管理者</small></button>`; }
@@ -428,14 +485,15 @@ let JUMP=null;   // 整合性チェックからとぶ先 {k,d,e,n}
 function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k){ q.set("jump",[JUMP.d,JUMP.e||"",JUMP.n||""].join("|")); JUMP=null; } if(p.eq){ q.set("equip",eq||st.eq[p.k]||p.eq[0]); if(p.date&&st.date!==ymd(new Date())) q.set("date",st.date); }
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ st.tab=k; save(); renderProcs();
-  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true;
+  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true;
+  if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
   if(k==="m4"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("m4Page").hidden=false; m4Open(); return; }
   if(k==="hs"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hsPage").hidden=false; hsNew(); return; }
   if(k==="bs"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("bsPage").hidden=false; if(window.__bousai) window.__bousai.records($("bsPage")); return; }
   if(k==="mon"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("monPage").hidden=false; mrOpen(); return; }
   if(k==="chk"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("chkPage").hidden=false; ckOpen(); return; }
   if(k==="qr"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("qrPage").hidden=false; renderQR(); return; }
-  if(k==="home"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=false; $("frame").src="about:blank"; loadStatus(); return; }
+  if(k==="home"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=false; $("frame").src="about:blank"; loadStatus(); hzHome().catch(()=>{}); return; }
   if(k==="del"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("delPage").hidden=false; delOpen(); return; }
   const p=P[k]; $("home").hidden=true; $("frameBox").hidden=false; $("sub").hidden=false;
   $("mode").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===st.mode));
@@ -653,7 +711,8 @@ const MR_SUM={
       const h=hin[r.hin]||(hin[r.hin]={n:r.name||"",t:0,ng:0,df:{}}); h.t+=t; h.ng+=n; MR_DEF.forEach(([k])=>{ const v=mrNum((r.d||{})[k])||0; if(v) h.df[k]=(h.df[k]||0)+v; }); });
     return {tot,ng,df,hin,lots,w:[String(d&&0||"")].filter(Boolean),span:mrSpan(ts),ev:mrEvents(mrItemsEv(j),d,"検査")}; },
   shot(j,d){ const wk=[], ts=[]; let n=0; (j.items||[]).filter(it=>it.type==="row").sort((a,b)=>(+a.ref)-(+b.ref)).forEach(it=>{ const r=it.raw||{}; if(!r.hin) return; n++; if(r.worker) wk.push(r.worker); ts.push(mrMin(r.st)); });
-    return {n,w:mrW(wk),span:mrSpan(ts),ev:mrEvents(mrItemsEv(j),d,"ショット")}; }
+    const hai=(j.items||[]).filter(it=>it.type==="hai"&&it.raw&&!it.raw.del&&it.raw.hin).map(it=>{ const h=it.raw; return {hin:h.hin,name:h.name||"",lot:h.lot||"",n:mrNum(h.n)||0,why:h.why||"",memo:h.memo||""}; });
+    return {n,w:mrW(wk),span:mrSpan(ts),ev:mrEvents(mrItemsEv(j),d,"ショット"),hai}; }
 };
 async function mrLoad(force){ if(MR.busy) return; MR.busy=true; const month=MR.month, box=$("mrBody");
   const R=mrRange(month); box.innerHTML=`<div class="mrwait">${R.label}：各工程の一覧を読み込んでいます…</div>`;
@@ -827,6 +886,15 @@ function mrRender(){ const D=MR.data, box=$("mrBody"); if(!D) return; const {mon
         const cell=n=>{ if(!n) return `<td class="hm0">－</td>`; const a=n/mx; return `<td class="hm" style="background:rgba(65,105,225,${(0.1+a*0.75).toFixed(2)});color:${a>0.55?"#fff":"#1c2333"}">${f0(n)}</td>`; };
         return `<div class="mrcap" style="margin-top:12px">不良の多い品番 × 不良の種類（個数。色が濃いほど多い）</div><div class="mrscroll"><table class="mrt mrhm"><thead><tr><th>品番</th>${C.map(([,l])=>`<th>${esc(l)}</th>`).join("")}${rest.length?"<th>その他</th>":""}<th>合計</th></tr></thead><tbody>`+
           H5.map(([k,v])=>`<tr><td style="text-align:left;white-space:nowrap">${esc(k)}</td>${C.map(([dk])=>cell((v.df||{})[dk]||0)).join("")}${rest.length?`<td>${f0(rest.reduce((a,[dk])=>a+((v.df||{})[dk]||0),0))||"－"}</td>`:""}<td><b>${f0(v.ng)}</b></td></tr>`).join("")+`</tbody></table></div>`; })():"")+`</section>`;
+  // ショットの廃却
+  { const HA=[]; res.filter(x=>x.k==="shot"&&x.s&&x.s.hai).forEach(x=>x.s.hai.forEach(o=>HA.push(Object.assign({d:x.d.date,eq:x.d.equip||""},o)))); const T=HA.reduce((a,o)=>a+o.n,0);
+    const W=["割れ","入れ干し","島落ち","落下品","その他"], byW={}, byH={}, byL={}; HA.forEach(o=>{ const w=o.why||"未入力"; byW[w]=(byW[w]||0)+o.n; const a=byH[o.hin]||(byH[o.hin]={n:0,c:0,name:o.name,w:{}}); a.n+=o.n; a.c++; a.w[w]=(a.w[w]||0)+o.n; const lk=o.hin+"|"+o.lot, b=byL[lk]||(byL[lk]={hin:o.hin,lot:o.lot,n:0,w:{}}); b.n+=o.n; b.w[w]=(b.w[w]||0)+o.n; });
+    const wl=[...W.filter(w=>byW[w]),...Object.keys(byW).filter(w=>!W.includes(w))], wtx=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${v}`).join("・");
+    h+=`<section class="mrsec"><h3>ショットの廃却</h3>`+(HA.length?`<div class="mtiles">`+tile("廃却 合計",f0(T)+" 個",`${HA.length} 件`)+wl.slice(0,4).map(w=>tile(w,f0(byW[w])+" 個",T?`${(byW[w]/T*100).toFixed(1)} %`:"")).join("")+`</div>`+
+      `<div class="mrg2"><div><div class="mrcap">品番ごと</div><table class="mrt"><thead><tr><th>品番</th><th>個数</th><th>件数</th><th>理由</th></tr></thead><tbody>`+Object.entries(byH).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td style="text-align:left">${esc(k)}${v.name?` <span class="subt">${esc(v.name)}</span>`:""}</td><td>${f0(v.n)}</td><td>${v.c}</td><td style="text-align:left">${wtx(v.w)}</td></tr>`).join("")+`<tr class="tot"><td>合計</td><td>${f0(T)}</td><td>${HA.length}</td><td></td></tr></tbody></table></div>`+
+      `<div><div class="mrcap">品番・ロットごと</div><table class="mrt"><thead><tr><th>品番</th><th>ロット</th><th>個数</th><th>理由</th></tr></thead><tbody>`+Object.values(byL).sort((a,b)=>b.n-a.n).map(v=>`<tr><td style="text-align:left">${esc(v.hin)}</td><td>${esc(v.lot||"－")}</td><td>${f0(v.n)}</td><td style="text-align:left">${wtx(v.w)}</td></tr>`).join("")+`</tbody></table></div></div>`+
+      `<div class="mrcap" style="margin-top:10px">記録の一覧</div><div class="mrscroll"><table class="mrt"><thead><tr><th>日付</th><th>設備</th><th>品番</th><th>ロット</th><th>個数</th><th>理由</th><th>メモ</th></tr></thead><tbody>`+HA.sort((a,b)=>a.d.localeCompare(b.d)).map(o=>`<tr><td>${md(o.d)}</td><td>${esc(o.eq)}</td><td style="text-align:left">${esc(o.hin)}</td><td>${esc(o.lot||"－")}</td><td>${o.n}</td><td>${esc(o.why||"未入力")}</td><td style="text-align:left">${esc(o.memo)}</td></tr>`).join("")+`</tbody></table></div>`
+      :`<div class="subt">廃却の記録はありません（ショット日報 v17 の「🗑 廃却記録」から入力できます）</div>`)+`</section>`; }
   // 異常報告
   h+=`<section class="mrsec"><h3>異常・変化点の報告</h3><table class="mrt"><thead><tr>${PN.map(p=>`<th>${p}</th>`).join("")}<th>4M変化点管理表</th><th>合計</th></tr></thead><tbody><tr>`+
     PN.map(p=>`<td>${evc[p]||0}</td>`).join("")+`<td>${hkN}${hkNg?`<div class="subt">処置まだ ${hkNg}</div>`:""}</td><td><b>${ev.length+hkN}</b></td></tr></tbody></table>`+
@@ -923,7 +991,7 @@ function mrRender(){ const D=MR.data, box=$("mrBody"); if(!D) return; const {mon
   setTimeout(()=>{ mrLink().catch(e=>{ const b=$("mrLink"); if(b) b.innerHTML=`<div class="subt">読み込めませんでした（${esc(e.message||e)}）</div>`; }); mrMold().catch(e=>{ const b=$("mrMold"); if(b) b.innerHTML=`<div class="subt">読み込めませんでした（${esc(e.message||e)}）</div>`; }); },0); const pi=$("mrPrice"); if(pi) pi.onchange=()=>{ LS.set("kanri:kwhPrice",+pi.value||0); mrRender(); }; }
 // ---- 月次実績の追加分：ほかの月の日報も読む（不良と前工程・模型の使用枚数）----
 const MR_LC={}, MR_MD={};
-const mrCK=(k,d)=>"kanri:mr10:"+k+"|"+d.date+"|"+(d.equip||"");
+const mrCK=(k,d)=>"kanri:"+(k==="shot"?"mr11":"mr10")+":"+k+"|"+d.date+"|"+(d.equip||"");   // ショットは廃却記録を足したので覚え直す
 // 月まとめ（Apps Script の「削除」ファイルに入っている monthData）。入っていなければ null → 1日ずつ読む
 // ---- 品番検索：造型・注湯・ショット・検査の日報から、品番ごとの生産・検査の履歴を出す ----
 const HS={q:"",per:3,busy:false,seq:0};
@@ -1007,6 +1075,152 @@ async function m4Send(){ const S=M4S.E.filter(e=>M4S.sel.has(e.key)); if(!S.leng
   $("m4Send").disabled=true;
   try{ for(let i=0;i<ops.length;i+=30) await postTo(P.henka,{ops:ops.slice(i,i+30)}); ops.forEach(o=>M4S.done[o.raw.src]={id:o.ref,m4:o.raw.m4}); M4S.sel.clear(); m4Render(); toastK(`${ops.length} 件を 4M変化点シートへ移動しました`); }
   catch(err){ toastK("移動できませんでした："+(err.message||err)); $("m4Send").disabled=false; } }
+// ---- 設備保全予定表：予定（周期で自動／日付を手で）・実施の記録・見積書の読み込み・毎月の費用 ----
+// データは溶解日報のスプレッドシート（_global｜hozen）に保存：全端末で共通
+const HZ_EQ=["溶解炉","2t保持炉","取鍋","造型機 1号機","造型機 2号機","混練機","砂処理設備","コンベア","ドラムショット","エプロンショット","集塵機","クレーン・ホイスト","コンプレッサー","その他"];
+const HZ_U={d:"日",w:"週",m:"か月",y:"年"};
+const HZ={items:{},loaded:false,busy:false,from:null,q:[],pend:null};
+const hzTile=(l,v,s)=>`<div class="mtile"><div class="ml1">${l}</div><div class="mv">${v}</div><div class="ml2">${s||""}</div></div>`;
+const hzYen=n=>n==null||n===""?"－":"¥"+Math.round(+n).toLocaleString();
+const hzMD=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";
+function hzAdd(d,n,u){ const x=new Date(d+"T00:00"); n=+n||0; if(u==="d") x.setDate(x.getDate()+n); else if(u==="w") x.setDate(x.getDate()+7*n); else if(u==="m"){ const dd=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+n); x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate())); } else if(u==="y") x.setFullYear(x.getFullYear()+n); return ymd(x); }
+function hzLive(){ return Object.values(HZ.items).filter(x=>!x.del); }
+function hzLastLog(it){ const L=(it.logs||[]).filter(l=>l.d).sort((a,b)=>a.d.localeCompare(b.d)); return L[L.length-1]||null; }
+// 予定の一覧（from〜to）：{it,d,done,log,over}
+function hzOcc(it,from,to){ const out=[], today=ymd(new Date()), logs=(it.logs||[]).filter(l=>l.d);
+  logs.forEach(l=>{ if(l.d>=from&&l.d<=to) out.push({it,d:l.d,plan:l.plan||l.d,done:true,log:l}); });
+  if(it.kind==="man"){ (it.dates||[]).forEach(d=>{ if(!d) return; if(logs.some(l=>(l.plan||l.d)===d)) return; if(d>=from&&d<=to||(d<from&&d<today)) out.push({it,d,plan:d,done:false,over:d<today}); }); }
+  else if(+it.every>0){ const last=hzLastLog(it); let n=last?hzAdd(last.d,it.every,it.unit):(it.start||today); let k=0;
+    if(n<today){ out.push({it,d:n,plan:n,done:false,over:true}); while(n<today&&k<2000){ n=hzAdd(n,it.every,it.unit); k++; } }   // 期限切れは1回だけ出して、あとは今日から先
+    while(n<=to&&k<2400){ if(n>=from) out.push({it,d:n,plan:n,done:false,over:false}); n=hzAdd(n,it.every,it.unit); k++; } }
+  return out; }
+function hzNext(it){ const today=ymd(new Date()); const o=hzOcc(it,today,hzAdd(today,3,"y")).filter(x=>!x.done).sort((a,b)=>a.d.localeCompare(b.d)); const ov=hzOcc(it,"2000-01-01",today).filter(x=>!x.done&&x.over); return ov[0]||o[0]||null; }
+// ---- 保存・読み込み ----
+async function hzLoad(force){ if(HZ.busy) return; HZ.busy=true;
+  try{ const c=await cfgOf(P.yokai); if(!c||!c.syncUrl) throw new Error("溶解日報の config.js の syncUrl が未設定");
+    const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"load",token:c.token||"",date:"_global",equip:"hozen"});
+    const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error");
+    (j.items||[]).forEach(x=>{ if(x.type!=="hz"||!x.raw) return; const o=HZ.items[x.ref]; if(HZ.q.some(q=>q.ref===x.ref)) return; if(!o||(+x.u||0)>=(o.u||0)) HZ.items[x.ref]=Object.assign({},x.raw,{id:x.ref,u:+x.u||x.raw.u||0}); });
+    HZ.loaded=true; LS.set("kanri:hz",HZ.items); }
+  catch(e){ HZ.err=String(e.message||e); } finally{ HZ.busy=false; } }
+function hzSave(it){ it.u=Date.now(); HZ.items[it.id]=it; LS.set("kanri:hz",HZ.items); const op={type:"hz",date:"_global",equip:"hozen",ref:it.id,u:it.u,raw:it}; HZ.q=HZ.q.filter(x=>x.ref!==it.id); HZ.q.push(op); hzFlush(); }
+async function hzFlush(){ if(HZ.flushing||!HZ.q.length) return; HZ.flushing=true; try{ while(HZ.q.length){ const b=HZ.q.slice(0,20); await postTo(P.yokai,{ops:b}); HZ.q=HZ.q.filter(x=>!b.includes(x)); } HZ.err=""; }catch(e){ HZ.err="保存できませんでした："+(e.message||e); toastK(HZ.err); } HZ.flushing=false; hzStat(); }
+function hzStat(){ const s=$("hzStat"); if(s) s.textContent=HZ.err?("⚠ "+HZ.err):(HZ.q.length?`送信中… ${HZ.q.length}件`:"保存済み（全端末で共通）"); }
+// ---- 画面 ----
+async function hzOpen(){ if(!HZ.from){ const t=new Date(); HZ.from=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`; }
+  if(!HZ.loaded){ HZ.items=LS.get("kanri:hz",{})||{}; hzRender(); await hzLoad(); } hzRender(); }
+function hzMonths(){ const out=[]; let [y,m]=HZ.from.split("-").map(Number); for(let i=0;i<12;i++){ out.push(`${y}-${String(m).padStart(2,"0")}`); m++; if(m>12){ m=1; y++; } } return out; }
+function hzRender(){ const box=$("hzBody"); if(!box) return; const M=hzMonths(), from=M[0]+"-01", to=hzAdd(hzAdd(M[11]+"-01",1,"m"),-1,"d"), today=ymd(new Date());
+  $("hzRange").textContent=`${M[0].replace(/^(\d+)-0?(\d+)$/,"$1年$2月")}〜${M[11].replace(/^(\d+)-0?(\d+)$/,"$1年$2月")}`;
+  const L=hzLive().sort((a,b)=>(HZ_EQ.indexOf(a.eq)<0?99:HZ_EQ.indexOf(a.eq))-(HZ_EQ.indexOf(b.eq)<0?99:HZ_EQ.indexOf(b.eq))||String(a.eq).localeCompare(String(b.eq))||String(a.name).localeCompare(String(b.name)));
+  const occ={}, cost={}, costP={}, costD={}; M.forEach(m=>{ cost[m]=0; costP[m]=0; costD[m]=0; });
+  const thisM0=today.slice(0,7), mOf=o=>(o.over&&o.d<from&&thisM0>=M[0]&&thisM0<=M[11])?thisM0:o.d.slice(0,7);   // 表示より前の期限切れは今月の欄に出す
+  L.forEach(it=>{ occ[it.id]=hzOcc(it,from,to); occ[it.id].forEach(o=>{ const m=mOf(o); if(!(m in cost)) return; const v=o.done?(o.log.cost!=null&&o.log.cost!==""?+o.log.cost:+it.cost||0):(+it.cost||0); cost[m]+=v; if(o.done) costD[m]+=v; else costP[m]+=v; }); });
+  const all=L.map(it=>({it,n:hzNext(it)})), over=all.filter(x=>x.n&&x.n.over), soon=all.filter(x=>x.n&&!x.n.over&&x.n.d<=hzAdd(today,14,"d")), thisM=today.slice(0,7);
+  const tot=M.reduce((a,m)=>a+cost[m],0), mx=Math.max(1,...M.map(m=>cost[m]));
+  let h=`<div class="mtiles">`+hzTile("期限切れ",`<span style="color:${over.length?"#c62828":"inherit"}">${over.length} 件</span>`,"予定日を過ぎて実施の記録がない")+hzTile("2週間以内の予定",soon.length+" 件",`${hzMD(today)}〜${hzMD(hzAdd(today,14,"d"))}`)+
+    hzTile("今月の費用",hzYen(cost[thisM]||0),cost[thisM]!=null?`予定 ${hzYen(costP[thisM])}・実施 ${hzYen(costD[thisM])}`:"表示の期間外")+hzTile("12か月の費用",hzYen(tot),`登録 ${L.length} 項目`)+`</div>`;
+  if(over.length||soon.length) h+=`<div class="hzsoon">`+[...over.map(x=>({...x,c:"ov"})),...soon.map(x=>({...x,c:""}))].map(x=>`<button class="hzchip ${x.c}" data-occ="${x.it.id}|${x.n.d}">${x.c?"⚠ 期限切れ ":""}<b>${hzMD(x.n.d)}</b> ${esc(x.it.eq)}・${esc(x.it.name)}${+x.it.cost?` <small>${hzYen(x.it.cost)}</small>`:""}</button>`).join("")+`</div>`;
+  h+=`<div class="hzsec"><h3>月ごとの保全費用（予定＋実施）</h3><div class="hzbars">`+M.map(m=>`<div class="hzbar ${m===thisM?"now":""}"><div class="v">${cost[m]?hzYen(cost[m]):""}</div><div class="b"><i class="p" style="height:${Math.round(costP[m]/mx*100)}%"></i><i class="d" style="height:${Math.round(costD[m]/mx*100)}%"></i></div><div class="m">${+m.slice(5)}月</div></div>`).join("")+`</div><div class="subt"><span class="lgp"></span>予定（1回の費用）　<span class="lgd"></span>実施（記録した費用）</div></div>`;
+  h+=`<div class="hzsec"><h3>保全予定表 <span class="subt">数字＝予定日（青）・✓＝実施済み（緑）・赤＝期限切れ。押すと実施の記録や予定日の変更ができます</span></h3>`;
+  if(!L.length) h+=`<div class="mrready"><b>まだ保全の項目がありません</b>「＋ 項目を追加」で設備と保全の内容・周期（または予定日）・費用を入れてください。見積書（PDF・Excel）から金額を読み込むこともできます。</div>`;
+  else{ h+=`<div class="mrscroll hzscroll"><table class="mrt hzt"><thead><tr><th class="sx">設備</th><th class="sx2">保全項目</th><th>予定の決め方</th><th>前回</th><th>次回</th><th>1回の費用</th>${M.map(m=>`<th class="${m===thisM?"now":""}">${+m.slice(5)}月${m.slice(5)==="01"||m===M[0]?`<div class="subt">${m.slice(0,4)}</div>`:""}</th>`).join("")}</tr></thead><tbody>`;
+    let pe=null; L.forEach(it=>{ const last=hzLastLog(it), nx=hzNext(it), O=occ[it.id];
+      h+=`<tr class="${pe!==it.eq?"eqtop":""}"><td class="sx">${pe!==it.eq?`<b>${esc(it.eq)}</b>`:""}</td><td class="sx2"><button class="hzname" data-edit="${it.id}">${esc(it.name)}</button>${it.vendor?`<div class="subt">${esc(it.vendor)}</div>`:""}${it.quote&&it.quote.name?`<div class="subt">📄 ${esc(it.quote.name)}</div>`:""}</td>`+
+        `<td>${it.kind==="man"?"日付を指定":`${it.every}${HZ_U[it.unit]||""}ごと`}</td><td>${last?hzMD(last.d):"－"}</td><td class="${nx&&nx.over?"ng":""}">${nx?hzMD(nx.d)+(nx.over?" ⚠":""):"－"}</td><td class="n">${+it.cost?hzYen(it.cost):"－"}</td>`+
+        M.map(m=>{ const os=O.filter(o=>mOf(o)===m); return `<td class="hzc ${m===thisM?"now":""}">${os.map(o=>`<button class="hzo ${o.done?"done":o.over?"ov":""}" data-occ="${it.id}|${o.plan}|${o.done?1:0}" title="${o.done?"実施 "+o.d:"予定 "+o.d}">${o.done?"✓":""}${+o.d.slice(8)}</button>`).join("")}</td>`; }).join("")+`</tr>`; pe=it.eq; });
+    h+=`<tr class="tot"><td class="sx" colspan="2">月の費用 合計</td><td colspan="4" class="n">${hzYen(tot)}</td>${M.map(m=>`<td class="n ${m===thisM?"now":""}">${cost[m]?Math.round(cost[m]/1000).toLocaleString()+"千":""}</td>`).join("")}</tr></tbody></table></div>`; }
+  h+=`</div>`; box.innerHTML=h; hzStat(); }
+// ---- 項目の追加・変更 ----
+function hzEdit(id){ const it=id?JSON.parse(JSON.stringify(HZ.items[id])):{id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:"",name:"",kind:"cyc",every:1,unit:"m",start:ymd(new Date()),dates:[],cost:"",vendor:"",note:"",logs:[]};
+  HZ.cur=it; const d=$("dlgHz");
+  $("hzEq").innerHTML=[...HZ_EQ,...(it.eq&&!HZ_EQ.includes(it.eq)?[it.eq]:[])].map(x=>`<option ${x===it.eq?"selected":""}>${esc(x)}</option>`).join("")+`<option value="__new">＋ ほかの設備を入れる</option>`; if(!it.eq) $("hzEq").value=HZ_EQ[0];
+  $("hzName").value=it.name||""; $("hzKind").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===it.kind));
+  $("hzEvery").value=it.every||1; $("hzUnit").value=it.unit||"m"; $("hzStart").value=it.start||""; $("hzCost").value=it.cost||""; $("hzVendor").value=it.vendor||""; $("hzNote").value=it.note||"";
+  hzDates(); hzKindShow(); $("hzDel").hidden=!id; $("hzLogs").innerHTML=(it.logs||[]).length?`<div class="subt">実施の記録</div>`+[...it.logs].sort((a,b)=>b.d.localeCompare(a.d)).map(l=>`<div class="hzlog">✓ ${hzMD(l.d)}（${l.d.slice(0,4)}）${l.cost!==""&&l.cost!=null?" "+hzYen(l.cost):""} ${esc(l.vendor||"")} ${esc(l.memo||"")}</div>`).join(""):"";
+  $("hzQ").innerHTML=it.quote&&it.quote.amount?`📄 見積書：${esc(it.quote.name||"")} ${esc(it.quote.vendor||"")} ${hzYen(it.quote.amount)}（${esc(it.quote.tax||"")}）${it.quote.date?" "+esc(it.quote.date):""}`:"";
+  d.showModal(); }
+function hzKindShow(){ const k=HZ.cur.kind; $("hzCyc").hidden=k!=="cyc"; $("hzMan").hidden=k!=="man"; }
+function hzDates(){ const D=(HZ.cur.dates||[]).slice().sort(); $("hzDateList").innerHTML=D.length?D.map(d=>`<span class="hzdt">${d}<button data-rmd="${d}">✕</button></span>`).join(""):`<span class="subt">予定日がありません</span>`; }
+$("hzKind").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; e.preventDefault(); HZ.cur.kind=b.dataset.k; $("hzKind").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); hzKindShow(); });
+$("hzAddDate").onclick=e=>{ e.preventDefault(); const v=$("hzNewDate").value; if(!v) return; HZ.cur.dates=[...new Set([...(HZ.cur.dates||[]),v])]; $("hzNewDate").value=""; hzDates(); };
+$("hzDateList").addEventListener("click",e=>{ const b=e.target.closest("[data-rmd]"); if(!b) return; e.preventDefault(); HZ.cur.dates=HZ.cur.dates.filter(d=>d!==b.dataset.rmd); hzDates(); });
+$("hzEq").onchange=()=>{ if($("hzEq").value!=="__new") return; const v=(prompt("設備の名前")||"").trim(); if(!v){ $("hzEq").value=HZ_EQ[0]; return; } const o=document.createElement("option"); o.textContent=v; $("hzEq").insertBefore(o,$("hzEq").lastChild); $("hzEq").value=v; };
+$("hzCancel").onclick=e=>{ e.preventDefault(); $("dlgHz").close(); };
+$("hzSaveBtn").onclick=e=>{ e.preventDefault(); const it=HZ.cur; it.eq=$("hzEq").value==="__new"?"その他":$("hzEq").value; it.name=$("hzName").value.trim(); it.every=Math.max(1,Math.round(+$("hzEvery").value||1)); it.unit=$("hzUnit").value; it.start=$("hzStart").value;
+  it.cost=$("hzCost").value.replace(/[^0-9]/g,""); it.vendor=$("hzVendor").value.trim(); it.note=$("hzNote").value.trim();
+  if(!it.name){ toastK("保全項目（何をするか）を入れてください"); return; } if(it.kind==="cyc"&&!it.start&&!hzLastLog(it)){ toastK("周期のときは、はじめの予定日（基準日）を入れてください"); return; } if(it.kind==="man"&&!(it.dates||[]).length){ toastK("予定日を1つ以上入れてください"); return; }
+  hzSave(it); $("dlgHz").close(); hzRender(); toastK("保存しました"); };
+$("hzDel").onclick=e=>{ e.preventDefault(); if(!confirm("この保全項目を削除しますか？（実施の記録も見えなくなります）")) return; const it=HZ.cur; it.del=true; hzSave(it); $("dlgHz").close(); hzRender(); };
+// ---- 実施の記録・予定日の変更 ----
+function hzOccOpen(id,plan,done){ const it=HZ.items[id]; if(!it) return; HZ.occ={id,plan,done:done==="1"}; const lg=(it.logs||[]).find(l=>(l.plan||l.d)===plan||l.d===plan);
+  $("hzOT").textContent=`${it.eq}・${it.name}`; $("hzOP").textContent=`予定日 ${plan}${it.kind==="cyc"?`（${it.every}${HZ_U[it.unit]}ごと）`:""}`;
+  $("hzOD").value=lg?lg.d:ymd(new Date())<plan?plan:ymd(new Date()); $("hzOC").value=lg?(lg.cost??""):(it.cost||""); $("hzOV").value=lg?(lg.vendor||""):(it.vendor||""); $("hzOM").value=lg?(lg.memo||""):"";
+  $("hzOUndo").hidden=!lg; $("hzOMove").hidden=!!lg||it.kind!=="man"; $("hzOMoveD").closest("label").hidden=$("hzOMove").hidden; $("hzOMoveD").value=plan; $("dlgHzO").showModal(); }
+$("hzOClose").onclick=e=>{ e.preventDefault(); $("dlgHzO").close(); };
+$("hzODone").onclick=e=>{ e.preventDefault(); const o=HZ.occ, it=HZ.items[o.id]; const d=$("hzOD").value; if(!d){ toastK("実施した日を入れてください"); return; }
+  it.logs=(it.logs||[]).filter(l=>(l.plan||l.d)!==o.plan); it.logs.push({d,plan:o.plan,cost:$("hzOC").value.replace(/[^0-9]/g,""),vendor:$("hzOV").value.trim(),memo:$("hzOM").value.trim(),at:Date.now()}); hzSave(it); $("dlgHzO").close(); hzRender(); toastK(`実施を記録しました（${hzMD(d)}）`+(it.kind==="cyc"?`。次回は ${hzMD(hzAdd(d,it.every,it.unit))}`:"")); };
+$("hzOUndo").onclick=e=>{ e.preventDefault(); const o=HZ.occ, it=HZ.items[o.id]; if(!confirm("この実施の記録を取り消しますか？")) return; it.logs=(it.logs||[]).filter(l=>(l.plan||l.d)!==o.plan&&l.d!==o.plan); hzSave(it); $("dlgHzO").close(); hzRender(); };
+$("hzOMove").onclick=e=>{ e.preventDefault(); const o=HZ.occ, it=HZ.items[o.id], v=$("hzOMoveD").value; if(!v) return; it.dates=[...new Set((it.dates||[]).map(d=>d===o.plan?v:d))]; hzSave(it); $("dlgHzO").close(); hzRender(); toastK(`予定日を ${hzMD(v)} に変えました`); };
+$("hzBody").addEventListener("click",e=>{ const ed=e.target.closest("[data-edit]"), oc=e.target.closest("[data-occ]"); if(ed){ hzEdit(ed.dataset.edit); return; } if(oc){ const [id,pl,dn]=oc.dataset.occ.split("|"); hzOccOpen(id,pl,dn||"0"); } });
+$("hzAdd").onclick=()=>hzEdit(null);
+$("hzPrev").onclick=()=>{ let [y,m]=HZ.from.split("-").map(Number); m-=3; while(m<1){ m+=12; y--; } HZ.from=`${y}-${String(m).padStart(2,"0")}`; hzRender(); };
+$("hzNext").onclick=()=>{ let [y,m]=HZ.from.split("-").map(Number); m+=3; while(m>12){ m-=12; y++; } HZ.from=`${y}-${String(m).padStart(2,"0")}`; hzRender(); };
+$("hzReload").onclick=async()=>{ await hzFlush(); await hzLoad(true); hzRender(); toastK("最新にしました"); };
+$("hzPrint").onclick=()=>{ document.body.classList.add("phz"); window.print(); setTimeout(()=>document.body.classList.remove("phz"),500); };
+// ---- 見積書の読み込み（PDF・Excel・CSV。文字の入ったPDFから金額を探す）----
+function hzLib(src){ return new Promise((res,rej)=>{ if(document.querySelector(`script[src="${src}"]`)){ res(); return; } const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error("読み込めませんでした："+src)); document.head.appendChild(s); }); }
+const HZ_PDF="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", HZ_PDFW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", HZ_XLSX="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+async function hzText(file){ const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
+  if(n.endsWith(".pdf")){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:buf}).promise; const lines=[];
+    for(let i=1;i<=Math.min(pdf.numPages,5);i++){ const pg=await pdf.getPage(i), tc=await pg.getTextContent(), rows={}; tc.items.forEach(t=>{ const y=Math.round(t.transform[5]/3)*3; (rows[y]=rows[y]||[]).push({x:t.transform[4],s:t.str}); });
+      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>lines.push(rows[y].sort((a,b)=>a.x-b.x).map(t=>t.s).join(" ").replace(/\s+/g," ").trim())); }
+    return lines.filter(Boolean); }
+  if(/\.(xlsx|xlsm|xls)$/.test(n)){ await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array"}); const lines=[]; wb.SheetNames.slice(0,3).forEach(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,blankrows:false}).forEach(row=>{ const l=(row||[]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()).join(" "); if(l) lines.push(l); })); return lines; }
+  if(/\.(csv|txt)$/.test(n)){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("�")) try{ t=new TextDecoder("shift_jis").decode(buf); }catch(e){} return t.split(/\r?\n/).map(l=>l.replace(/,/g," ").trim()).filter(Boolean); }
+  return null; }
+function hzParse(lines){ const z=s=>String(s).normalize("NFKC"); const L=lines.map(z), cand=[]; const amtRe=/[¥\\]?\s*(\d{1,3}(?:,\d{3})+|\d{4,})(?:\s*円|\s*-)?/g;
+  L.forEach((l,i)=>{ const key=/(御見積金額|お見積金額|見積金額|御見積合計|合計金額|総合計|総額|税込合計|合\s*計|小\s*計|消費税|税込|税抜)/.exec(l); if(!key) return; let m, src=l; const nx=L[i+1]||""; let found=false;
+    amtRe.lastIndex=0; while((m=amtRe.exec(src))){ const v=+m[1].replace(/,/g,""); if(v>=100){ cand.push({v,lab:key[1].replace(/\s/g,"")+(/税込/.test(l)&&!/税込/.test(key[1])?"（税込）":/税抜|税別/.test(l)&&!/税抜/.test(key[1])?"（税抜）":""),line:l}); found=true; } }
+    if(!found){ amtRe.lastIndex=0; while((m=amtRe.exec(nx))){ const v=+m[1].replace(/,/g,""); if(v>=100) cand.push({v,lab:key[1].replace(/\s/g,""),line:l+" / "+nx}); } } });
+  const uniq=[]; cand.forEach(c=>{ if(!uniq.some(u=>u.v===c.v&&u.lab===c.lab)) uniq.push(c); });
+  const pri=c=>/御見積金額|お見積金額|見積金額|御見積合計/.test(c.lab)?0:/税込|総合計|総額|合計金額/.test(c.lab)?1:/合計/.test(c.lab)?2:/小計|税抜/.test(c.lab)?3:9;
+  uniq.sort((a,b)=>pri(a)-pri(b)||b.v-a.v); const best=uniq.find(c=>c.lab!=="消費税")||null;
+  // 小計＋消費税＝この金額 なら税込
+  const sb=uniq.find(c=>/小計|税抜/.test(c.lab)), tx=uniq.find(c=>c.lab==="消費税"); if(best&&sb&&tx&&Math.abs(sb.v+tx.v-best.v)<=1&&!/税込|税抜/.test(best.lab)) best.lab+="（税込）";
+  let all=[]; L.forEach(l=>{ let m; amtRe.lastIndex=0; while((m=amtRe.exec(l))){ const v=+m[1].replace(/,/g,""); if(v>=1000&&!/^(19|20)\d{2}$/.test(String(v))) all.push(v); } });
+  const ven=(L.find(l=>/(株式会社|有限会社|\(株\)|\(有\)|合同会社)/.test(l)&&!/御中|様/.test(l))||"").replace(/(TEL|FAX|〒).*/i,"").trim().slice(0,40);
+  const dm=L.map(l=>/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/.exec(l)||(/令和\s*(\d+)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/.exec(l))).find(Boolean); let date="";
+  if(dm){ const y=dm[1].length===4?+dm[1]:2018+(+dm[1]); date=`${y}-${String(dm[2]).padStart(2,"0")}-${String(dm[3]).padStart(2,"0")}`; }
+  const sub=((L.map(l=>/(件\s*名|工\s*事\s*名|品\s*名|御見積件名)\s*[:：]?\s*(.+)/.exec(l)).find(Boolean)||[])[2]||"").trim().slice(0,60);
+  const no=((L.map(l=>/(見積\s*(?:No|番号|NO|№)\.?)\s*[:：]?\s*([A-Za-z0-9\-]+)/.exec(l)).find(Boolean)||[])[2]||"");
+  return {cand:uniq.slice(0,8),best,max:all.length?Math.max(...all):null,vendor:ven,date,subject:sub,no}; }
+$("hzQuote").onclick=()=>$("hzFile").click();
+$("hzFile").onchange=async()=>{ const f=$("hzFile").files[0]; $("hzFile").value=""; if(!f) return; const d=$("dlgHzQ"); $("hzQF").textContent=f.name; $("hzQMsg").textContent="読み込んでいます…"; $("hzQC").innerHTML=""; $("hzQTxt").textContent=""; d.showModal();
+  let lines=null; try{ lines=await hzText(f); }catch(e){ $("hzQMsg").textContent="読み込めませんでした："+(e.message||e)+"（金額を手で入れてください）"; }
+  const r=lines&&lines.length?hzParse(lines):{cand:[],best:null,max:null,vendor:"",date:"",subject:"",no:""};
+  if(lines&&!lines.length) $("hzQMsg").textContent="文字が読めないファイルです（スキャンした画像のPDFなど）。金額を手で入れてください";
+  else if(lines) $("hzQMsg").textContent=r.best?`金額の候補を見つけました。正しい金額を選んでください`:"金額が見つかりませんでした。手で入れてください";
+  else if(!/\.(pdf|xlsx|xlsm|xls|csv|txt)$/i.test(f.name)) $("hzQMsg").textContent="画像などは文字を読めません。金額を手で入れてください";
+  HZ.pend={name:f.name,...r};
+  $("hzQC").innerHTML=r.cand.map(c=>`<button data-qv="${c.v}" data-ql="${esc(c.lab)}" class="${r.best&&c===r.best?"on":""}"><b>${hzYen(c.v)}</b><small>${esc(c.lab)}</small></button>`).join("")+(r.max&&!r.cand.some(c=>c.v===r.max)?`<button data-qv="${r.max}" data-ql="いちばん大きい金額"><b>${hzYen(r.max)}</b><small>いちばん大きい金額</small></button>`:"");
+  $("hzQA").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"; $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
+  $("hzQTxt").textContent=(lines||[]).slice(0,80).join("\n");
+  $("hzQItem").innerHTML=`<option value="__new">＋ 新しい保全項目にする</option>`+hzLive().map(it=>`<option value="${it.id}">${esc(it.eq)}・${esc(it.name)}</option>`).join(""); $("hzQEq").innerHTML=HZ_EQ.map(x=>`<option>${esc(x)}</option>`).join(""); $("hzQWhen").value=""; hzQItemShow(); };
+function hzQItemShow(){ const nw=$("hzQItem").value==="__new"; $("hzQNew").hidden=!nw; }
+$("hzQItem").onchange=hzQItemShow;
+$("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
+$("hzQCancel").onclick=e=>{ e.preventDefault(); $("dlgHzQ").close(); };
+$("hzQSave").onclick=e=>{ e.preventDefault(); const a=+String($("hzQA").value).replace(/[^0-9]/g,""); if(!a){ toastK("金額を入れてください"); return; }
+  const q={name:HZ.pend.name,amount:a,tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,subject:$("hzQS").value.trim(),no:$("hzQNo").value.trim(),at:Date.now()}, when=$("hzQWhen").value;
+  let it; if($("hzQItem").value==="__new"){ if(!when){ toastK("工事の予定日を入れてください"); return; } it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzQEq").value,name:q.subject||$("hzQS").value.trim()||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(a),vendor:q.vendor,note:"",logs:[],quote:q}; }
+  else{ it=HZ.items[$("hzQItem").value]; it.cost=String(a); it.quote=q; if(q.vendor&&!it.vendor) it.vendor=q.vendor; if(when){ if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; } }
+  hzSave(it); $("dlgHzQ").close(); hzRender(); toastK(`見積 ${hzYen(a)}（${q.tax}）を「${it.name}」の1回の費用にしました`); };
+// ホーム画面：期限切れ・2週間以内の予定を知らせる
+async function hzHome(){ const b=$("hzHomeBox"); if(!b) return; if(!HZ.loaded){ HZ.items=LS.get("kanri:hz",{})||{}; await hzLoad(); } const today=ymd(new Date()); const A=hzLive().map(it=>({it,n:hzNext(it)})).filter(x=>x.n), ov=A.filter(x=>x.n.over), sn=A.filter(x=>!x.n.over&&x.n.d<=hzAdd(today,14,"d"));
+  b.hidden=!(ov.length||sn.length); b.innerHTML=`🔧 設備保全：${ov.length?`<b style="color:#c62828">期限切れ ${ov.length} 件</b>　`:""}${sn.length?`2週間以内 ${sn.length} 件（${sn.slice(0,3).map(x=>`${hzMD(x.n.d)} ${esc(x.it.name)}`).join("、")}${sn.length>3?" ほか":""}）`:""}　<button data-t="hz">設備保全を開く</button>`; }
+$("hzHomeBox").addEventListener("click",e=>{ if(e.target.closest("[data-t]")) open("hz"); });
+
 // 品番検索：各日報の「品番履歴」と同じ画面（工程ごとのタブ・絞り込み・候補・4M）
 function hsNew(){ const ov=$("hsOv"); if(!ov||!window.__hs){ setTimeout(()=>{ if(st.tab==="hs") hsNew(); },200); return; } if(ov.parentNode!==$("hsNewBox")) $("hsNewBox").appendChild(ov); ov.classList.add("inline"); window.__hs.open(); }
 window.__hsJump=(p,d,e,n)=>{ const k={z:"zokei",c:"chuto",s:"shot",k:"kensa"}[p]; if(!k) return; st.date=d; $("date").value=d; const pp=P[k]; if(pp.eq&&e&&pp.eq.includes(e)) st.eq[k]=e; JUMP={k,d,e:e||"",n:n||""}; open(k); };
@@ -1298,7 +1512,7 @@ $("qView").addEventListener("change",renderQR); $("qAdm").addEventListener("chan
 $("qPrint").onclick=()=>{ document.body.classList.toggle("qr-noadm",!$("qAdm").checked); window.print(); };
 $("qCopyAll").onclick=async()=>{ const {F,A}=qrList(), L=["鋳造課 日報アプリ URL一覧",""," 【現場用】",...F.map(x=>`${x.name}（${x.sub}）\n  ${ORIG+x.path}`),""," 【管理者のみ（現場に貼らない）】",...A.map(x=>`${x.name}\n  ${ORIG+x.path}`)];
   toastK(await copyText(L.join("\n"))?"すべてのURLをコピーしました":"コピーできませんでした"); };
-(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4"].includes(st.tab)?st.tab:"home"); })();
+(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz"].includes(st.tab)?st.tab:"home"); })();
 })();
 </script>
 <!-- ===== 緊急地震速報（浜松市＝静岡県西部）＋ 災害対応チェックシート（全アプリ共通） ===== -->
@@ -1802,7 +2016,7 @@ const num=v=>{ if(v===""||v==null) return null; const n=parseFloat(String(v).rep
 const norm=h=>String(h||"").normalize("NFKC").toUpperCase().replace(/[\s　]/g,"").replace(/^RD0*(\d)/,"RD$1");
 const lotDate=l=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`20${m[1]}-${pad(m[2])}-${pad(m[3])}`:""; };
 const lotOf=d=>`C${d.slice(2,4)}-${+d.slice(5,7)}-${+d.slice(8)}`;
-let tab=ME, sortK={z:["d",-1],c:["d",-1],s:["d",-1],k:["d",-1],m:["d",-1]}, DATA={z:[],c:[],s:[],k:[]}, EVS=[], H4=[], FIX={}, busy=false, seq=0;
+let tab=ME, sortK={z:["d",-1],c:["d",-1],s:["d",-1],k:["d",-1],m:["d",-1]}, DATA={z:[],c:[],s:[],k:[]}, HAI=[], EVS=[], H4=[], FIX={}, busy=false, seq=0;
 const CFG={}, MON={};   // 設定と、読みこんだ月の日報（工程|月 → [{date,equip,items}]）
 async function cfgOf(p){ if(CFG[p]!==undefined) return CFG[p]; try{ const t=await (await fetch(P[p].path+"config.js",{cache:"no-store"})).text(); const w={}; new Function("window",t)(w); const c=w.SUNA_CONFIG||w.HENKA_CONFIG||{}; CFG[p]=c.syncUrl?c:null; }catch(e){ CFG[p]=null; } return CFG[p]; }
 async function getJ(c,params){ const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams(Object.assign({token:c.token||""},params)); const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error"); return j; }
@@ -1826,17 +2040,20 @@ function parse(p,days){ const out=[];
         const L=r.lot2?[[r.lot1||r.lot,num(r.t1)||0,r.d1||{}],[r.lot2,num(r.t2)||0,r.d2||{}]]:[[r.lot1||r.lot,num(r.total)||0,r.d||{}]];
         L.forEach(([l,g,dd])=>{ const ng=ngOf(dd), ok=r.bari?0:g; out.push({d,eq,no:+it.ref+1,hin:r.hin,t:(r.st||"")+(r.en?"〜"+r.en:"〜"),ts:r.st||"",lot:l||"",ok,ng,rate:ok+ng?ng/(ok+ng)*100:0,det:det(dd),bari:!!r.bari}); }); }); });
   return out; }
+// ショット日報の「廃却記録」
+function haiOf(days){ const out=[]; days.forEach(x=>{ (Array.isArray(x.items)?x.items:[]).forEach(it=>{ if(it.type!=="hai") return; const h=it.raw||{}; if(h.del||!h.hin) return;
+  out.push({d:x.date,eq:x.equip,hin:h.hin,name:h.name||"",lot:h.lot||"",n:num(h.n)||0,why:h.why||"",memo:h.memo||"",w:h.person||"",t:h.t||""}); }); }); return out; }
 function months(f,t){ const a=f?new Date(f+"T00:00"):new Date(new Date().getFullYear(),new Date().getMonth()-5,1), b=t?new Date(t+"T00:00"):new Date(), L=[];
   for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b&&L.length<13;d.setMonth(d.getMonth()+1)) L.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`); return L; }
 async function search(){ const h=norm($("hsHin").value); if(h.length<3){ render(); return; } const my=++seq, M=months($("hsFrom").value,$("hsTo").value), cm=ymd(new Date()).slice(0,7);
   const ks=["z","c","s","k"], tot=ks.length*M.length; let done=0; busy=true;
   const prog=()=>{ if(my===seq) $("hsPanel").innerHTML=`<div class="empty">日報を読みこんでいます… ${done} / ${tot}<div class="prog"><i style="width:${Math.round(done/tot*100)}%"></i></div><span class="sub">はじめて読む月は少し時間がかかります（2回目からは速くなります）</span></div>`; };
-  prog(); const R={z:[],c:[],s:[],k:[]}, EV=[], HH=[]; let F={};
-  await Promise.all([...ks.map(async p=>{ for(const m of M){ try{ const days=await month(p,m,m===cm); R[p].push(...parse(p,days)); if(p==="z"||p==="c") EV.push(...evOf(p,days)); }catch(e){} done++; prog(); } }),
+  prog(); const R={z:[],c:[],s:[],k:[]}, EV=[], HH=[], HA=[]; let F={};
+  await Promise.all([...ks.map(async p=>{ for(const m of M){ try{ const days=await month(p,m,m===cm); R[p].push(...parse(p,days)); if(p==="z"||p==="c") EV.push(...evOf(p,days)); if(p==="s") HA.push(...haiOf(days)); }catch(e){} done++; prog(); } }),
     ...["y","u"].map(async p=>{ for(const m of M){ try{ EV.push(...evOf(p,await month(p,m,m===cm))); }catch(e){} } }),
     (async()=>{ for(const m of M){ try{ HH.push(...await h4Month(m,m===cm)); }catch(e){} } })(),
     (async()=>{ F=await fixLoad(); })()]);
-  if(my!==seq) return; busy=false; DATA=R; EVS=EV; H4=HH; FIX=F; addHins(R); whoList(); render(); }
+  if(my!==seq) return; busy=false; DATA=R; HAI=HA; EVS=EV; H4=HH; FIX=F; addHins(R); whoList(); render(); }
 // ---- 4M・異常変化点（各工程の日報の「異常・変化点」と、異常・4M変化点管理表）----
 const M4K=["人","設備","材料","方法","その他"];
 const M4_FIX=[[/【機械故障】|機械故障/,"設備"],[/原材料の規格外|銑鉄\s*0\s*kg/,"材料"],[/製造条件/,"方法"]];
@@ -1866,7 +2083,7 @@ function m4Runs(Z){ const out=[]; const moved=new Set(H4.map(r=>r.src).filter(Bo
 function filtered(){ const h=norm($("hsHin").value), f=$("hsFrom").value, t=$("hsTo").value, lot=$("hsLot").value.trim().toUpperCase(), who=$("hsWho").value;
   const ok=x=>h.length>=3&&norm(x.hin).includes(h)&&(!f||x.d>=f)&&(!t||x.d<=t), okW=(x,p)=>!who||p!==(tab==="m"?"z":tab)||x.eq===who;
   const lz=x=>!lot||lotOf(x.d).toUpperCase().includes(lot), ll=x=>!lot||String(x.lot).toUpperCase().includes(lot);
-  return {z:DATA.z.filter(x=>ok(x)&&okW(x,"z")&&lz(x)),c:DATA.c.filter(x=>ok(x)&&okW(x,"c")&&lz(x)),s:DATA.s.filter(x=>ok(x)&&okW(x,"s")&&ll(x)),k:DATA.k.filter(x=>ok(x)&&okW(x,"k")&&ll(x))}; }
+  return {z:DATA.z.filter(x=>ok(x)&&okW(x,"z")&&lz(x)),c:DATA.c.filter(x=>ok(x)&&okW(x,"c")&&lz(x)),s:DATA.s.filter(x=>ok(x)&&okW(x,"s")&&ll(x)),k:DATA.k.filter(x=>ok(x)&&okW(x,"k")&&ll(x)),h:HAI.filter(x=>ok(x)&&ll(x))}; }
 function whoList(){ const v=$("hsWho").value, h=norm($("hsHin").value), all=[...new Set(DATA[tab==="m"?"z":tab].filter(x=>!h||norm(x.hin).includes(h)).map(x=>x.eq))].sort();
   $("hsWho").innerHTML=`<option value="">すべて</option>`+all.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join(""); if(!all.includes(v)) $("hsWho").value=""; }
 function sortL(L,p){ const [k,dir]=sortK[p]; return [...L].sort((a,b)=>{ const x=a[k],y=b[k]; const c=(typeof x==="number"||typeof y==="number")?((x??-1e9)-(y??-1e9)):String(x??"").localeCompare(String(y??""));
@@ -1890,18 +2107,29 @@ function render(){ const P0=$("hsPanel"); document.querySelectorAll("#hsTabs but
       `<div class="tw"><table><thead><tr>${th("c","d","日付・ロット")}${th("c","eq","号機")}${th("c","ch","チャージ")}${th("c","ts","時刻")}${th("c","hin","品番")}${th("c","temp","注湯温度（℃）")}<th>規格（℃）</th>${th("c","j","判定")}${th("c","re","再測定（℃）")}${th("c","w","作業者")}<th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)} <span class="lot">${hl(lotOf(x.d))}</span></td><td>${esc(x.eq)}</td><td class="n">${x.ch}</td><td>${esc(x.t)}</td><td>${esc(x.hin)}</td><td class="n ${x.j==="×"?"ng":""}" style="font-size:17px"><b>${x.temp??""}</b></td><td class="sub" style="white-space:nowrap">${esc(x.spec)}</td><td style="text-align:center" class="${x.j==="×"?"ng":""}">${esc(x.j)}</td><td class="n">${x.re!=null?`${x.re}${x.fin&&x.fin!==x.j?`（${esc(x.fin)}）`:""}`:(x.j==="×"?'<span class="ng">なし</span>':"")}</td><td>${esc(x.w)}</td><td>${openBtn("c",x)}</td></tr>`).join("")+`</tbody></table></div>`; }
   else if(tab==="s"){ const tm=L.reduce((a,x)=>a+x.tm,0), re=L.filter(x=>x.t2).length, lots=new Set(L.map(x=>x.lot).filter(Boolean)).size;
-    h=`<div class="tiles"><div class="tile"><div class="l">ショット</div><div class="v">${L.length} 件</div><div class="s">${days} 日（${rng}）</div></div><div class="tile"><div class="l">投射時間の合計</div><div class="v">${f0(tm)} 分</div><div class="s">${tm>=60?`${Math.floor(tm/60)}時間${Math.round(tm%60)}分・`:""}1件平均 ${(tm/L.length).toFixed(1)} 分</div></div><div class="tile"><div class="l">再ショットあり</div><div class="v">${re} 件</div><div class="s">ロット数 ${lots}</div></div></div>`+
+    h=`<div class="tiles"><div class="tile"><div class="l">ショット</div><div class="v">${L.length} 件</div><div class="s">${days} 日（${rng}）</div></div><div class="tile"><div class="l">投射時間の合計</div><div class="v">${f0(tm)} 分</div><div class="s">${tm>=60?`${Math.floor(tm/60)}時間${Math.round(tm%60)}分・`:""}1件平均 ${(tm/L.length).toFixed(1)} 分</div></div><div class="tile"><div class="l">再ショットあり</div><div class="v">${re} 件</div><div class="s">ロット数 ${lots}</div></div><div class="tile"><div class="l">廃却</div><div class="v ${R.h.length?"ng":""}">${f0(R.h.reduce((a,x)=>a+x.n,0))} 個</div><div class="s">${R.h.length} 件</div></div></div>`+
       `<div class="tw"><table><thead><tr>${th("s","d","日付")}${th("s","eq","設備")}${th("s","hin","品番")}${th("s","ts","時刻")}${th("s","lot","ロット（造型日）")}${th("s","pal","パレット")}${th("s","t1","初（分）")}${th("s","t2","再（分）")}${th("s","t3","再々（分）")}${th("s","tm","投射時間 合計（分）")}${th("s","w","作業者")}<th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)}</td><td>${esc(x.eq)}</td><td>${esc(x.hin)}</td><td>${esc(x.t)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n">${esc(x.pal)}</td><td class="n">${x.t1||""}</td><td class="n">${x.t2||""}</td><td class="n">${x.t3||""}</td><td class="n"><b>${x.tm||""}</b></td><td>${esc(x.w)}</td><td>${openBtn("s",x)}</td></tr>`).join("")+
-      `<tr class="sum"><td colspan="6">合計（${L.length} 件）</td><td class="n">${f0(L.reduce((a,x)=>a+x.t1,0))}</td><td class="n">${L.reduce((a,x)=>a+x.t2,0)?f0(L.reduce((a,x)=>a+x.t2,0)):""}</td><td class="n">${L.reduce((a,x)=>a+x.t3,0)?f0(L.reduce((a,x)=>a+x.t3,0)):""}</td><td class="n">${f0(tm)}</td><td colspan="2"></td></tr></tbody></table></div>`; }
+      `<tr class="sum"><td colspan="6">合計（${L.length} 件）</td><td class="n">${f0(L.reduce((a,x)=>a+x.t1,0))}</td><td class="n">${L.reduce((a,x)=>a+x.t2,0)?f0(L.reduce((a,x)=>a+x.t2,0)):""}</td><td class="n">${L.reduce((a,x)=>a+x.t3,0)?f0(L.reduce((a,x)=>a+x.t3,0)):""}</td><td class="n">${f0(tm)}</td><td colspan="2"></td></tr></tbody></table></div>`+haiTbl(R.h); }
   else { const ok=L.reduce((a,x)=>a+x.ok,0), ng=L.reduce((a,x)=>a+x.ng,0), det={}; L.forEach(x=>String(x.det).split("・").forEach(s=>{ const m=/^(.*?)(\d+(?:\.\d+)?)$/.exec(s); if(m) det[m[1]]=(det[m[1]]||0)+(+m[2]); })); const top=Object.entries(det).sort((a,b)=>b[1]-a[1]);
     h=`<div class="tiles"><div class="tile"><div class="l">検査数（良品＋不良）</div><div class="v">${f0(ok+ng)} 個</div><div class="s">${L.length} 件・${days} 日（${rng}）</div></div><div class="tile"><div class="l">不良</div><div class="v ${ng?"ng":""}">${f0(ng)} 個</div><div class="s">不良率 ${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</div></div><div class="tile"><div class="l">多い不良</div><div class="v" style="font-size:18px">${top.slice(0,2).map(([k,v])=>`${esc(k)} ${v}`).join("・")||"－"}</div></div></div>`+
       `<div class="tw"><table><thead><tr>${th("k","d","日付")}${th("k","eq","検査員")}${th("k","hin","品番")}${th("k","ts","時刻")}${th("k","lot","ロット（造型日）")}${th("k","ok","良品")}${th("k","ng","不良")}${th("k","rate","不良率")}<th>不良の内訳</th><th></th></tr></thead><tbody>`+
       L.map(x=>`<tr><td>${dl(x)}</td><td>${esc(x.eq)}</td><td>${esc(x.hin)}</td><td style="white-space:nowrap">${esc(x.t)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n">${x.bari?'<span class="sub">バリ取り</span>':f0(x.ok)}</td><td class="n ${x.ng?"ng":""}">${x.ng||""}</td><td class="n">${x.ok+x.ng?x.rate.toFixed(2)+"%":""}</td><td class="sub">${esc(x.det)}</td><td>${openBtn("k",x)}</td></tr>`).join("")+
-      `<tr class="sum"><td colspan="5">合計（${L.length} 件）</td><td class="n">${f0(ok)}</td><td class="n">${f0(ng)}</td><td class="n">${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</td><td colspan="2"></td></tr></tbody></table></div>`; }
+      `<tr class="sum"><td colspan="5">合計（${L.length} 件）</td><td class="n">${f0(ok)}</td><td class="n">${f0(ng)}</td><td class="n">${ok+ng?(ng/(ok+ng)*100).toFixed(2):"0.00"}%</td><td colspan="2"></td></tr></tbody></table></div>`+lotTbl(R); }
   P0.innerHTML=h;
   P0.querySelectorAll("th[data-s]").forEach(e=>e.onclick=()=>{ const s=sortK[tab], k=e.dataset.s; sortK[tab]=[k,s[0]===k?-s[1]:(k==="d"||k==="ts"?-1:1)]; render(); });
   bindOpen(P0); }
+function haiTbl(H){ if(!H.length) return `<div class="sub" style="margin-top:10px">この条件の廃却記録はありません</div>`; const tot=H.reduce((a,x)=>a+x.n,0), wy={}; H.forEach(x=>wy[x.why||"未入力"]=(wy[x.why||"未入力"]||0)+x.n);
+  return `<h4 style="margin:14px 0 6px;color:#b71c1c">🗑 廃却記録（合計 ${f0(tot)} 個：${Object.entries(wy).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${v}`).join("・")}）</h4><div class="tw"><table><thead><tr><th>日付</th><th>設備</th><th>時刻</th><th>品番</th><th>ロット（造型日）</th><th>個数</th><th>理由</th><th>メモ</th><th>作業者</th></tr></thead><tbody>`+
+    [...H].sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)).map(x=>`<tr><td><b>${md(x.d)}</b>(${wd(x.d)})</td><td>${esc(x.eq)}</td><td>${esc(x.t)}</td><td>${esc(x.hin)}</td><td>${x.lot?`<span class="lot">${hl(x.lot)}</span>${lotDate(x.lot)?` <span class="sub">造型 ${md(lotDate(x.lot))}</span>`:""}`:"－"}</td><td class="n ng">${x.n}</td><td>${esc(x.why)}</td><td class="sub">${esc(x.memo)}</td><td>${esc(x.w)}</td></tr>`).join("")+`</tbody></table></div>`; }
+// ロット（造型日）ごと：造型した数 − 検査した数（良品＋不良）− 廃却 ＝ 残り
+function lotTbl(R){ const by={}; const g=d=>by[d]||(by[d]={z:0,k:0,h:0,hin:new Set()});
+  R.k.forEach(x=>{ const d=lotDate(x.lot); if(!d) return; const o=g(d); o.k+=x.ok+x.ng; o.hin.add(x.hin); });
+  R.h.forEach(x=>{ const d=lotDate(x.lot); if(!d) return; const o=g(d); o.h+=x.n; o.hin.add(x.hin); });
+  const ds=Object.keys(by).sort().reverse(); if(!ds.length) return "";
+  const hq=norm($("hsHin").value); ds.forEach(d=>{ by[d].z=DATA.z.filter(x=>x.d===d&&norm(x.hin).includes(hq)).reduce((a,x)=>a+x.q,0); });
+  return `<h4 style="margin:14px 0 6px">ロット（造型日）ごと：造型 − 検査 − 廃却 ＝ 残り</h4><div class="tw"><table><thead><tr><th>ロット（造型日）</th><th>造型した数</th><th>検査（良品＋不良）</th><th>ショットで廃却</th><th>残り</th></tr></thead><tbody>`+
+    ds.map(d=>{ const o=by[d], rest=o.z-o.k-o.h; return `<tr><td><span class="lot">${lotOf(d)}</span> <span class="sub">${md(d)}(${wd(d)})</span></td><td class="n">${o.z?f0(o.z):'<span class="sub">期間外・記録なし</span>'}</td><td class="n">${f0(o.k)}</td><td class="n ${o.h?"ng":""}">${o.h||""}</td><td class="n"><b class="${o.z&&rest<0?"ng":""}">${o.z?f0(rest):"－"}</b></td></tr>`; }).join("")+`</tbody></table></div><div class="sub">造型した数は、期間内の造型日報から（期間の外の造型日は「期間外」）。マイナスは数の入れまちがいの可能性があります。</div>`; }
 function bindOpen(P0){ P0.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{ const [p,d,e,n]=b.dataset.j.split("|"); if(window.__hsJump){ window.__hsJump(p,d,e,n); return; } location.href=P[p].path+"?jump="+encodeURIComponent([d,e,n].join("|")); }); }
 function m4Html(RUNS){ const W=RUNS.filter(r=>r.L.length), all=W.flatMap(r=>r.L), cnt={}; all.forEach(e=>cnt[e.m4]=(cnt[e.m4]||0)+1);
   let h=`<div class="tiles">`+M4K.map(k=>`<div class="tile"><div class="l"><span class="m4b m4-${k}">${k==="その他"?"その他・未分類":k}</span></div><div class="v">${cnt[k]||0} 件</div></div>`).join("")+`</div>`+
