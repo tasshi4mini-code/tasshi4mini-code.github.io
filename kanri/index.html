@@ -321,6 +321,10 @@ dialog.hzdlg{border:0;border-radius:14px;padding:16px 18px;max-width:640px;width
 .hzlog{font-size:13px;color:#1b5e20}
 #hzQC{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#hzQC button{border:2px solid #90a4ae;background:#fff;border-radius:10px;padding:6px 12px;text-align:left}#hzQC button.on{border-color:#00695c;background:#e0f2f1}#hzQC b{display:block;font-size:18px}#hzQC small{color:#5d6778}
 #hzQTxt{max-height:160px;overflow:auto;background:#f5f7fa;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap;margin-top:6px}
+.hzdz{border:2px dashed #80cbc4;border-radius:12px;padding:10px;text-align:center;color:#00695c;font-weight:bold;background:#f4fbfa;cursor:pointer;margin-bottom:6px}
+.hzdrop{position:fixed;inset:0;z-index:60;background:rgba(0,105,92,.18);display:flex;align-items:center;justify-content:center;pointer-events:none}.hzdrop[hidden]{display:none}
+.hzdrop div{background:#fff;border:4px dashed #00695c;border-radius:18px;padding:40px 60px;font-size:24px;font-weight:bold;color:#00695c}
+@media print{ .hzdz{display:none} }
 .hzhome{background:#e0f2f1;border:2px solid #80cbc4;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}.hzhome[hidden]{display:none}.hzhome button{margin-left:6px;min-height:36px;border-radius:8px;border:1px solid #00695c;background:#fff;color:#00695c;font-weight:bold}
 body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameBox,body.phz .hztool,body.phz #monPage,body.phz #chkPage{display:none!important}
 @media print{ body.phz #hzPage{display:block!important;overflow:visible} .hzo{border-width:1px} }
@@ -336,7 +340,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v33</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v34</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -382,7 +386,9 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div class="hztool"><button id="hzPrev">◀ 3か月</button><b id="hzRange"></b><button id="hzNext">3か月 ▶</button><span style="flex:1"></span>
     <button class="pri" id="hzAdd">＋ 項目を追加</button><button class="qt" id="hzQuote">📄 見積書を読み込む</button><button id="hzReload">最新にする</button><button id="hzPrint">🖨 印刷</button><span class="subt" id="hzStat"></span>
     <input type="file" id="hzFile" accept=".pdf,.xlsx,.xlsm,.xls,.csv,.txt,image/*" hidden></div>
+  <div class="hzdz" id="hzDz">📄 見積書（PDF・Excel）をここにドラッグ＆ドロップ、または「見積書を読み込む」</div>
   <div id="hzBody"></div>
+  <div class="hzdrop" id="hzDrop" hidden><div>📄 ここに落とすと見積書を読み込みます</div></div>
 </div>
 <dialog class="hzdlg" id="dlgHz"><h3>保全項目</h3><div class="hzf">
   <label>設備<select id="hzEq"></select></label><label>保全項目（何をするか）<input id="hzName" placeholder="例 築炉・ライナ交換・オイル交換"></label>
@@ -1195,8 +1201,9 @@ function hzParse(lines){ const z=s=>String(s).normalize("NFKC"); const L=lines.m
   const sub=((L.map(l=>/(件\s*名|工\s*事\s*名|品\s*名|御見積件名)\s*[:：]?\s*(.+)/.exec(l)).find(Boolean)||[])[2]||"").trim().slice(0,60);
   const no=((L.map(l=>/(見積\s*(?:No|番号|NO|№)\.?)\s*[:：]?\s*([A-Za-z0-9\-]+)/.exec(l)).find(Boolean)||[])[2]||"");
   return {cand:uniq.slice(0,8),best,max:all.length?Math.max(...all):null,vendor:ven,date,subject:sub,no}; }
-$("hzQuote").onclick=()=>$("hzFile").click();
-$("hzFile").onchange=async()=>{ const f=$("hzFile").files[0]; $("hzFile").value=""; if(!f) return; const d=$("dlgHzQ"); $("hzQF").textContent=f.name; $("hzQMsg").textContent="読み込んでいます…"; $("hzQC").innerHTML=""; $("hzQTxt").textContent=""; d.showModal();
+$("hzQuote").onclick=()=>$("hzFile").click(); $("hzDz").onclick=()=>$("hzFile").click();
+$("hzFile").onchange=()=>{ const f=$("hzFile").files[0]; $("hzFile").value=""; if(f) hzQuoteFile(f); };
+async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name; $("hzQMsg").textContent="読み込んでいます…"; $("hzQC").innerHTML=""; $("hzQTxt").textContent=""; d.showModal();
   let lines=null; try{ lines=await hzText(f); }catch(e){ $("hzQMsg").textContent="読み込めませんでした："+(e.message||e)+"（金額を手で入れてください）"; }
   const r=lines&&lines.length?hzParse(lines):{cand:[],best:null,max:null,vendor:"",date:"",subject:"",no:""};
   if(lines&&!lines.length) $("hzQMsg").textContent="文字が読めないファイルです（スキャンした画像のPDFなど）。金額を手で入れてください";
@@ -1206,7 +1213,15 @@ $("hzFile").onchange=async()=>{ const f=$("hzFile").files[0]; $("hzFile").value=
   $("hzQC").innerHTML=r.cand.map(c=>`<button data-qv="${c.v}" data-ql="${esc(c.lab)}" class="${r.best&&c===r.best?"on":""}"><b>${hzYen(c.v)}</b><small>${esc(c.lab)}</small></button>`).join("")+(r.max&&!r.cand.some(c=>c.v===r.max)?`<button data-qv="${r.max}" data-ql="いちばん大きい金額"><b>${hzYen(r.max)}</b><small>いちばん大きい金額</small></button>`:"");
   $("hzQA").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"; $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
   $("hzQTxt").textContent=(lines||[]).slice(0,80).join("\n");
-  $("hzQItem").innerHTML=`<option value="__new">＋ 新しい保全項目にする</option>`+hzLive().map(it=>`<option value="${it.id}">${esc(it.eq)}・${esc(it.name)}</option>`).join(""); $("hzQEq").innerHTML=HZ_EQ.map(x=>`<option>${esc(x)}</option>`).join(""); $("hzQWhen").value=""; hzQItemShow(); };
+  $("hzQItem").innerHTML=`<option value="__new">＋ 新しい保全項目にする</option>`+hzLive().map(it=>`<option value="${it.id}">${esc(it.eq)}・${esc(it.name)}</option>`).join(""); $("hzQEq").innerHTML=HZ_EQ.map(x=>`<option>${esc(x)}</option>`).join(""); $("hzQWhen").value=""; hzQItemShow(); }
+// 見積書をドラッグ＆ドロップ（設備保全の画面のどこにでも落とせる）
+{ const pg=$("hzPage"), ov=$("hzDrop"); let n=0; const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
+  pg.addEventListener("dragenter",e=>{ if(!has(e)) return; e.preventDefault(); n++; ov.hidden=false; });
+  pg.addEventListener("dragover",e=>{ if(!has(e)) return; e.preventDefault(); e.dataTransfer.dropEffect="copy"; });
+  pg.addEventListener("dragleave",e=>{ if(!has(e)) return; n=Math.max(0,n-1); if(!n) ov.hidden=true; });
+  pg.addEventListener("drop",e=>{ if(!has(e)) return; e.preventDefault(); n=0; ov.hidden=true; const fs=[...e.dataTransfer.files]; if(!fs.length) return; if(fs.length>1) toastK("1つずつ読み込みます（はじめのファイルを読み込みました）"); hzQuoteFile(fs[0]); });
+  // 画面の外に落としてもブラウザがファイルを開かないように
+  window.addEventListener("dragover",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); window.addEventListener("drop",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); }
 function hzQItemShow(){ const nw=$("hzQItem").value==="__new"; $("hzQNew").hidden=!nw; }
 $("hzQItem").onchange=hzQItemShow;
 $("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
