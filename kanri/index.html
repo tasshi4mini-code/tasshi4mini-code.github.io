@@ -320,6 +320,8 @@ dialog.hzdlg{border:0;border-radius:14px;padding:16px 18px;max-width:640px;width
 .hzbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.hzbtns button{min-height:44px;padding:0 18px;border-radius:10px}.hzbtns .pri{background:#00695c;color:#fff;border:0;font-weight:bold}
 .hzlog{font-size:13px;color:#1b5e20}
 #hzQC{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#hzQC button{border:2px solid #90a4ae;background:#fff;border-radius:10px;padding:6px 12px;text-align:left}#hzQC button.on{border-color:#00695c;background:#e0f2f1}#hzQC b{display:block;font-size:18px}#hzQC small{color:#5d6778}
+.cf{display:inline-block;border-radius:6px;padding:2px 10px;font-weight:bold;font-size:13px;color:#fff}.cf-h{background:#2e7d32}.cf-m{background:#ef6c00}.cf-l{background:#c62828}
+#hzQC button.tx{opacity:.6}
 #hzQTxt{max-height:160px;overflow:auto;background:#f5f7fa;border-radius:8px;padding:6px 8px;font-size:12px;white-space:pre-wrap;margin-top:6px}
 .hzdz{border:2px dashed #80cbc4;border-radius:12px;padding:10px;text-align:center;color:#00695c;font-weight:bold;background:#f4fbfa;cursor:pointer;margin-bottom:6px}
 .hzdrop{position:fixed;inset:0;z-index:60;background:rgba(0,105,92,.18);display:flex;align-items:center;justify-content:center;pointer-events:none}.hzdrop[hidden]{display:none}
@@ -348,7 +350,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v35</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v36</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -421,7 +423,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <label>件名<input id="hzES"></label><label>設備<select id="hzEEq"></select></label><label>業者<input id="hzEV"></label><label>見積番号<input id="hzENo"></label>
   <label>見積日<input type="date" id="hzED"></label><label>有効期限<input type="date" id="hzEExp"></label><label class="w">メモ<input id="hzEM"></label></div>
   <div class="hzbtns"><button id="hzECancel">閉じる</button><button class="pri" id="hzESave">保存</button></div></dialog>
-<dialog class="hzdlg" id="dlgHzQ"><h3>📄 見積書の読み込み</h3><div class="subt"><b id="hzQF"></b>　<span id="hzQMsg"></span></div><div id="hzQC"></div>
+<dialog class="hzdlg" id="dlgHzQ"><h3>📄 見積書の読み込み</h3><div class="subt"><b id="hzQF"></b>　<span id="hzQMsg"></span></div><div id="hzQConf" style="margin-top:6px"></div><div id="hzQC"></div>
   <div class="hzf"><label>金額（円）<input id="hzQA" inputmode="numeric"></label><label>税<select id="hzQTax"><option>税抜</option><option>税込</option></select></label>
   <label>業者<input id="hzQV"></label><label>見積日<input type="date" id="hzQD"></label><label>見積の有効期限<input type="date" id="hzQExp"></label><label>件名<input id="hzQS"></label><label>見積番号<input id="hzQNo"></label>
   <label class="w">どの保全項目の見積？<select id="hzQItem"></select></label>
@@ -1238,47 +1240,117 @@ $("hzPrint").onclick=()=>{ document.body.classList.add("phz"); window.print(); s
 // ---- 見積書の読み込み（PDF・Excel・CSV。文字の入ったPDFから金額を探す）----
 function hzLib(src){ return new Promise((res,rej)=>{ if(document.querySelector(`script[src="${src}"]`)){ res(); return; } const s=document.createElement("script"); s.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error("読み込めませんでした："+src)); document.head.appendChild(s); }); }
 const HZ_PDF="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", HZ_PDFW="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js", HZ_XLSX="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-async function hzText(file){ const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
-  if(n.endsWith(".pdf")){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:buf}).promise; const lines=[];
-    for(let i=1;i<=Math.min(pdf.numPages,5);i++){ const pg=await pdf.getPage(i), tc=await pg.getTextContent(), rows={}; tc.items.forEach(t=>{ const y=Math.round(t.transform[5]/3)*3; (rows[y]=rows[y]||[]).push({x:t.transform[4],s:t.str}); });
-      Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>lines.push(rows[y].sort((a,b)=>a.x-b.x).map(t=>t.s).join(" ").replace(/\s+/g," ").trim())); }
-    return lines.filter(Boolean); }
-  if(/\.(xlsx|xlsm|xls)$/.test(n)){ await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array"}); const lines=[]; wb.SheetNames.slice(0,3).forEach(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,blankrows:false}).forEach(row=>{ const l=(row||[]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()).join(" "); if(l) lines.push(l); })); return lines; }
-  if(/\.(csv|txt)$/.test(n)){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("�")) try{ t=new TextDecoder("shift_jis").decode(buf); }catch(e){} return t.split(/\r?\n/).map(l=>l.replace(/,/g," ").trim()).filter(Boolean); }
+// ---- 見積書の読み取り（v36：精度アップ）----
+//  ・PDF：文字の位置から行を組み立てなおす（表の左右・上下のずれに強く）
+//  ・スキャンしたPDF・写真：文字認識（OCR・日本語）で読む
+//  ・金額：「小計＋消費税＝合計」の組み合わせで確かめる。電話番号・郵便番号・日付・見積番号は金額にしない
+//  ・業者：自社名・「御中」「様」の行はのぞく。TEL・住所・代表者の近くを優先
+//  ・業者ごとに、前に選んだ金額の種類（御見積金額・合計・小計）と税込／税抜を覚えて次から優先
+const HZ_TES="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", HZ_TESW="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js", HZ_TESC="https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1", HZ_TESL="https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn@1.0.0/4.0.0_best_int";
+const HZ_SELF=/シャインテック|SHINETECK|ｼｬｲﾝﾃｯｸ/i;
+const HZ_RAD={"⻄":"西","⻑":"長","⻘":"青","⻝":"食","⻤":"鬼","⻩":"黄","⻣":"骨","⻫":"斉","⻭":"歯","⻲":"亀","⺟":"母","⺠":"民","⻆":"角","⻁":"虎","⻨":"麦","⻯":"竜","⺣":"火","⺮":"竹","⺯":"糸","⻖":"阝","⻏":"阝"};
+// 1行をととのえる：2つ以上のすきま＝表の列の区切りとして残す。OCRのときは日本語の文字の間のすきまを消す
+function hzNorm(l,ocr){ let s=String(l||"").normalize("NFKC").replace(/[⺀-⻿]/g,c=>HZ_RAD[c]||c);
+  if(ocr) s=s.replace(/([^\x00-\x7F])[ \t]+(?=[^\x00-\x7F])/g,"$1").replace(/([^\x00-\x7F])[ \t](?=\d)/g,"$1 ");
+  s=s.replace(/(\d)\s*([,.])\s*(\d{3})(?!\d)/g,"$1$2$3").replace(/(\d)\s*([,.])\s*(\d{3})(?!\d)/g,"$1$2$3");
+  if(ocr) s=s.replace(/[|｜¦]/g,"  ").replace(/(?<=\d)[.,・·•‧∙ ]{1,3}(?=\d{3}(?!\d))/g,",").replace(/(?<=\d)[oO](?=\d)/g,"0").replace(/(?<=\d)[lI](?=\d)/g,"1");
+  return s.replace(/\t/g,"  ").replace(/ {3,}/g,"  ").trim(); }
+const hzSeg=l=>String(l).split(/ {2,}/).map(x=>x.trim()).filter(Boolean);
+async function hzOCR(src,prog){ await hzLib(HZ_TES);
+  const w=await Tesseract.createWorker("jpn",1,{workerPath:HZ_TESW,corePath:HZ_TESC,langPath:HZ_TESL,logger:m=>{ if(prog&&m.status) prog(m.status==="recognizing text"?`文字を読んでいます… ${Math.round((m.progress||0)*100)}%`:"文字認識の準備中…（はじめは少し時間がかかります）"); }});
+  try{ await w.setParameters({preserve_interword_spaces:"1"}); const r=await w.recognize(src); return String(r.data.text||"").split(/\n/); } finally{ try{ await w.terminate(); }catch(e){} } }
+async function hzText(file,prog){ const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
+  if(n.endsWith(".pdf")){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise; let lines=[];
+    for(let i=1;i<=Math.min(pdf.numPages,5);i++){ const pg=await pdf.getPage(i), tc=await pg.getTextContent();
+      const it=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({x:t.transform[4],y:t.transform[5],h:Math.abs(t.transform[3])||Math.abs(t.height)||10,w:t.width||0,s:t.str}));
+      it.sort((a,b)=>b.y-a.y); const rows=[];   // 高さの半分以内のずれは同じ行
+      it.forEach(t=>{ const r=rows.find(r=>Math.abs(r.y-t.y)<=Math.max(2,Math.min(r.h,t.h)*0.5)); if(r){ r.t.push(t); r.h=Math.max(r.h,t.h); } else rows.push({y:t.y,h:t.h,t:[t]}); });
+      rows.sort((a,b)=>b.y-a.y).forEach(r=>{ const T=r.t.sort((a,b)=>a.x-b.x); let s="", px=null; T.forEach(t=>{ if(px!=null){ const gap=t.x-px; s+=gap>r.h*1.5?"  ":gap>r.h*0.25?" ":""; } s+=t.s; px=t.x+t.w; }); lines.push(s); }); }
+    lines=lines.map(l=>hzNorm(l)).filter(Boolean);
+    if(lines.join("").replace(/\s/g,"").length<30){   // 文字が入っていない＝スキャンしたPDF → 画像にして文字認識
+      if(prog) prog("スキャンしたPDFです。文字認識で読みます…"); const out=[];
+      for(let i=1;i<=Math.min(pdf.numPages,3);i++){ const pg=await pdf.getPage(i), vp=pg.getViewport({scale:2.5}), cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
+        await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; (await hzOCR(cv,prog)).forEach(l=>out.push(l)); }
+      return {lines:out.map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
+    return {lines,ocr:false}; }
+  if(/\.(xlsx|xlsm|xls)$/.test(n)){ await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array"}); const lines=[]; wb.SheetNames.slice(0,3).forEach(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,blankrows:false}).forEach(row=>{ const l=(row||[]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()).join("  "); if(l) lines.push(hzNorm(l)); })); return {lines,ocr:false}; }
+  if(/\.(csv|txt)$/.test(n)){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("�")) try{ t=new TextDecoder("shift_jis").decode(buf); }catch(e){} return {lines:t.split(/\r?\n/).map(l=>hzNorm(l.replace(/"([^"]*)"/g,(m,a)=>a.replace(/,/g,"")).replace(/,/g,"  "))).filter(Boolean),ocr:false}; }
+  if(/^image\//.test(file.type)||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){ if(prog) prog("写真・画像を文字認識で読みます…"); return {lines:(await hzOCR(file,prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
   return null; }
-function hzParse(lines){ const z=s=>String(s).normalize("NFKC"); const L=lines.map(z), cand=[]; const amtRe=/[¥\\]?\s*(\d{1,3}(?:,\d{3})+|\d{4,})(?:\s*円|\s*-)?/g;
-  L.forEach((l,i)=>{ const key=/(御見積金額|お見積金額|見積金額|御見積合計|合計金額|総合計|総額|税込合計|合\s*計|小\s*計|消費税|税込|税抜)/.exec(l); if(!key) return; let m, src=l; const nx=L[i+1]||""; let found=false;
-    amtRe.lastIndex=0; while((m=amtRe.exec(src))){ const v=+m[1].replace(/,/g,""); if(v>=100){ cand.push({v,lab:key[1].replace(/\s/g,"")+(/税込/.test(l)&&!/税込/.test(key[1])?"（税込）":/税抜|税別/.test(l)&&!/税抜/.test(key[1])?"（税抜）":""),line:l}); found=true; } }
-    if(!found){ amtRe.lastIndex=0; while((m=amtRe.exec(nx))){ const v=+m[1].replace(/,/g,""); if(v>=100) cand.push({v,lab:key[1].replace(/\s/g,""),line:l+" / "+nx}); } } });
-  const uniq=[]; cand.forEach(c=>{ if(!uniq.some(u=>u.v===c.v&&u.lab===c.lab)) uniq.push(c); });
-  const pri=c=>/御見積金額|お見積金額|見積金額|御見積合計/.test(c.lab)?0:/税込|総合計|総額|合計金額/.test(c.lab)?1:/合計/.test(c.lab)?2:/小計|税抜/.test(c.lab)?3:9;
-  uniq.sort((a,b)=>pri(a)-pri(b)||b.v-a.v); const best=uniq.find(c=>c.lab!=="消費税")||null;
-  // 小計＋消費税＝この金額 なら税込
-  const sb=uniq.find(c=>/小計|税抜/.test(c.lab)), tx=uniq.find(c=>c.lab==="消費税"); if(best&&sb&&tx&&Math.abs(sb.v+tx.v-best.v)<=1&&!/税込|税抜/.test(best.lab)) best.lab+="（税込）";
-  let all=[]; L.forEach(l=>{ let m; amtRe.lastIndex=0; while((m=amtRe.exec(l))){ const v=+m[1].replace(/,/g,""); if(v>=1000&&!/^(19|20)\d{2}$/.test(String(v))) all.push(v); } });
-  const ven=(L.find(l=>/(株式会社|有限会社|\(株\)|\(有\)|合同会社)/.test(l)&&!/御中|様/.test(l))||"").replace(/(TEL|FAX|〒).*/i,"").trim().slice(0,40);
-  const dm=L.map(l=>/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/.exec(l)||(/令和\s*(\d+)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/.exec(l))).find(Boolean); let date="";
-  if(dm){ const y=dm[1].length===4?+dm[1]:2018+(+dm[1]); date=`${y}-${String(dm[2]).padStart(2,"0")}-${String(dm[3]).padStart(2,"0")}`; }
-  const sub=((L.map(l=>/(件\s*名|工\s*事\s*名|品\s*名|御見積件名)\s*[:：]?\s*(.+)/.exec(l)).find(Boolean)||[])[2]||"").trim().slice(0,60);
-  const no=((L.map(l=>/(見積\s*(?:No|番号|NO|№)\.?)\s*[:：]?\s*([A-Za-z0-9\-]+)/.exec(l)).find(Boolean)||[])[2]||"");
-  // 有効期限：「有効期限 2027年1月31日」／「御見積日より30日」「3ヶ月」
-  let exp=""; const el=L.find(l=>/有効期限|有効期間|見積期限/.test(l))||"";
-  if(el){ const m=/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/.exec(el); if(m) exp=`${m[1]}-${String(m[2]).padStart(2,"0")}-${String(m[3]).padStart(2,"0")}`;
-    else if(date){ const d=/(\d+)\s*日/.exec(el), mo=/(\d+)\s*(ヶ月|か月|カ月|ケ月|箇月)/.exec(el); if(mo) exp=hzAdd(date,+mo[1],"m"); else if(d) exp=hzAdd(date,+d[1],"d"); } }
-  return {cand:uniq.slice(0,8),best,max:all.length?Math.max(...all):null,vendor:ven,date,subject:sub,no,exp}; }
+// 金額にしない数：電話・FAX・郵便番号・日付・見積番号・登録番号
+function hzAmts(l){ const out=[]; const bad=/(TEL|FAX|電話|〒|登録番号|T\d{13}|No\.?|番号|口座|振込)/i.test(l)&&!/(金額|合計|小計|税|円|¥)/.test(l);
+  if(bad) return out; const s=l.replace(/\d{2,4}-\d{2,4}-\d{3,4}/g," ").replace(/〒?\s*\d{3}-\d{4}/g," ").replace(/(20\d{2}|令和\s*\d+|R\s*\d+)\s*[年\/.\-]\s*\d{1,2}\s*[月\/.\-]\s*\d{1,2}\s*日?/g," ");
+  const re=/(¥|\\)?\s*(\d{1,3}(?:,\d{3})+|\d{4,9})(\s*円|\s*-|,-)?/g; let m;
+  while((m=re.exec(s))){ const v=+m[2].replace(/,/g,""); if(v<100) continue; if(!m[1]&&!m[3]&&!/,/.test(m[2])&&/^(19|20)\d{2}$/.test(m[2])) continue; out.push({v,yen:!!(m[1]||m[3]),comma:/,/.test(m[2])}); } return out; }
+const HZ_LAB=[[/(御見積金額|お見積金額|御見積総額|お見積総額|見積金額|御見積合計|お見積合計|見積総額|御見積額|ご請求金額)/,0,"御見積金額"],[/(税込合計|税込金額|総\s*合\s*計|合計金額|総\s*額|総\s*計|合計\s*\(?税込\)?)/,1,"合計"],[/(小\s*計|税抜合計|税抜金額|本体価格|税別合計|合計\s*\(?税抜\)?|合計\s*\(?税別\)?)/,3,"小計"],[/(消\s*費\s*税\s*額?|税\s*額|消費税等)/,8,"消費税"],[/(合\s*計|計)(?![算画])/,2,"合計"]];
+function hzParse(lines){ const L=lines.map(l=>hzNorm(l)), cand=[], SEG=L.flatMap(hzSeg);
+  L.forEach((l,i)=>{ for(const [re,pri,lab] of HZ_LAB){ const k=re.exec(l); if(!k) continue; const after=l.slice(k.index); let A=hzAmts(after); let src=l;
+      if(!A.length){ for(let j=1;j<=2&&!A.length;j++){ A=hzAmts(L[i+j]||""); src=l+" / "+(L[i+j]||""); } }
+      const tx=/税込/.test(l)?"税込":/(税抜|税別)/.test(l)?"税抜":"";
+      if(A.length){ const a=A[0]; cand.push({v:a.v,pri,lab:lab+(tx&&!lab.includes(tx)?`（${tx}）`:""),tx,line:src,i}); } break; } });
+  // 同じ金額・同じ種類はまとめる
+  const uniq=[]; cand.forEach(c=>{ const u=uniq.find(x=>x.v===c.v&&x.lab===c.lab); if(!u) uniq.push(c); });
+  // 小計＋消費税＝合計 を探す（税8%・10%）
+  let trip=null; const nums=[...new Set(uniq.map(c=>c.v))];
+  const allN=[...new Set(SEG.flatMap(l=>hzAmts(l).map(a=>a.v)))];
+  for(const g of allN){ for(const s of allN){ if(s>=g) continue; const t=g-s; if((Math.abs(t-Math.floor(s*0.1))<=1||Math.abs(t-Math.round(s*0.1))<=1||Math.abs(t-Math.floor(s*0.08))<=1)&&allN.includes(t)){ if(!trip||g>trip.g) trip={g,s,t}; } } }
+  let best=null, conf="低", why="";
+  const p0=uniq.filter(c=>c.pri===0).sort((a,b)=>b.v-a.v)[0];
+  if(trip){ conf="高"; why=`小計 ${trip.s.toLocaleString()} ＋ 消費税 ${trip.t.toLocaleString()} ＝ 合計 ${trip.g.toLocaleString()} が一致`;
+    if(!uniq.some(c=>c.v===trip.g)) uniq.push({v:trip.g,pri:1,lab:"合計（税込）",tx:"税込"}); if(!uniq.some(c=>c.v===trip.s)) uniq.push({v:trip.s,pri:3,lab:"小計（税抜）",tx:"税抜"});
+    uniq.forEach(c=>{ if(c.v===trip.g&&!c.tx){ c.tx="税込"; c.lab+=c.lab.includes("税込")?"":"（税込）"; } if(c.v===trip.s&&!c.tx){ c.tx="税抜"; c.lab+=c.lab.includes("税抜")?"":"（税抜）"; } });
+    best=p0&&(p0.v===trip.g||p0.v===trip.s)?p0:uniq.find(c=>c.v===trip.g); }
+  else if(p0){ best=p0; conf="中"; why="「御見積金額」の行から読み取り"; }
+  else{ const o=uniq.filter(c=>c.pri<8).sort((a,b)=>a.pri-b.pri||b.v-a.v); best=o[0]||null; if(best){ conf="中"; why=`「${best.lab}」の行から読み取り`; } }
+  const allAmt=SEG.flatMap(l=>hzAmts(l).filter(a=>a.yen||a.comma).map(a=>a.v)), max=allAmt.length?Math.max(...allAmt):null;
+  if(!best&&max){ best={v:max,lab:"いちばん大きい金額",pri:9}; conf="低"; why="金額の見出しが見つからないので、いちばん大きい金額"; }
+  if(best&&!best.tx){ best.tx=trip&&best.v===trip.s?"税抜":trip&&best.v===trip.g?"税込":/税込/.test(best.line||"")?"税込":""; }
+  // 消費税の額から、税込か税抜かを確かめる（税込÷11、税抜×10%）
+  const tc=uniq.find(c=>c.lab==="消費税"); if(best&&tc&&!trip){ const t=tc.v, v=best.v;
+    if(Math.abs(t-v/11)<=Math.max(2,v*0.001)){ best.tx="税込"; conf="高"; why=`消費税 ${t.toLocaleString()} ＝ ${v.toLocaleString()} の10/110 なので税込`; }
+    else if(Math.abs(t-v*0.1)<=Math.max(2,v*0.001)){ best.tx="税抜"; conf="高"; why=`消費税 ${t.toLocaleString()} ＝ ${v.toLocaleString()} の10% なので税抜`; } }
+  if(best&&!best.tx&&/込\)?/.test(best.line||"")) best.tx="税込";
+  // 業者（見積を出した会社）
+  const CO=/(株式会社|有限会社|合同会社|合資会社|\(株\)|\(有\)|工業所|製作所|商会|商事|工業|電機|電設|機工|設備|機械|技研|エンジニアリング|サービス)/;
+  let ven="", vs=-99; SEG.forEach((l,i)=>{ if(!CO.test(l)) return; const L=SEG; let sc=0; if(/御中|様|殿/.test(l)) sc-=20; if(HZ_SELF.test(l)) sc-=20; if(/(株式会社|有限会社|合同会社|\(株\)|\(有\))/.test(l)) sc+=3;
+      const near=SEG.slice(Math.max(0,i-3),i+5).join(" "); if(/(TEL|FAX|〒|住所|代表|担当|印)/i.test(near)) sc+=3; if(/(TEL|FAX|〒)/i.test(l)) sc+=1; if(i<3) sc-=1; if(l.length>45) sc-=2;
+      if(sc>vs){ vs=sc; ven=l; } });
+  { const m1=/(?:株式会社|有限会社|合同会社|\(株\)|\(有\))\s*[^\s:：,、。(（]{1,16}/.exec(ven), m2=/[^\s:：,、。・]{1,16}\s*(?:株式会社|有限会社|合同会社|\(株\)|\(有\))/.exec(ven);
+    const pre=m1&&m1.index>0?ven.slice(Math.max(0,m1.index-12),m1.index):""; if(m1&&!(m2&&m2.index<m1.index&&/[^\x00-\x7F]$/.test(pre)&&!/[より月日:：・]$/.test(pre)&&m2[0].length<=14)) ven=m1[0]; else if(m2) ven=m2[0]; }
+  ven=ven.replace(/(TEL|FAX|〒|電話|担当|代表取締役|住所).*$/i,"").replace(/^(発行|見積|御見積)\S*\s*/,"").trim().slice(0,40); if(vs<0) ven="";
+  // 日付
+  const toD=m=>{ if(!m) return ""; let y=m[1]; y=/^(令和|R)/.test(y)?2018+(+y.replace(/\D/g,"")):+y; return `${y}-${String(m[2]).padStart(2,"0")}-${String(m[3]).padStart(2,"0")}`; };
+  const DRE=/(20\d{2}|令和\s*\d+|R\s*\d+)\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/;
+  let date=""; const dl=SEG.find(l=>/(見積日|発行日|作成日|日付|提出日)/.test(l)&&DRE.test(l)&&!/(有効|期限)/.test(l)); date=toD(DRE.exec(dl||""));
+  if(!date){ const d0=L.slice(0,12).find(l=>DRE.test(l)&&!/(有効|期限|納期|工期|期間)/.test(l)); date=toD(DRE.exec(d0||"")); }
+  // 有効期限
+  let exp=""; const el=SEG.find(l=>/(有効期限|有効期間|見積有効|見積期限|御見積有効)/.test(l))||"";
+  if(el){ const m=DRE.exec(el); if(m) exp=toD(m); else if(date){ const d=/(\d+)\s*日/.exec(el), w=/(\d+)\s*週/.exec(el), mo=/(\d+)\s*(ヶ月|か月|カ月|ケ月|箇月|ケ月間|ヵ月)/.exec(el); if(mo) exp=hzAdd(date,+mo[1],"m"); else if(w) exp=hzAdd(date,+w[1],"w"); else if(d) exp=hzAdd(date,+d[1],"d"); } }
+  // 件名
+  let sub=""; L.some((l,i)=>{ const m=/(御見積件名|工事件名|件\s*名|工\s*事\s*名|案件名|名\s*称|品\s*名)\s*[:：]?\s*(.*)$/.exec(l); if(!m) return false; let v=hzSeg(m[2])[0]||""; if(!v||/^(数量|単価|金額)/.test(v)) v=hzSeg(L[i+1]||"")[0]||""; v=v.replace(/(数量|単価|金額).*$/,"").trim(); if(v&&!/御見積書|見積書/.test(v)){ sub=v; return true; } return false; });
+  if(!sub){ const g=L.find(l=>/(工事|交換|修理|点検|整備|更新|購入|取替|補修|製作|据付)/.test(l)&&!/(御見積|見積書|条件|期限|支払|納期)/.test(l)&&l.length<=40); if(g) sub=hzSeg(g)[0]||""; }
+  sub=sub.replace(/\s*(様|御中)$/,"").slice(0,60);
+  const no=((L.map(l=>/(見積\s*(?:No|番号|NO|№)\.?|No\.|NO\.|№)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-_/]*)/.exec(l)).find(Boolean)||[])[2]||"");
+  // 業者ごとに覚えた選び方を優先
+  try{ const lr=(LS.get("kanri:hzlearn",{})||{})[ven]; if(lr){ const c=uniq.find(x=>x.lab.replace(/（.*）/,"")===lr.lab); if(c){ best=c; why+=`（${ven} は前回「${lr.lab}」を選んだので優先）`; } if(lr.tax&&best) best.tx=lr.tax; } }catch(e){}
+  uniq.sort((a,b)=>(a===best?-1:b===best?1:0)||a.pri-b.pri||b.v-a.v);
+  return {cand:uniq.filter(c=>c.pri<8||c.lab==="消費税").slice(0,8),best,max,vendor:ven,date,subject:sub,no,exp,conf,why}; }
 $("hzQuote").onclick=()=>$("hzFile").click(); $("hzDz").onclick=()=>$("hzFile").click();
 $("hzFile").onchange=()=>{ const f=$("hzFile").files[0]; $("hzFile").value=""; if(f) hzQuoteFile(f); };
-async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name; $("hzQMsg").textContent="読み込んでいます…"; $("hzQC").innerHTML=""; $("hzQTxt").textContent=""; d.showModal();
-  let lines=null; try{ lines=await hzText(f); }catch(e){ $("hzQMsg").textContent="読み込めませんでした："+(e.message||e)+"（金額を手で入れてください）"; }
-  const r=lines&&lines.length?hzParse(lines):{cand:[],best:null,max:null,vendor:"",date:"",subject:"",no:""};
-  if(lines&&!lines.length) $("hzQMsg").textContent="文字が読めないファイルです（スキャンした画像のPDFなど）。金額を手で入れてください";
-  else if(lines) $("hzQMsg").textContent=r.best?`金額の候補を見つけました。正しい金額を選んでください`:"金額が見つかりませんでした。手で入れてください";
-  else if(!/\.(pdf|xlsx|xlsm|xls|csv|txt)$/i.test(f.name)) $("hzQMsg").textContent="画像などは文字を読めません。金額を手で入れてください";
-  HZ.pend={name:f.name,...r};
-  $("hzQC").innerHTML=r.cand.map(c=>`<button data-qv="${c.v}" data-ql="${esc(c.lab)}" class="${r.best&&c===r.best?"on":""}"><b>${hzYen(c.v)}</b><small>${esc(c.lab)}</small></button>`).join("")+(r.max&&!r.cand.some(c=>c.v===r.max)?`<button data-qv="${r.max}" data-ql="いちばん大きい金額"><b>${hzYen(r.max)}</b><small>いちばん大きい金額</small></button>`:"");
-  $("hzQA").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"; $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQExp").value=r.exp||""; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
-  $("hzQTxt").textContent=(lines||[]).slice(0,80).join("\n");
+async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name; const msg=t=>{ $("hzQMsg").textContent=t; }; msg("読み込んでいます…"); $("hzQConf").innerHTML=""; $("hzQC").innerHTML=""; $("hzQTxt").textContent=""; d.showModal();
+  let res=null; try{ res=await hzText(f,msg); }catch(e){ msg("読み込めませんでした："+(e.message||e)+"（金額を手で入れてください）"); }
+  const lines=res?res.lines:null, r=lines&&lines.length?hzParse(lines):{cand:[],best:null,max:null,vendor:"",date:"",subject:"",no:"",exp:"",conf:"",why:""};
+  if(res&&!lines.length) msg("文字が読めませんでした。金額を手で入れてください");
+  else if(res) msg((res.ocr?"文字認識（OCR）で読みました。読みまちがいがあるので、金額・日付を見本と見くらべてください。":"")+(r.best?"金額の候補から正しい金額を選んでください":"金額が見つかりませんでした。手で入れてください"));
+  else if(!lines) msg("このファイルの形は読めません（PDF・Excel・CSV・写真）。金額を手で入れてください");
+  $("hzQConf").innerHTML=r.conf?`<span class="cf cf-${r.conf==="高"?"h":r.conf==="中"?"m":"l"}">読み取りの確かさ：${r.conf}</span> <span class="subt">${esc(r.why||"")}</span>`:"";
+  HZ.pend={name:f.name,...r,lab:r.best?r.best.lab:""};
+  $("hzQC").innerHTML=r.cand.map(c=>`<button data-qv="${c.v}" data-ql="${esc(c.lab)}" data-qt="${c.tx||""}" class="${r.best&&c===r.best?"on":""} ${c.lab==="消費税"?"tx":""}"><b>${hzYen(c.v)}</b><small>${esc(c.lab)}</small></button>`).join("")+(r.max&&!r.cand.some(c=>c.v===r.max)?`<button data-qv="${r.max}" data-ql="いちばん大きい金額"><b>${hzYen(r.max)}</b><small>いちばん大きい金額</small></button>`:"");
+  $("hzQA").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&r.best.tx?r.best.tx:(r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"); $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQExp").value=r.exp||""; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
+  $("hzQTxt").textContent=(lines||[]).slice(0,120).join("\n");
   $("hzQItem").innerHTML=`<option value="__new">＋ 新しい保全項目にする</option>`+hzLive().map(it=>`<option value="${it.id}">${esc(it.eq)}・${esc(it.name)}</option>`).join(""); $("hzQEq").innerHTML=HZ_EQ.map(x=>`<option>${esc(x)}</option>`).join(""); $("hzQWhen").value=""; hzQItemShow(); }
+// 業者ごとに、選んだ金額の種類と税込／税抜を覚える
+function hzLearn(){ try{ const v=$("hzQV").value.trim(); if(!v||!HZ.pend) return; const lab=String(HZ.pend.lab||"").replace(/（.*）/,""); if(!lab||lab==="いちばん大きい金額") return; const m=LS.get("kanri:hzlearn",{})||{}; m[v]={lab,tax:$("hzQTax").value,at:Date.now()}; LS.set("kanri:hzlearn",m); }catch(e){} }
 // 見積書をドラッグ＆ドロップ（設備保全の画面のどこにでも落とせる）
 { const pg=$("hzPage"), ov=$("hzDrop"); let n=0; const has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
   pg.addEventListener("dragenter",e=>{ if(!has(e)) return; e.preventDefault(); n++; ov.hidden=false; });
@@ -1289,16 +1361,16 @@ async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name
   window.addEventListener("dragover",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); window.addEventListener("drop",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); }
 function hzQItemShow(){ const nw=$("hzQItem").value==="__new"; $("hzQNew").hidden=!nw; }
 $("hzQItem").onchange=hzQItemShow;
-$("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
+$("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; if(HZ.pend) HZ.pend.lab=b.dataset.ql; if(b.dataset.qt){ $("hzQTax").value=b.dataset.qt; } $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
 $("hzQCancel").onclick=e=>{ e.preventDefault(); $("dlgHzQ").close(); };
 $("hzQBox").onclick=e=>{ e.preventDefault(); const a=+String($("hzQA").value).replace(/[^0-9]/g,""); if(!a){ toastK("金額を入れてください"); return; }
   const q={id:"hq"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),st:"wait",name:HZ.pend?HZ.pend.name:"",amount:a,tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim()||"見積",no:$("hzQNo").value.trim(),eq:$("hzQItem").value==="__new"?$("hzQEq").value:((HZ.items[$("hzQItem").value]||{}).eq||""),item:$("hzQItem").value==="__new"?"":$("hzQItem").value,memo:"",at:Date.now()};
-  hzQSaveBox(q); $("dlgHzQ").close(); HZ.qf="wait"; hzRender(); toastK(`📥 保管箱に入れました：${q.subject} ${hzYen(a)}`); };
+  hzLearn(); hzQSaveBox(q); $("dlgHzQ").close(); HZ.qf="wait"; hzRender(); toastK(`📥 保管箱に入れました：${q.subject} ${hzYen(a)}`); };
 $("hzQSave").onclick=e=>{ e.preventDefault(); const a=+String($("hzQA").value).replace(/[^0-9]/g,""); if(!a){ toastK("金額を入れてください"); return; }
   const q={name:HZ.pend.name,amount:a,tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim(),no:$("hzQNo").value.trim(),at:Date.now()}, when=$("hzQWhen").value;
   let it; if($("hzQItem").value==="__new"){ if(!when){ toastK("工事の予定日を入れてください"); return; } it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzQEq").value,name:q.subject||$("hzQS").value.trim()||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(a),vendor:q.vendor,note:"",logs:[],quote:q}; }
   else{ it=HZ.items[$("hzQItem").value]; it.cost=String(a); it.quote=q; if(q.vendor&&!it.vendor) it.vendor=q.vendor; if(when){ if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; } }
-  hzSave(it); $("dlgHzQ").close(); hzRender(); toastK(`見積 ${hzYen(a)}（${q.tax}）を「${it.name}」の1回の費用にしました`); };
+  hzLearn(); hzSave(it); $("dlgHzQ").close(); hzRender(); toastK(`見積 ${hzYen(a)}（${q.tax}）を「${it.name}」の1回の費用にしました`); };
 // ホーム画面：期限切れ・2週間以内の予定を知らせる
 async function hzHome(){ const b=$("hzHomeBox"); if(!b) return; if(!HZ.loaded){ HZ.items=LS.get("kanri:hz",{})||{}; await hzLoad(); } const today=ymd(new Date()); const A=hzLive().map(it=>({it,n:hzNext(it)})).filter(x=>x.n), ov=A.filter(x=>x.n.over), sn=A.filter(x=>!x.n.over&&x.n.d<=hzAdd(today,14,"d"));
   if(!Object.keys(HZ.quotes).length) HZ.quotes=LS.get("kanri:hzq",{})||{}; const qx=Object.values(HZ.quotes).filter(q=>!q.del&&(q.st||"wait")==="wait"&&q.exp&&q.exp>=today&&q.exp<=hzAdd(today,14,"d"));
