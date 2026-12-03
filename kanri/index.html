@@ -335,6 +335,9 @@ dialog.hzdlg{border:0;border-radius:14px;padding:16px 18px;max-width:640px;width
 .hzq .exb{background:#c62828;color:#fff;border-radius:6px;padding:1px 8px;font-weight:bold}.hzq .dnb{color:#2e7d32;font-weight:bold}
 .hzq .b{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.hzq .b button{min-height:38px;border-radius:8px;border:1px solid #b0bec5;background:#fff;padding:0 10px}.hzq .b .pri{background:#00695c;color:#fff;border:0;font-weight:bold}.hzq .b .del{color:#b71c1c;margin-left:auto}
 .hzbtns .qbox{background:#fff;color:#6d4c41;border:2px solid #6d4c41;font-weight:bold}
+#hzPage .mtiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#hzPage .mtile .mv{font-size:clamp(18px,2vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hzqty{display:flex;gap:6px;align-items:center}.hzqty input{width:100%}.hztot{font-size:14px;color:#00695c;font-weight:bold}
 .hzhome{background:#e0f2f1;border:2px solid #80cbc4;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}.hzhome[hidden]{display:none}.hzhome button{margin-left:6px;min-height:36px;border-radius:8px;border:1px solid #00695c;background:#fff;color:#00695c;font-weight:bold}
 body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameBox,body.phz .hztool,body.phz #monPage,body.phz #chkPage{display:none!important}
 @media print{ body.phz #hzPage{display:block!important;overflow:visible} .hzo{border-width:1px} }
@@ -350,7 +353,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v37</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v38</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -406,7 +409,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div class="w" id="hzCyc"><div class="hzf"><label>周期<span style="display:flex;gap:6px"><input id="hzEvery" type="number" min="1" style="width:90px"><select id="hzUnit"><option value="d">日ごと</option><option value="w">週ごと</option><option value="m">か月ごと</option><option value="y">年ごと</option></select></span></label>
     <label>はじめの予定日（基準日）<input type="date" id="hzStart"></label></div><div class="subt">実施を記録すると、その日から周期で次回の予定日を自動で出します</div></div>
   <div class="w" id="hzMan"><div class="subt">予定日</div><div id="hzDateList"></div><div style="display:flex;gap:6px;margin-top:6px"><input type="date" id="hzNewDate"><button id="hzAddDate">＋ 予定日を足す</button></div></div>
-  <label>1回の費用（円）<input id="hzCost" inputmode="numeric" placeholder="見積の金額"></label><label>業者<input id="hzVendor"></label>
+  <label>単価（円・1個／1回）<input id="hzCost" inputmode="numeric" placeholder="見積の金額"></label><label>注文個数<input id="hzQtyI" type="number" min="1" inputmode="numeric"></label><div class="w hztot" id="hzTotI"></div><label>業者<input id="hzVendor"></label>
   <label class="w">メモ<textarea id="hzNote"></textarea></label><div class="w subt" id="hzQ"></div><div class="w" id="hzLogs"></div></div>
   <div class="hzbtns"><button id="hzDel" style="color:#b71c1c;margin-right:auto">削除</button><button id="hzCancel">閉じる</button><button class="pri" id="hzSaveBtn">保存</button></div></dialog>
 <dialog class="hzdlg" id="dlgHzO"><h3 id="hzOT"></h3><div class="subt" id="hzOP"></div><div class="hzf" style="margin-top:8px">
@@ -419,12 +422,12 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <label>施工日・購入日（予定日）<input type="date" id="hzAWhen"></label><label style="flex-direction:row;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" id="hzACostSet" style="min-height:auto;width:22px;height:22px">見積の金額を「1回の費用」にする</label></div>
   <div class="hzbtns"><button id="hzACancel">閉じる</button><button class="pri" id="hzASave">日程表に追加</button></div></dialog>
 <dialog class="hzdlg" id="dlgHzE"><h3>保管箱の見積</h3><div class="hzf">
-  <label>金額（円）<input id="hzEA" inputmode="numeric"></label><label>税<select id="hzETax"><option>税抜</option><option>税込</option></select></label>
+  <label>金額（円・合計）<input id="hzEA" inputmode="numeric"></label><label>注文個数 <span class="hzqty"><input id="hzEQ" type="number" min="1" inputmode="numeric" value="1"><span style="white-space:nowrap">単価</span><input id="hzEP" inputmode="numeric"></span></label><label>税<select id="hzETax"><option>税抜</option><option>税込</option></select></label>
   <label>件名<input id="hzES"></label><label>設備<select id="hzEEq"></select></label><label>業者<input id="hzEV"></label><label>見積番号<input id="hzENo"></label>
   <label>見積日<input type="date" id="hzED"></label><label>有効期限<input type="date" id="hzEExp"></label><label class="w">メモ<input id="hzEM"></label></div>
   <div class="hzbtns"><button id="hzECancel">閉じる</button><button class="pri" id="hzESave">保存</button></div></dialog>
 <dialog class="hzdlg" id="dlgHzQ"><h3>📄 見積書の読み込み</h3><div class="subt"><b id="hzQF"></b>　<span id="hzQMsg"></span></div><div id="hzQConf" style="margin-top:6px"></div><div id="hzQC"></div>
-  <div class="hzf"><label>金額（円）<input id="hzQA" inputmode="numeric"></label><label>税<select id="hzQTax"><option>税抜</option><option>税込</option></select></label>
+  <div class="hzf"><label>金額（円・合計）<input id="hzQA" inputmode="numeric"></label><label>注文個数 <span class="hzqty"><input id="hzQQ" type="number" min="1" inputmode="numeric" value="1"><span style="white-space:nowrap">単価</span><input id="hzQP" inputmode="numeric"></span></label><label>税<select id="hzQTax"><option>税抜</option><option>税込</option></select></label>
   <label>業者<input id="hzQV"></label><label>見積日<input type="date" id="hzQD"></label><label>見積の有効期限<input type="date" id="hzQExp"></label><label>件名<input id="hzQS"></label><label>見積番号<input id="hzQNo"></label>
   <label class="w">どの保全項目の見積？<select id="hzQItem"></select></label>
   <label id="hzQNew" class="w">設備（新しい項目のとき）<select id="hzQEq"></select></label>
@@ -1147,7 +1150,7 @@ function hzRender(){ const box=$("hzBody"); if(!box) return; const M=hzMonths(),
   const tot=M.reduce((a,m)=>a+cost[m],0), mx=Math.max(1,...M.map(m=>cost[m]));
   let h=`<div class="mtiles">`+hzTile("期限切れ",`<span style="color:${over.length?"#c62828":"inherit"}">${over.length} 件</span>`,"予定日を過ぎて実施の記録がない")+hzTile("2週間以内の予定",soon.length+" 件",`${hzMD(today)}〜${hzMD(hzAdd(today,14,"d"))}`)+
     hzTile("今月の費用",hzYen(cost[thisM]||0),cost[thisM]!=null?`予定 ${hzYen(costP[thisM])}・実施 ${hzYen(costD[thisM])}`:"表示の期間外")+hzTile("12か月の費用",hzYen(tot),`登録 ${L.length} 項目`)+(()=>{ const W=Object.values(HZ.quotes).filter(q=>!q.del&&(q.st||"wait")==="wait"), ex=W.filter(q=>q.exp&&q.exp<today).length; return hzTile("保管箱の見積",`${W.length-ex} 件`,`${hzYen(W.filter(q=>!(q.exp&&q.exp<today)).reduce((a,q)=>a+(+q.amount||0),0))}${ex?`・期限切れ ${ex} 件`:""}`); })()+`</div>`;
-  if(over.length||soon.length) h+=`<div class="hzsoon">`+[...over.map(x=>({...x,c:"ov"})),...soon.map(x=>({...x,c:""}))].map(x=>`<button class="hzchip ${x.c}" data-occ="${x.it.id}|${x.n.d}">${x.c?"⚠ 期限切れ ":""}<b>${hzMD(x.n.d)}</b> ${esc(x.it.eq)}・${esc(x.it.name)}${+x.it.cost?` <small>${hzYen(x.it.cost)}</small>`:""}</button>`).join("")+`</div>`;
+  if(over.length||soon.length) h+=`<div class="hzsoon">`+[...over.map(x=>({...x,c:"ov"})),...soon.map(x=>({...x,c:""}))].map(x=>`<button class="hzchip ${x.c}" data-occ="${x.it.id}|${x.n.d}">${x.c?"⚠ 期限切れ ":""}<b>${hzMD(x.n.d)}</b> ${esc(x.it.eq)}・${esc(x.it.name)}${(x.it.qty||1)>1?` ×${x.it.qty}個`:""}${+x.it.cost?` <small>${hzYen(x.it.cost)}</small>`:""}</button>`).join("")+`</div>`;
   h+=hzBoxHtml(today);
   h+=`<div class="hzsec"><h3>月ごとの保全費用（予定＋実施）</h3><div class="hzbars">`+M.map(m=>`<div class="hzbar ${m===thisM?"now":""}"><div class="v">${cost[m]?hzYen(cost[m]):""}</div><div class="b"><i class="p" style="height:${Math.round(costP[m]/mx*100)}%"></i><i class="d" style="height:${Math.round(costD[m]/mx*100)}%"></i></div><div class="m">${+m.slice(5)}月</div></div>`).join("")+`</div><div class="subt"><span class="lgp"></span>予定（1回の費用）　<span class="lgd"></span>実施（記録した費用）</div></div>`;
   h+=`<div class="hzsec"><h3>保全予定表 <span class="subt">数字＝予定日（青）・✓＝実施済み（緑）・赤＝期限切れ。押すと実施の記録や予定日の変更ができます</span></h3>`;
@@ -1155,7 +1158,7 @@ function hzRender(){ const box=$("hzBody"); if(!box) return; const M=hzMonths(),
   else{ h+=`<div class="mrscroll hzscroll"><table class="mrt hzt"><thead><tr><th class="sx">設備</th><th class="sx2">保全項目</th><th>予定の決め方</th><th>前回</th><th>次回</th><th>1回の費用</th>${M.map(m=>`<th class="${m===thisM?"now":""}">${+m.slice(5)}月${m.slice(5)==="01"||m===M[0]?`<div class="subt">${m.slice(0,4)}</div>`:""}</th>`).join("")}</tr></thead><tbody>`;
     let pe=null; L.forEach(it=>{ const last=hzLastLog(it), nx=hzNext(it), O=occ[it.id];
       h+=`<tr class="${pe!==it.eq?"eqtop":""}"><td class="sx">${pe!==it.eq?`<b>${esc(it.eq)}</b>`:""}</td><td class="sx2"><button class="hzname" data-edit="${it.id}">${esc(it.name)}</button>${it.vendor?`<div class="subt">${esc(it.vendor)}</div>`:""}${it.quote&&it.quote.name?`<div class="subt">📄 ${esc(it.quote.name)}</div>`:""}</td>`+
-        `<td>${it.kind==="man"?"日付を指定":`${it.every}${HZ_U[it.unit]||""}ごと`}</td><td>${last?hzMD(last.d):"－"}</td><td class="${nx&&nx.over?"ng":""}">${nx?hzMD(nx.d)+(nx.over?" ⚠":""):"－"}</td><td class="n">${+it.cost?hzYen(it.cost):"－"}</td>`+
+        `<td>${it.kind==="man"?"日付を指定":`${it.every}${HZ_U[it.unit]||""}ごと`}</td><td>${last?hzMD(last.d):"－"}</td><td class="${nx&&nx.over?"ng":""}">${nx?hzMD(nx.d)+(nx.over?" ⚠":""):"－"}</td><td class="n">${+it.cost?hzYen(it.cost):"－"}${(it.qty||1)>1?`<div class="subt">${hzYen(it.price)} × ${it.qty}個</div>`:""}</td>`+
         M.map(m=>{ const os=O.filter(o=>mOf(o)===m); return `<td class="hzc ${m===thisM?"now":""}">${os.map(o=>`<button class="hzo ${o.done?"done":o.over?"ov":""}" data-occ="${it.id}|${o.plan}|${o.done?1:0}" title="${o.done?"実施 "+o.d:"予定 "+o.d}">${o.done?"✓":""}${+o.d.slice(8)}</button>`).join("")}</td>`; }).join("")+`</tr>`; pe=it.eq; });
     h+=`<tr class="tot"><td class="sx" colspan="2">月の費用 合計</td><td colspan="4" class="n">${hzYen(tot)}</td>${M.map(m=>`<td class="n ${m===thisM?"now":""}">${cost[m]?Math.round(cost[m]/1000).toLocaleString()+"千":""}</td>`).join("")}</tr></tbody></table></div>`; }
   h+=`</div>`; box.innerHTML=h; hzStat(); }
@@ -1168,7 +1171,7 @@ function hzBoxHtml(today){ const Q=Object.values(HZ.quotes).filter(q=>!q.del), b
     <div class="hzqf">${Object.keys(lab).map(k=>`<button data-qf="${k}" class="${k===f?"on":""} ${k==="exp"&&by.exp.length?"ex":""}">${lab[k]} <b>${by[k].length}</b></button>`).join("")}<span class="subt" style="margin-left:auto">保留中の合計 ${hzYen(sum)}</span></div>`+
     (L.length?`<div class="hzqs">`+L.map(q=>{ const k=hzQState(q,today), left=q.exp?Math.round((new Date(q.exp+"T00:00")-new Date(today+"T00:00"))/864e5):null;
       return `<div class="hzq ${k}"><div class="t"><b>${esc(q.subject||"見積")}</b>${q.eq?` <span class="eq">${esc(q.eq)}</span>`:""}</div>
-        <div class="a">${hzYen(q.amount)} <small>${esc(q.tax||"")}</small></div>
+        <div class="a">${hzYen(q.amount)} <small>${esc(q.tax||"")}</small>${(q.qty||1)>1?`<div class="subt">単価 ${hzYen(q.price||Math.round(q.amount/q.qty))} × ${q.qty} 個</div>`:""}</div>
         <div class="m">${esc(q.vendor||"")}${q.no?"　No."+esc(q.no):""}${q.date?"　見積日 "+esc(q.date):""}${q.name?`<br>📄 ${esc(q.name)}`:""}${q.memo?`<br>📝 ${esc(q.memo)}`:""}</div>
         <div class="x">${q.exp?(k==="exp"?`<span class="exb">期限切れ（${hzMD(q.exp)}）</span>`:k==="wait"?`有効期限 ${hzMD(q.exp)}（${q.exp.slice(0,4)}）<b class="${left<=14?"ng":""}">あと ${left} 日</b>`:`有効期限 ${q.exp}`):(k==="wait"?'<span class="subt">有効期限 未入力</span>':"")}
           ${k==="done"?`<span class="dnb">✓ 日程表に追加 ${q.when?hzMD(q.when):""}${q.item&&HZ.items[q.item]?"（"+esc(HZ.items[q.item].name)+"）":""}</span>`:""}${k==="drop"?'<span class="subt">不採用</span>':""}</div>
@@ -1182,10 +1185,10 @@ $("hzBody").addEventListener("click",e=>{ const b=e.target.closest("[data-qf],[d
   else if(d.qedit) hzQEditOpen(q);
   else if(d.qdel){ if(!confirm(`見積「${q.subject||""}」を保管箱から削除しますか？`)) return; q.del=true; hzQSaveBox(q); hzRender(); } });
 // 保管箱の見積を編集
-function hzQEditOpen(q){ HZ.qe=q; $("hzEA").value=q.amount||""; $("hzETax").value=q.tax||"税抜"; $("hzEV").value=q.vendor||""; $("hzED").value=q.date||""; $("hzEExp").value=q.exp||""; $("hzES").value=q.subject||""; $("hzENo").value=q.no||""; $("hzEM").value=q.memo||"";
+function hzQEditOpen(q){ HZ.qe=q; $("hzEA").value=q.amount||""; $("hzEQ").value=q.qty||1; $("hzEP").value=q.price||q.amount||""; $("hzETax").value=q.tax||"税抜"; $("hzEV").value=q.vendor||""; $("hzED").value=q.date||""; $("hzEExp").value=q.exp||""; $("hzES").value=q.subject||""; $("hzENo").value=q.no||""; $("hzEM").value=q.memo||"";
   $("hzEEq").innerHTML=`<option value="">（未定）</option>`+[...HZ_EQ,...(q.eq&&!HZ_EQ.includes(q.eq)?[q.eq]:[])].map(x=>`<option ${x===q.eq?"selected":""}>${esc(x)}</option>`).join(""); $("dlgHzE").showModal(); }
 $("hzECancel").onclick=e=>{ e.preventDefault(); $("dlgHzE").close(); };
-$("hzESave").onclick=e=>{ e.preventDefault(); const q=HZ.qe; q.amount=+String($("hzEA").value).replace(/[^0-9]/g,"")||0; q.tax=$("hzETax").value; q.vendor=$("hzEV").value.trim(); q.date=$("hzED").value; q.exp=$("hzEExp").value; q.subject=$("hzES").value.trim(); q.no=$("hzENo").value.trim(); q.memo=$("hzEM").value.trim(); q.eq=$("hzEEq").value;
+$("hzESave").onclick=e=>{ e.preventDefault(); const q=HZ.qe; q.amount=+String($("hzEA").value).replace(/[^0-9]/g,"")||0; q.qty=Math.max(1,Math.round(+$("hzEQ").value||1)); q.price=+String($("hzEP").value).replace(/[^0-9]/g,"")||Math.round(q.amount/q.qty); q.tax=$("hzETax").value; q.vendor=$("hzEV").value.trim(); q.date=$("hzED").value; q.exp=$("hzEExp").value; q.subject=$("hzES").value.trim(); q.no=$("hzENo").value.trim(); q.memo=$("hzEM").value.trim(); q.eq=$("hzEEq").value;
   hzQSaveBox(q); $("dlgHzE").close(); hzRender(); toastK("保存しました"); };
 // 日程・購入が決まった → 日程表に追加
 function hzAdoptOpen(q){ HZ.qa=q; $("hzAT").textContent=`${q.subject||"見積"}　${hzYen(q.amount)}（${q.tax||""}）${q.vendor?"　"+q.vendor:""}`;
@@ -1196,16 +1199,23 @@ function hzAShow(){ $("hzANew").hidden=$("hzAItem").value!=="__new"; }
 $("hzAItem").onchange=hzAShow;
 $("hzACancel").onclick=e=>{ e.preventDefault(); $("dlgHzA").close(); };
 $("hzASave").onclick=e=>{ e.preventDefault(); const q=HZ.qa, when=$("hzAWhen").value; if(!when){ toastK("施工日・購入日（予定日）を入れてください"); return; }
-  const quote={name:q.name,amount:q.amount,tax:q.tax,vendor:q.vendor,date:q.date,exp:q.exp,subject:q.subject,no:q.no,at:q.at,box:q.id}; let it;
-  if($("hzAItem").value==="__new"){ it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzAEq").value,name:$("hzAName").value.trim()||q.subject||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(q.amount),vendor:q.vendor||"",note:q.memo||"",logs:[],quote}; }
-  else{ it=HZ.items[$("hzAItem").value]; if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; else if(!hzLastLog(it)) it.start=when; if($("hzACostSet").checked) it.cost=String(q.amount); it.quote=quote; if(q.vendor&&!it.vendor) it.vendor=q.vendor; }
+  const quote={name:q.name,amount:q.amount,qty:q.qty||1,price:q.price||q.amount,tax:q.tax,vendor:q.vendor,date:q.date,exp:q.exp,subject:q.subject,no:q.no,at:q.at,box:q.id}; let it;
+  if($("hzAItem").value==="__new"){ it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzAEq").value,name:$("hzAName").value.trim()||q.subject||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(q.amount),price:String(q.price||q.amount),qty:q.qty||1,vendor:q.vendor||"",note:q.memo||"",logs:[],quote}; }
+  else{ it=HZ.items[$("hzAItem").value]; if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; else if(!hzLastLog(it)) it.start=when; if($("hzACostSet").checked){ it.cost=String(q.amount); it.price=String(q.price||q.amount); it.qty=q.qty||1; } it.quote=quote; if(q.vendor&&!it.vendor) it.vendor=q.vendor; }
   hzSave(it); q.st="done"; q.item=it.id; q.when=when; hzQSaveBox(q); $("dlgHzA").close(); HZ.qf="wait"; hzRender(); toastK(`📅 ${hzMD(when)} に「${it.name}」として日程表に追加しました`); };
+// ---- 単価 × 注文個数 ＝ 合計 ----
+function hzTotShow(pId,qId,tId){ const p=+String($(pId).value).replace(/[^0-9]/g,"")||0, q=Math.max(1,Math.round(+$(qId).value||1)); $(tId).textContent=p?`1回の費用 ＝ ${hzYen(p)} × ${q} 個 ＝ ${hzYen(p*q)}`:""; }
+["hzCost","hzQtyI"].forEach(id=>$(id).addEventListener("input",()=>hzTotShow("hzCost","hzQtyI","hzTotI")));
+// 合計を変えたら単価を、単価か個数を変えたら合計を計算しなおす
+function hzTrio(tId,pId,qId,from){ const t=+String($(tId).value).replace(/[^0-9]/g,"")||0, p=+String($(pId).value).replace(/[^0-9]/g,"")||0, q=Math.max(1,Math.round(+$(qId).value||1));
+  if(from==="tot"){ $(pId).value=t?Math.round(t/q):""; } else if(p){ $(tId).value=p*q; } }
+[["hzQA","hzQP","hzQQ"],["hzEA","hzEP","hzEQ"]].forEach(([t,pp,q])=>{ $(t).addEventListener("input",()=>hzTrio(t,pp,q,"tot")); $(pp).addEventListener("input",()=>hzTrio(t,pp,q,"p")); $(q).addEventListener("input",()=>hzTrio(t,pp,q,"q")); });
 // ---- 項目の追加・変更 ----
 function hzEdit(id){ const it=id?JSON.parse(JSON.stringify(HZ.items[id])):{id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:"",name:"",kind:"cyc",every:1,unit:"m",start:ymd(new Date()),dates:[],cost:"",vendor:"",note:"",logs:[]};
   HZ.cur=it; const d=$("dlgHz");
   $("hzEq").innerHTML=[...HZ_EQ,...(it.eq&&!HZ_EQ.includes(it.eq)?[it.eq]:[])].map(x=>`<option ${x===it.eq?"selected":""}>${esc(x)}</option>`).join("")+`<option value="__new">＋ ほかの設備を入れる</option>`; if(!it.eq) $("hzEq").value=HZ_EQ[0];
   $("hzName").value=it.name||""; $("hzKind").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===it.kind));
-  $("hzEvery").value=it.every||1; $("hzUnit").value=it.unit||"m"; $("hzStart").value=it.start||""; $("hzCost").value=it.cost||""; $("hzVendor").value=it.vendor||""; $("hzNote").value=it.note||"";
+  $("hzEvery").value=it.every||1; $("hzUnit").value=it.unit||"m"; $("hzStart").value=it.start||""; $("hzCost").value=it.price||it.cost||""; $("hzQtyI").value=it.qty||1; hzTotShow("hzCost","hzQtyI","hzTotI"); $("hzVendor").value=it.vendor||""; $("hzNote").value=it.note||"";
   hzDates(); hzKindShow(); $("hzDel").hidden=!id; $("hzLogs").innerHTML=(it.logs||[]).length?`<div class="subt">実施の記録</div>`+[...it.logs].sort((a,b)=>b.d.localeCompare(a.d)).map(l=>`<div class="hzlog">✓ ${hzMD(l.d)}（${l.d.slice(0,4)}）${l.cost!==""&&l.cost!=null?" "+hzYen(l.cost):""} ${esc(l.vendor||"")} ${esc(l.memo||"")}</div>`).join(""):"";
   $("hzQ").innerHTML=it.quote&&it.quote.amount?`📄 見積書：${esc(it.quote.name||"")} ${esc(it.quote.vendor||"")} ${hzYen(it.quote.amount)}（${esc(it.quote.tax||"")}）${it.quote.date?" "+esc(it.quote.date):""}`:"";
   d.showModal(); }
@@ -1217,7 +1227,7 @@ $("hzDateList").addEventListener("click",e=>{ const b=e.target.closest("[data-rm
 $("hzEq").onchange=()=>{ if($("hzEq").value!=="__new") return; const v=(prompt("設備の名前")||"").trim(); if(!v){ $("hzEq").value=HZ_EQ[0]; return; } const o=document.createElement("option"); o.textContent=v; $("hzEq").insertBefore(o,$("hzEq").lastChild); $("hzEq").value=v; };
 $("hzCancel").onclick=e=>{ e.preventDefault(); $("dlgHz").close(); };
 $("hzSaveBtn").onclick=e=>{ e.preventDefault(); const it=HZ.cur; it.eq=$("hzEq").value==="__new"?"その他":$("hzEq").value; it.name=$("hzName").value.trim(); it.every=Math.max(1,Math.round(+$("hzEvery").value||1)); it.unit=$("hzUnit").value; it.start=$("hzStart").value;
-  it.cost=$("hzCost").value.replace(/[^0-9]/g,""); it.vendor=$("hzVendor").value.trim(); it.note=$("hzNote").value.trim();
+  it.price=$("hzCost").value.replace(/[^0-9]/g,""); it.qty=Math.max(1,Math.round(+$("hzQtyI").value||1)); it.cost=it.price?String(+it.price*it.qty):""; it.vendor=$("hzVendor").value.trim(); it.note=$("hzNote").value.trim();
   if(!it.name){ toastK("保全項目（何をするか）を入れてください"); return; } if(it.kind==="cyc"&&!it.start&&!hzLastLog(it)){ toastK("周期のときは、はじめの予定日（基準日）を入れてください"); return; } if(it.kind==="man"&&!(it.dates||[]).length){ toastK("予定日を1つ以上入れてください"); return; }
   hzSave(it); $("dlgHz").close(); hzRender(); toastK("保存しました"); };
 $("hzDel").onclick=e=>{ e.preventDefault(); if(!confirm("この保全項目を削除しますか？（実施の記録も見えなくなります）")) return; const it=HZ.cur; it.del=true; hzSave(it); $("dlgHz").close(); hzRender(); };
@@ -1358,7 +1368,7 @@ async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name
   $("hzQConf").innerHTML=r.conf?`<span class="cf cf-${r.conf==="高"?"h":r.conf==="中"?"m":"l"}">読み取りの確かさ：${r.conf}</span> <span class="subt">${esc(r.why||"")}</span>`:"";
   HZ.pend={name:f.name,...r,lab:r.best?r.best.lab:""};
   $("hzQC").innerHTML=r.cand.map(c=>`<button data-qv="${c.v}" data-ql="${esc(c.lab)}" data-qt="${c.tx||""}" class="${r.best&&c===r.best?"on":""} ${c.lab==="消費税"?"tx":""}"><b>${hzYen(c.v)}</b><small>${esc(c.lab)}</small></button>`).join("")+(r.max&&!r.cand.some(c=>c.v===r.max)?`<button data-qv="${r.max}" data-ql="いちばん大きい金額"><b>${hzYen(r.max)}</b><small>いちばん大きい金額</small></button>`:"");
-  $("hzQA").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&r.best.tx?r.best.tx:(r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"); $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQExp").value=r.exp||""; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
+  $("hzQA").value=r.best?r.best.v:""; $("hzQQ").value=1; $("hzQP").value=r.best?r.best.v:""; $("hzQTax").value=r.best&&r.best.tx?r.best.tx:(r.best&&/税込|総額|総合計/.test(r.best.lab)?"税込":"税抜"); $("hzQV").value=r.vendor; $("hzQD").value=r.date; $("hzQExp").value=r.exp||""; $("hzQS").value=r.subject; $("hzQNo").value=r.no;
   $("hzQTxt").textContent=(lines||[]).slice(0,120).join("\n");
   $("hzQItem").innerHTML=`<option value="__new">＋ 新しい保全項目にする</option>`+hzLive().map(it=>`<option value="${it.id}">${esc(it.eq)}・${esc(it.name)}</option>`).join(""); $("hzQEq").innerHTML=HZ_EQ.map(x=>`<option>${esc(x)}</option>`).join(""); $("hzQWhen").value=""; hzQItemShow(); }
 // 業者ごとに、選んだ金額の種類と税込／税抜を覚える
@@ -1373,15 +1383,15 @@ function hzLearn(){ try{ const v=$("hzQV").value.trim(); if(!v||!HZ.pend) return
   window.addEventListener("dragover",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); window.addEventListener("drop",e=>{ if(st.tab==="hz"&&has(e)) e.preventDefault(); }); }
 function hzQItemShow(){ const nw=$("hzQItem").value==="__new"; $("hzQNew").hidden=!nw; }
 $("hzQItem").onchange=hzQItemShow;
-$("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; if(HZ.pend) HZ.pend.lab=b.dataset.ql; if(b.dataset.qt){ $("hzQTax").value=b.dataset.qt; } $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
+$("hzQC").addEventListener("click",e=>{ const b=e.target.closest("[data-qv]"); if(!b) return; e.preventDefault(); $("hzQA").value=b.dataset.qv; hzTrio("hzQA","hzQP","hzQQ","tot"); if(HZ.pend) HZ.pend.lab=b.dataset.ql; if(b.dataset.qt){ $("hzQTax").value=b.dataset.qt; } $("hzQC").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(/税込|総額|総合計/.test(b.dataset.ql)) $("hzQTax").value="税込"; else if(/小計|税抜/.test(b.dataset.ql)) $("hzQTax").value="税抜"; });
 $("hzQCancel").onclick=e=>{ e.preventDefault(); $("dlgHzQ").close(); };
 $("hzQBox").onclick=e=>{ e.preventDefault(); const a=+String($("hzQA").value).replace(/[^0-9]/g,""); if(!a){ toastK("金額を入れてください"); return; }
-  const q={id:"hq"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),st:"wait",name:HZ.pend?HZ.pend.name:"",amount:a,tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim()||"見積",no:$("hzQNo").value.trim(),eq:$("hzQItem").value==="__new"?$("hzQEq").value:((HZ.items[$("hzQItem").value]||{}).eq||""),item:$("hzQItem").value==="__new"?"":$("hzQItem").value,memo:"",at:Date.now()};
+  const qn=Math.max(1,Math.round(+$("hzQQ").value||1)), q={id:"hq"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),st:"wait",name:HZ.pend?HZ.pend.name:"",amount:a,qty:qn,price:+String($("hzQP").value).replace(/[^0-9]/g,"")||Math.round(a/qn),tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim()||"見積",no:$("hzQNo").value.trim(),eq:$("hzQItem").value==="__new"?$("hzQEq").value:((HZ.items[$("hzQItem").value]||{}).eq||""),item:$("hzQItem").value==="__new"?"":$("hzQItem").value,memo:"",at:Date.now()};
   hzLearn(); hzQSaveBox(q); $("dlgHzQ").close(); HZ.qf="wait"; hzRender(); toastK(`📥 保管箱に入れました：${q.subject} ${hzYen(a)}`); };
 $("hzQSave").onclick=e=>{ e.preventDefault(); const a=+String($("hzQA").value).replace(/[^0-9]/g,""); if(!a){ toastK("金額を入れてください"); return; }
-  const q={name:HZ.pend.name,amount:a,tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim(),no:$("hzQNo").value.trim(),at:Date.now()}, when=$("hzQWhen").value;
-  let it; if($("hzQItem").value==="__new"){ if(!when){ toastK("工事の予定日を入れてください"); return; } it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzQEq").value,name:q.subject||$("hzQS").value.trim()||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(a),vendor:q.vendor,note:"",logs:[],quote:q}; }
-  else{ it=HZ.items[$("hzQItem").value]; it.cost=String(a); it.quote=q; if(q.vendor&&!it.vendor) it.vendor=q.vendor; if(when){ if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; } }
+  const qn=Math.max(1,Math.round(+$("hzQQ").value||1)), q={name:HZ.pend.name,amount:a,qty:qn,price:+String($("hzQP").value).replace(/[^0-9]/g,"")||Math.round(a/qn),tax:$("hzQTax").value,vendor:$("hzQV").value.trim(),date:$("hzQD").value,exp:$("hzQExp").value,subject:$("hzQS").value.trim(),no:$("hzQNo").value.trim(),at:Date.now()}, when=$("hzQWhen").value;
+  let it; if($("hzQItem").value==="__new"){ if(!when){ toastK("工事の予定日を入れてください"); return; } it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzQEq").value,name:q.subject||$("hzQS").value.trim()||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(a),price:String(q.price),qty:q.qty,vendor:q.vendor,note:"",logs:[],quote:q}; }
+  else{ it=HZ.items[$("hzQItem").value]; it.cost=String(a); it.price=String(q.price); it.qty=q.qty; it.quote=q; if(q.vendor&&!it.vendor) it.vendor=q.vendor; if(when){ if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; } }
   hzLearn(); hzSave(it); $("dlgHzQ").close(); hzRender(); toastK(`見積 ${hzYen(a)}（${q.tax}）を「${it.name}」の1回の費用にしました`); };
 // ホーム画面：期限切れ・2週間以内の予定を知らせる
 async function hzHome(){ const b=$("hzHomeBox"); if(!b) return; if(!HZ.loaded){ HZ.items=LS.get("kanri:hz",{})||{}; await hzLoad(); } const today=ymd(new Date()); const A=hzLive().map(it=>({it,n:hzNext(it)})).filter(x=>x.n), ov=A.filter(x=>x.n.over), sn=A.filter(x=>!x.n.over&&x.n.d<=hzAdd(today,14,"d"));
