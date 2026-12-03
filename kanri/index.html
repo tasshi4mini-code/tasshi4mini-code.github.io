@@ -353,7 +353,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v38</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v39</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -397,7 +397,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 <div id="bsPage" hidden></div>
 <div id="hzPage" hidden>
   <div class="hztool"><button id="hzPrev">◀ 3か月</button><b id="hzRange"></b><button id="hzNext">3か月 ▶</button><span style="flex:1"></span>
-    <button class="pri" id="hzAdd">＋ 項目を追加</button><button class="qt" id="hzQuote">📄 見積書を読み込む</button><button id="hzReload">最新にする</button><button id="hzPrint">🖨 印刷</button><span class="subt" id="hzStat"></span>
+    <button class="pri" id="hzAdd">＋ 項目を追加</button><button class="qt" id="hzQuote">📄 見積書を読み込む</button><button id="hzReload">最新にする</button><button id="hzOcrSet">⚙ 文字認識の設定</button><button id="hzPrint">🖨 印刷</button><span class="subt" id="hzStat"></span>
     <input type="file" id="hzFile" accept=".pdf,.xlsx,.xlsm,.xls,.csv,.txt,image/*" hidden></div>
   <div class="hzdz" id="hzDz">📄 見積書（PDF・Excel）をここにドラッグ＆ドロップ、または「見積書を読み込む」</div>
   <div id="hzBody"></div>
@@ -426,6 +426,11 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <label>件名<input id="hzES"></label><label>設備<select id="hzEEq"></select></label><label>業者<input id="hzEV"></label><label>見積番号<input id="hzENo"></label>
   <label>見積日<input type="date" id="hzED"></label><label>有効期限<input type="date" id="hzEExp"></label><label class="w">メモ<input id="hzEM"></label></div>
   <div class="hzbtns"><button id="hzECancel">閉じる</button><button class="pri" id="hzESave">保存</button></div></dialog>
+<dialog class="hzdlg" id="dlgHzOcr"><h3>⚙ 文字認識の設定（Google）</h3>
+  <div class="subt">スキャンした見積書・写真・文字化けするPDFを、Google の文字認識で読みます。Apps Script「見積書の文字認識」をデプロイしたときの URL（…/exec）を入れてください（設定手順.txt）。全端末で共通です。</div>
+  <div class="hzf" style="margin-top:8px"><label class="w">ウェブアプリの URL<input id="hzOcrUrl" placeholder="https://script.google.com/macros/s/……/exec"></label><label class="w">合言葉（Code の TOKEN と同じ）<input id="hzOcrTok"></label></div>
+  <div class="subt" id="hzOcrMsg" style="margin-top:6px"></div>
+  <div class="hzbtns"><button id="hzOcrOff" style="margin-right:auto;color:#b71c1c">使わない</button><button id="hzOcrTest">つながるか確かめる</button><button id="hzOcrClose">閉じる</button><button class="pri" id="hzOcrSave">保存</button></div></dialog>
 <dialog class="hzdlg" id="dlgHzQ"><h3>📄 見積書の読み込み</h3><div class="subt"><b id="hzQF"></b>　<span id="hzQMsg"></span></div><div id="hzQConf" style="margin-top:6px"></div><div id="hzQC"></div>
   <div class="hzf"><label>金額（円・合計）<input id="hzQA" inputmode="numeric"></label><label>注文個数 <span class="hzqty"><input id="hzQQ" type="number" min="1" inputmode="numeric" value="1"><span style="white-space:nowrap">単価</span><input id="hzQP" inputmode="numeric"></span></label><label>税<select id="hzQTax"><option>税抜</option><option>税込</option></select></label>
   <label>業者<input id="hzQV"></label><label>見積日<input type="date" id="hzQD"></label><label>見積の有効期限<input type="date" id="hzQExp"></label><label>件名<input id="hzQS"></label><label>見積番号<input id="hzQNo"></label>
@@ -1129,7 +1134,7 @@ async function hzLoad(force){ if(HZ.busy) return; HZ.busy=true;
   try{ const c=await cfgOf(P.yokai); if(!c||!c.syncUrl) throw new Error("溶解日報の config.js の syncUrl が未設定");
     const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"load",token:c.token||"",date:"_global",equip:"hozen"});
     const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error");
-    (j.items||[]).forEach(x=>{ if(!x.raw||(x.type!=="hz"&&x.type!=="hzq")) return; const T=x.type==="hz"?HZ.items:HZ.quotes; const o=T[x.ref]; if(HZ.q.some(q=>q.ref===x.ref)) return; if(!o||(+x.u||0)>=(o.u||0)) T[x.ref]=Object.assign({},x.raw,{id:x.ref,u:+x.u||x.raw.u||0}); });
+    (j.items||[]).forEach(x=>{ if(x.type==="hzcfg"&&x.raw&&x.ref==="ocr"){ if(!HZ.ocr||(+x.u||0)>=(HZ.ocr.u||0)){ HZ.ocr=Object.assign({},x.raw,{u:+x.u||0}); LS.set("kanri:hzocr",HZ.ocr); } return; } if(!x.raw||(x.type!=="hz"&&x.type!=="hzq")) return; const T=x.type==="hz"?HZ.items:HZ.quotes; const o=T[x.ref]; if(HZ.q.some(q=>q.ref===x.ref)) return; if(!o||(+x.u||0)>=(o.u||0)) T[x.ref]=Object.assign({},x.raw,{id:x.ref,u:+x.u||x.raw.u||0}); });
     HZ.loaded=true; LS.set("kanri:hz",HZ.items); LS.set("kanri:hzq",HZ.quotes); }
   catch(e){ HZ.err=String(e.message||e); } finally{ HZ.busy=false; } }
 function hzSave(it){ it.u=Date.now(); HZ.items[it.id]=it; LS.set("kanri:hz",HZ.items); const op={type:"hz",date:"_global",equip:"hozen",ref:it.id,u:it.u,raw:it}; HZ.q=HZ.q.filter(x=>x.ref!==it.id); HZ.q.push(op); hzFlush(); }
@@ -1203,6 +1208,15 @@ $("hzASave").onclick=e=>{ e.preventDefault(); const q=HZ.qa, when=$("hzAWhen").v
   if($("hzAItem").value==="__new"){ it={id:"hz"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),eq:$("hzAEq").value,name:$("hzAName").value.trim()||q.subject||"見積の工事",kind:"man",dates:[when],every:1,unit:"m",start:"",cost:String(q.amount),price:String(q.price||q.amount),qty:q.qty||1,vendor:q.vendor||"",note:q.memo||"",logs:[],quote}; }
   else{ it=HZ.items[$("hzAItem").value]; if(it.kind==="man") it.dates=[...new Set([...(it.dates||[]),when])]; else if(!hzLastLog(it)) it.start=when; if($("hzACostSet").checked){ it.cost=String(q.amount); it.price=String(q.price||q.amount); it.qty=q.qty||1; } it.quote=quote; if(q.vendor&&!it.vendor) it.vendor=q.vendor; }
   hzSave(it); q.st="done"; q.item=it.id; q.when=when; hzQSaveBox(q); $("dlgHzA").close(); HZ.qf="wait"; hzRender(); toastK(`📅 ${hzMD(when)} に「${it.name}」として日程表に追加しました`); };
+// ---- 文字認識の設定 ----
+$("hzOcrSet").onclick=()=>{ const c=hzOcrCfg()||{}; $("hzOcrUrl").value=c.url||""; $("hzOcrTok").value=c.token||HZ_OCR_TOKEN; $("hzOcrMsg").textContent=c.url?"いまは Google の文字認識を使っています":"いまはパソコンの中の文字認識だけです"; $("dlgHzOcr").showModal(); };
+$("hzOcrClose").onclick=e=>{ e.preventDefault(); $("dlgHzOcr").close(); };
+$("hzOcrTest").onclick=async e=>{ e.preventDefault(); const url=$("hzOcrUrl").value.trim(); if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){ $("hzOcrMsg").textContent="URL は https://script.google.com/macros/s/……/exec の形です"; return; }
+  $("hzOcrMsg").textContent="確かめています…"; try{ const r=await fetch(url,{method:"POST",body:JSON.stringify({token:$("hzOcrTok").value.trim(),action:"ping"}),redirect:"follow"}); const j=await r.json(); $("hzOcrMsg").textContent=j.ok?`✓ つながりました（${j.drive?"Drive API OK":"⚠ Drive API が追加されていません"}）`:"✗ "+(j.error||"エラー"); }
+  catch(err){ $("hzOcrMsg").textContent="✗ つながりませんでした："+(err.message||err)+"（デプロイの「アクセスできるユーザー」が「全員」か確認）"; } };
+$("hzOcrSave").onclick=e=>{ e.preventDefault(); const url=$("hzOcrUrl").value.trim(); if(url&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){ toastK("URL の形がちがいます"); return; }
+  HZ.ocr={url,token:$("hzOcrTok").value.trim()||HZ_OCR_TOKEN,u:Date.now()}; LS.set("kanri:hzocr",HZ.ocr); HZ.q=HZ.q.filter(x=>x.ref!=="ocr"); HZ.q.push({type:"hzcfg",date:"_global",equip:"hozen",ref:"ocr",u:HZ.ocr.u,raw:HZ.ocr}); hzFlush(); $("dlgHzOcr").close(); toastK(url?"Google の文字認識を使います":"Google の文字認識を使わない設定にしました"); };
+$("hzOcrOff").onclick=e=>{ e.preventDefault(); $("hzOcrUrl").value=""; $("hzOcrSave").click(); };
 // ---- 単価 × 注文個数 ＝ 合計 ----
 function hzTotShow(pId,qId,tId){ const p=+String($(pId).value).replace(/[^0-9]/g,"")||0, q=Math.max(1,Math.round(+$(qId).value||1)); $(tId).textContent=p?`1回の費用 ＝ ${hzYen(p)} × ${q} 個 ＝ ${hzYen(p*q)}`:""; }
 ["hzCost","hzQtyI"].forEach(id=>$(id).addEventListener("input",()=>hzTotShow("hzCost","hzQtyI","hzTotI")));
@@ -1280,6 +1294,19 @@ async function hzOCR(srcs,prog){ await hzLib(HZ_TES); const N=srcs.length; let p
   finally{ try{ await Promise.race([w.terminate(),new Promise(r=>setTimeout(r,3000))]); }catch(e){} }
   if(cut&&!out.length) throw new Error("文字認識に時間がかかりすぎたので止めました");
   return out; }
+// ---- Google の文字認識（Apps Script「見積書の文字認識」経由。Google ドライブで一時的に読んで、すぐ消す）----
+const HZ_OCR_TOKEN="mtocr4BVNT61OadzBmOTW";
+function hzOcrCfg(){ if(!HZ.ocr) HZ.ocr=LS.get("kanri:hzocr",null); return HZ.ocr&&HZ.ocr.url?HZ.ocr:null; }
+function hzB64(buf){ const u=new Uint8Array(buf); let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+async function hzGoogleOCR(file,buf,prog){ const c=hzOcrCfg(); if(!c) return null; if(prog) prog("Google の文字認識で読んでいます…（10〜30秒）");
+  if(buf.byteLength>20*1024*1024) throw new Error("ファイルが大きすぎます（20MBまで）");
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),180000);
+  try{ const r=await fetch(c.url,{method:"POST",body:JSON.stringify({token:c.token||HZ_OCR_TOKEN,action:"ocr",name:file.name,mime:file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"image/jpeg"),data:hzB64(buf)}),redirect:"follow",signal:ctl.signal});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||"error"); return String(j.text||"").split(/\r?\n/); }
+  finally{ clearTimeout(to); } }
+// 文字化けしているか（PDFの中の文字データがおかしいとき）
+function hzGarbled(lines){ const t=lines.join(""); if(t.replace(/\s/g,"").length<30) return true; const bad=(t.match(/[\uE000-\uF8FF\uFFFD\u0000-\u0008\uF900-\uFAFF\u2FF0-\u2FFF]/g)||[]).length;
+  if(bad/t.length>0.03) return true; return !/(見積|金額|合計|小計|円|税|会社|御中)/.test(t); }
 async function hzText(file,prog){ const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
   if(n.endsWith(".pdf")){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise; let lines=[];
     for(let i=1;i<=Math.min(pdf.numPages,5);i++){ const pg=await pdf.getPage(i), tc=await pg.getTextContent();
@@ -1288,16 +1315,19 @@ async function hzText(file,prog){ const n=file.name.toLowerCase(), buf=await fil
       it.forEach(t=>{ const r=rows.find(r=>Math.abs(r.y-t.y)<=Math.max(2,Math.min(r.h,t.h)*0.5)); if(r){ r.t.push(t); r.h=Math.max(r.h,t.h); } else rows.push({y:t.y,h:t.h,t:[t]}); });
       rows.sort((a,b)=>b.y-a.y).forEach(r=>{ const T=r.t.sort((a,b)=>a.x-b.x); let s="", px=null; T.forEach(t=>{ if(px!=null){ const gap=t.x-px; s+=gap>r.h*1.5?"  ":gap>r.h*0.25?" ":""; } s+=t.s; px=t.x+t.w; }); lines.push(s); }); }
     lines=lines.map(l=>hzNorm(l)).filter(Boolean);
-    if(lines.join("").replace(/\s/g,"").length<30){   // 文字が入っていない＝スキャンしたPDF → 画像にして文字認識
-      if(prog) prog("スキャンしたPDFです。文字認識で読みます…"); const cvs=[];
+    if(hzGarbled(lines)){   // 文字が入っていない（スキャン）・文字化け → 文字認識。Google の設定があれば Google で
+      if(hzOcrCfg()){ try{ const g=await hzGoogleOCR(file,buf,prog); if(g&&g.join("").trim()) return {lines:g.map(l=>hzNorm(l,true)).filter(Boolean),ocr:true,via:"google"}; }catch(e){ if(prog) prog("Google の文字認識が使えませんでした（"+(e.message||e)+"）。パソコンの中で読みます…"); } }
+      if(prog) prog(lines.length?"文字化けしたPDFです。文字認識で読みます…":"スキャンしたPDFです。文字認識で読みます…"); const cvs=[];
       for(let i=1;i<=Math.min(pdf.numPages,2);i++){ const pg=await pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(3,2400/Math.max(v1.width,v1.height))}), cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
         const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:g,viewport:vp}).promise; cvs.push(cv); }
-      return {lines:(await hzOCR(cvs,prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
+      return {lines:(await hzOCR(cvs,prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true,via:"local"}; }
     return {lines,ocr:false}; }
   if(/\.(xlsx|xlsm|xls)$/.test(n)){ await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array"}); const lines=[]; wb.SheetNames.slice(0,3).forEach(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,blankrows:false}).forEach(row=>{ const l=(row||[]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()).join("  "); if(l) lines.push(hzNorm(l)); })); return {lines,ocr:false}; }
   if(/\.(csv|txt)$/.test(n)){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("�")) try{ t=new TextDecoder("shift_jis").decode(buf); }catch(e){} return {lines:t.split(/\r?\n/).map(l=>hzNorm(l.replace(/"([^"]*)"/g,(m,a)=>a.replace(/,/g,"")).replace(/,/g,"  "))).filter(Boolean),ocr:false}; }
-  if(/^image\//.test(file.type)||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){ if(prog) prog("写真・画像を文字認識で読みます…"); const url=URL.createObjectURL(file); try{ const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("画像を開けませんでした（HEICの写真は JPEG にしてください）")); im.src=url; });
-    return {lines:(await hzOCR([hzShrink(img,2400)],prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; } finally{ URL.revokeObjectURL(url); } }
+  if(/^image\//.test(file.type)||/\.(png|jpe?g|webp|bmp|gif|heic|heif)$/.test(n)){
+    if(hzOcrCfg()){ try{ const g=await hzGoogleOCR(file,buf,prog); if(g&&g.join("").trim()) return {lines:g.map(l=>hzNorm(l,true)).filter(Boolean),ocr:true,via:"google"}; }catch(e){ if(prog) prog("Google の文字認識が使えませんでした（"+(e.message||e)+"）。パソコンの中で読みます…"); } }
+    if(prog) prog("写真・画像を文字認識で読みます…"); const url=URL.createObjectURL(file); try{ const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("画像を開けませんでした（HEICの写真は JPEG にしてください）")); im.src=url; });
+    return {lines:(await hzOCR([hzShrink(img,2400)],prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true,via:"local"}; } finally{ URL.revokeObjectURL(url); } }
   return null; }
 // 金額にしない数：電話・FAX・郵便番号・日付・見積番号・登録番号
 function hzAmts(l){ const out=[]; const bad=/(TEL|FAX|電話|〒|登録番号|T\d{13}|No\.?|番号|口座|振込)/i.test(l)&&!/(金額|合計|小計|税|円|¥)/.test(l);
@@ -1363,7 +1393,7 @@ async function hzQuoteFile(f){ const d=$("dlgHzQ"); $("hzQF").textContent=f.name
   let res=null; try{ res=await hzText(f,msg); }catch(e){ msg("読み込めませんでした："+(e.message||e)+"（金額を手で入れてください）"); }
   const lines=res?res.lines:null, r=lines&&lines.length?hzParse(lines):{cand:[],best:null,max:null,vendor:"",date:"",subject:"",no:"",exp:"",conf:"",why:""};
   if(res&&!lines.length) msg("文字が読めませんでした。金額を手で入れてください");
-  else if(res) msg((res.ocr?"文字認識（OCR）で読みました。読みまちがいがあるので、金額・日付を見本と見くらべてください。":"")+(r.best?"金額の候補から正しい金額を選んでください":"金額が見つかりませんでした。手で入れてください"));
+  else if(res) msg((res.via==="google"?"Google の文字認識で読みました。念のため金額・日付を見積書と見くらべてください。":res.ocr?"パソコンの中の文字認識で読みました（読みまちがいがあります）。"+(hzOcrCfg()?"":"「⚙ 文字認識の設定」で Google の文字認識を使うと、よく読めます。")+"金額・日付を見積書と見くらべてください。":"")+(r.best?"金額の候補から正しい金額を選んでください":"金額が見つかりませんでした。手で入れてください"));
   else if(!lines) msg("このファイルの形は読めません（PDF・Excel・CSV・写真）。金額を手で入れてください");
   $("hzQConf").innerHTML=r.conf?`<span class="cf cf-${r.conf==="高"?"h":r.conf==="中"?"m":"l"}">読み取りの確かさ：${r.conf}</span> <span class="subt">${esc(r.why||"")}</span>`:"";
   HZ.pend={name:f.name,...r,lab:r.best?r.best.lab:""};
