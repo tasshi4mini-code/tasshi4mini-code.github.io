@@ -350,7 +350,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v36</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v37</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1256,9 +1256,20 @@ function hzNorm(l,ocr){ let s=String(l||"").normalize("NFKC").replace(/[⺀-⻿]
   if(ocr) s=s.replace(/[|｜¦]/g,"  ").replace(/(?<=\d)[.,・·•‧∙ ]{1,3}(?=\d{3}(?!\d))/g,",").replace(/(?<=\d)[oO](?=\d)/g,"0").replace(/(?<=\d)[lI](?=\d)/g,"1");
   return s.replace(/\t/g,"  ").replace(/ {3,}/g,"  ").trim(); }
 const hzSeg=l=>String(l).split(/ {2,}/).map(x=>x.trim()).filter(Boolean);
-async function hzOCR(src,prog){ await hzLib(HZ_TES);
-  const w=await Tesseract.createWorker("jpn",1,{workerPath:HZ_TESW,corePath:HZ_TESC,langPath:HZ_TESL,logger:m=>{ if(prog&&m.status) prog(m.status==="recognizing text"?`文字を読んでいます… ${Math.round((m.progress||0)*100)}%`:"文字認識の準備中…（はじめは少し時間がかかります）"); }});
-  try{ await w.setParameters({preserve_interword_spaces:"1"}); const r=await w.recognize(src); return String(r.data.text||"").split(/\n/); } finally{ try{ await w.terminate(); }catch(e){} } }
+// 文字認識：ワーカーは1つだけ作って使い回す。結果は文字だけ受け取る（ブロック情報などは重いので受け取らない）
+// 1ページ 2分で打ち切り。大きな画像は 2400px までに小さくする
+function hzShrink(img,max){ const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, k=Math.min(1,max/Math.max(w,h)); const cv=document.createElement("canvas"); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height); return cv; }
+async function hzOCR(srcs,prog){ await hzLib(HZ_TES); const N=srcs.length; let pg=0;
+  const w=await Tesseract.createWorker("jpn",1,{workerPath:HZ_TESW,corePath:HZ_TESC,langPath:HZ_TESL,logger:m=>{ if(!prog||!m.status) return;
+    prog(m.status==="recognizing text"?`文字を読んでいます…${N>1?`（${pg}/${N}ページ）`:""} ${Math.round((m.progress||0)*100)}%`:"文字認識の準備中…（はじめは1〜2分かかることがあります）"); }});
+  const out=[]; let cut=false;
+  try{ await w.setParameters({preserve_interword_spaces:"1"});
+    for(const src of srcs){ pg++; let to; const r=await Promise.race([w.recognize(src,{},{text:true,blocks:false,hocr:false,tsv:false}),new Promise(res=>{ to=setTimeout(()=>res(null),120000); })]); clearTimeout(to);
+      if(!r){ cut=true; break; } String(r.data.text||"").split(/\n/).forEach(l=>out.push(l)); if(prog) prog(`文字を読みました（${pg}/${N}ページ）。内容を調べています…`); } }
+  finally{ try{ await Promise.race([w.terminate(),new Promise(r=>setTimeout(r,3000))]); }catch(e){} }
+  if(cut&&!out.length) throw new Error("文字認識に時間がかかりすぎたので止めました");
+  return out; }
 async function hzText(file,prog){ const n=file.name.toLowerCase(), buf=await file.arrayBuffer();
   if(n.endsWith(".pdf")){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise; let lines=[];
     for(let i=1;i<=Math.min(pdf.numPages,5);i++){ const pg=await pdf.getPage(i), tc=await pg.getTextContent();
@@ -1268,14 +1279,15 @@ async function hzText(file,prog){ const n=file.name.toLowerCase(), buf=await fil
       rows.sort((a,b)=>b.y-a.y).forEach(r=>{ const T=r.t.sort((a,b)=>a.x-b.x); let s="", px=null; T.forEach(t=>{ if(px!=null){ const gap=t.x-px; s+=gap>r.h*1.5?"  ":gap>r.h*0.25?" ":""; } s+=t.s; px=t.x+t.w; }); lines.push(s); }); }
     lines=lines.map(l=>hzNorm(l)).filter(Boolean);
     if(lines.join("").replace(/\s/g,"").length<30){   // 文字が入っていない＝スキャンしたPDF → 画像にして文字認識
-      if(prog) prog("スキャンしたPDFです。文字認識で読みます…"); const out=[];
-      for(let i=1;i<=Math.min(pdf.numPages,3);i++){ const pg=await pdf.getPage(i), vp=pg.getViewport({scale:2.5}), cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
-        await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; (await hzOCR(cv,prog)).forEach(l=>out.push(l)); }
-      return {lines:out.map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
+      if(prog) prog("スキャンしたPDFです。文字認識で読みます…"); const cvs=[];
+      for(let i=1;i<=Math.min(pdf.numPages,2);i++){ const pg=await pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(3,2400/Math.max(v1.width,v1.height))}), cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
+        const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:g,viewport:vp}).promise; cvs.push(cv); }
+      return {lines:(await hzOCR(cvs,prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
     return {lines,ocr:false}; }
   if(/\.(xlsx|xlsm|xls)$/.test(n)){ await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array"}); const lines=[]; wb.SheetNames.slice(0,3).forEach(sn=>XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,blankrows:false}).forEach(row=>{ const l=(row||[]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()).join("  "); if(l) lines.push(hzNorm(l)); })); return {lines,ocr:false}; }
   if(/\.(csv|txt)$/.test(n)){ let t=new TextDecoder("utf-8").decode(buf); if(t.includes("�")) try{ t=new TextDecoder("shift_jis").decode(buf); }catch(e){} return {lines:t.split(/\r?\n/).map(l=>hzNorm(l.replace(/"([^"]*)"/g,(m,a)=>a.replace(/,/g,"")).replace(/,/g,"  "))).filter(Boolean),ocr:false}; }
-  if(/^image\//.test(file.type)||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){ if(prog) prog("写真・画像を文字認識で読みます…"); return {lines:(await hzOCR(file,prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; }
+  if(/^image\//.test(file.type)||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){ if(prog) prog("写真・画像を文字認識で読みます…"); const url=URL.createObjectURL(file); try{ const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("画像を開けませんでした（HEICの写真は JPEG にしてください）")); im.src=url; });
+    return {lines:(await hzOCR([hzShrink(img,2400)],prog)).map(l=>hzNorm(l,true)).filter(Boolean),ocr:true}; } finally{ URL.revokeObjectURL(url); } }
   return null; }
 // 金額にしない数：電話・FAX・郵便番号・日付・見積番号・登録番号
 function hzAmts(l){ const out=[]; const bad=/(TEL|FAX|電話|〒|登録番号|T\d{13}|No\.?|番号|口座|振込)/i.test(l)&&!/(金額|合計|小計|税|円|¥)/.test(l);
