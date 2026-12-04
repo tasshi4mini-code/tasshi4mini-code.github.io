@@ -360,7 +360,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v42</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v43</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -434,7 +434,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <label>見積日<input type="date" id="hzED"></label><label>有効期限<input type="date" id="hzEExp"></label><label class="w">メモ<input id="hzEM"></label></div>
   <div class="hzbtns"><button id="hzECancel">閉じる</button><button class="pri" id="hzESave">保存</button></div></dialog>
 <dialog class="hzdlg hzwide" id="dlgHzDet"><h3 id="hzDT"></h3><div id="hzDB"></div>
-  <div class="hzbtns"><button id="hzDOrig" hidden>📄 原本を開く</button><button id="hzDCopy">📋 データをコピー</button><button id="hzDEdit">編集</button><button id="hzDClose">閉じる</button><button class="pri" id="hzDAdopt">📅 日程表に追加</button></div></dialog>
+  <div class="hzbtns"><button id="hzDOrig" hidden>📄 原本を開く</button><button id="hzDCopy">📋 原本をコピー</button><button id="hzDEdit">編集</button><button id="hzDClose">閉じる</button><button class="pri" id="hzDAdopt">📅 日程表に追加</button></div></dialog>
 <dialog class="hzdlg" id="dlgHzOcr"><h3>⚙ 文字認識の設定（Google）</h3>
   <div class="subt">スキャンした見積書・写真・文字化けするPDFを、Google の文字認識で読みます。Apps Script「見積書の文字認識」をデプロイしたときの URL（…/exec）を入れてください（設定手順.txt）。全端末で共通です。</div>
   <div class="hzf" style="margin-top:8px"><label class="w">ウェブアプリの URL<input id="hzOcrUrl" placeholder="https://script.google.com/macros/s/……/exec"></label><label class="w">合言葉（Code の TOKEN と同じ）<input id="hzOcrTok"></label></div>
@@ -1204,7 +1204,7 @@ function hzDetOpen(id){ const q=HZ.quotes[id]; if(!q) return; HZ.det=id; const t
   h+=q.text?`<details style="margin-top:8px"><summary class="subt">読み取った文字をぜんぶ見る</summary><div class="hzdtxt">${esc(q.text)}</div></details>`:`<div class="subt" style="margin-top:8px">この見積は前の版で読み込んだので、明細・読み取った文字は残っていません（もう一度読み込むと見られます）</div>`;
   $("hzDB").innerHTML=h; $("hzDOrig").hidden=!q.fileUrl; $("hzDAdopt").hidden=!(k==="wait"||k==="exp"); $("dlgHzDet").showModal(); }
 $("hzDClose").onclick=e=>{ e.preventDefault(); $("dlgHzDet").close(); };
-$("hzDCopy").onclick=e=>{ e.preventDefault(); hzCopyData(HZ.quotes[HZ.det]); };
+$("hzDCopy").onclick=e=>{ e.preventDefault(); hzCopyOrig(HZ.quotes[HZ.det]); };
 $("hzDOrig").onclick=e=>{ e.preventDefault(); const q=HZ.quotes[HZ.det]; if(q&&q.fileUrl) window.open(q.fileUrl,"_blank","noopener"); };
 $("hzDEdit").onclick=e=>{ e.preventDefault(); const q=HZ.quotes[HZ.det]; $("dlgHzDet").close(); if(q) hzQEditOpen(q); };
 $("hzDAdopt").onclick=e=>{ e.preventDefault(); const q=HZ.quotes[HZ.det]; $("dlgHzDet").close(); if(q) hzAdoptOpen(q); };
@@ -1225,11 +1225,26 @@ $("hzBody").addEventListener("pointerover",e=>{ const el=e.target.closest(".hzq[
 function hzDataRows(q){ const R=(q.items&&q.items.length)?q.items.map(x=>[x.name,x.qty,x.price,x.amount]):[[q.subject||"見積",q.qty||1,q.price||Math.round((+q.amount||0)/(q.qty||1)),q.amount]]; return R; }
 function hzDataText(q){ return hzDataRows(q).map(r=>r.join("\t")).join("\n"); }
 function hzDataHtml(q){ return `<table><tr><th>品名</th><th>数量</th><th>単価</th><th>金額</th></tr>${hzDataRows(q).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`; }
+// 原本をクリップボードへ：PDF・写真は画像（PNG）にして、Excel・CSV は表の文字で（ブラウザはPDFのファイルそのものはコピーできないため）
+async function hzOrigPng(f){ const n=f.name.toLowerCase();
+  if(n.endsWith(".pdf")||f.type==="application/pdf"){ await hzLib(HZ_PDF); pdfjsLib.GlobalWorkerOptions.workerSrc=HZ_PDFW; const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise, cvs=[];
+    for(let i=1;i<=Math.min(pdf.numPages,3);i++){ const pg=await pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2.5,1700/v1.width)}), cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:g,viewport:vp}).promise; cvs.push(cv); }
+    const W=Math.max(...cvs.map(c=>c.width)), H=cvs.reduce((a,c)=>a+c.height+8,0), out=document.createElement("canvas"); out.width=W; out.height=H; const g=out.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); let y=0; cvs.forEach(c=>{ g.drawImage(c,0,y); y+=c.height+8; });
+    return await new Promise(r=>out.toBlob(r,"image/png")); }
+  if(/^image\//.test(f.type)){ const url=URL.createObjectURL(f); try{ const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=url; }); const cv=hzShrink(img,2400); return await new Promise(r=>cv.toBlob(r,"image/png")); } finally{ URL.revokeObjectURL(url); } }
+  return null; }
+async function hzCopyOrig(q){ if(!q) return; toastK("原本を準備しています…"); const fP=hzFileFetch(q);
+  try{ const f0=HZF.c[q.id]; const n=(f0&&f0.name||q.name||"").toLowerCase();
+    if(/\.(xlsx|xlsm|xls|csv|txt)$/.test(n)){ const f=await fP; if(!f) throw new Error("nofile"); let t;
+      if(/\.(csv|txt)$/.test(n)) t=await f.text(); else { await hzLib(HZ_XLSX); const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); t=XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{FS:"\t",blankrows:false}); }
+      await navigator.clipboard.writeText(t); toastK("📋 原本（表の文字）をコピーしました。貼り付け先で Ctrl+V"); return; }
+    // 画像：クリックの直後にコピーを始めないとブラウザに止められるので、できあがりを待つ形で渡す
+    const png=fP.then(f=>{ if(!f) throw new Error("nofile"); return hzOrigPng(f); }).then(b=>{ if(!b) throw new Error("nofile"); return b; });
+    await navigator.clipboard.write([new ClipboardItem({"image/png":png})]); toastK("📋 原本を画像でコピーしました（PDFは3ページまで）。貼り付け先で Ctrl+V");
+  }catch(e){ toastK(String(e&&e.message)==="nofile"?"この見積は原本のファイルが残っていません（このパソコンで v41 以降に読み込んだ見積か、Google ドライブに保管した見積だけ）":"コピーできませんでした："+(e.message||e)+"（カードを貼り付け先へドラッグしてください）"); } }
 async function hzCopyData(q){ if(!q) return; const t=hzDataText(q); try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([t],{type:"text/plain"}),"text/html":new Blob([hzDataHtml(q)],{type:"text/html"})})]); } else await navigator.clipboard.writeText(t); toastK(`📋 ${hzDataRows(q).length} 行コピーしました。貼り付け先で Ctrl+V`); }
   catch(e){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toastK("📋 コピーしました"); } }
 $("hzBody").addEventListener("dragstart",e=>{ const el=e.target.closest(".hzq[data-qdet]"); if(!el) return; const q=HZ.quotes[el.dataset.qdet]; if(!q) return;
-  if(!e.target.closest(".dragh")){   // カード：データだけ（ファイルは入れない）
-    e.dataTransfer.setData("text/plain",hzDataText(q)); e.dataTransfer.setData("text/html",hzDataHtml(q)); e.dataTransfer.effectAllowed="copy"; el.classList.add("dragging"); toastK(`見積のデータ（${hzDataRows(q).length} 行）を運んでいます。貼り付け先の枠に落としてください`); return; }
   e.stopPropagation(); const f=HZF.c[q.id];
   if(!f){ e.preventDefault(); toastK(q.fileId?"原本を読み込んでいます。少し待ってから、もう一度ドラッグしてください":"この見積はファイルが残っていません（このパソコンで読み込んだ見積か、Google ドライブに保管した見積だけ持ち出せます）"); if(q.fileId) hzFileFetch(q).then(x=>{ if(x){ el.classList.add("hasf"); toastK("準備できました。もう一度ドラッグしてください"); } }); return; }
   const url=URL.createObjectURL(f); setTimeout(()=>URL.revokeObjectURL(url),120000);
@@ -1246,14 +1261,14 @@ function hzBoxHtml(today){ const Q=Object.values(HZ.quotes).filter(q=>!q.del), b
   return `<div class="hzsec hzbox"><h3>📥 見積の保管箱 <span class="subt">施工日・購入がまだ決まっていない見積。決まったら「日程表に追加」</span></h3>
     <div class="hzqf">${Object.keys(lab).map(k=>`<button data-qf="${k}" class="${k===f?"on":""} ${k==="exp"&&by.exp.length?"ex":""}">${lab[k]} <b>${by[k].length}</b></button>`).join("")}<span class="subt" style="margin-left:auto">保留中の合計 ${hzYen(sum)}</span></div>`+
     (L.length?`<div class="hzqs">`+L.map(q=>{ const k=hzQState(q,today), left=q.exp?Math.round((new Date(q.exp+"T00:00")-new Date(today+"T00:00"))/864e5):null;
-      return `<div class="hzq ${k}" data-qdet="${q.id}" draggable="true" title="押すと詳細／カードをドラッグ＝見積のデータ（品名・数量・単価・金額）／右上の📄をドラッグ＝見積書のファイル"><div class="dragh" draggable="true" title="ドラッグすると見積書のファイル">📄</div><div class="t"><b>${esc(q.subject||"見積")}</b>${q.eq?` <span class="eq">${esc(q.eq)}</span>`:""}</div>
+      return `<div class="hzq ${k}" data-qdet="${q.id}" draggable="true" title="押すと詳細／ドラッグすると見積書の原本（ファイル）を持ち出せます"><div class="dragh">📄</div><div class="t"><b>${esc(q.subject||"見積")}</b>${q.eq?` <span class="eq">${esc(q.eq)}</span>`:""}</div>
         <div class="a">${hzYen(q.amount)} <small>${esc(q.tax||"")}</small>${(q.qty||1)>1?`<div class="subt">単価 ${hzYen(q.price||Math.round(q.amount/q.qty))} × ${q.qty} 個</div>`:""}</div>
         <div class="m">${esc(q.vendor||"")}${q.no?"　No."+esc(q.no):""}${q.date?"　見積日 "+esc(q.date):""}${q.name?`<br>📄 ${esc(q.name)}`:""}${q.memo?`<br>📝 ${esc(q.memo)}`:""}</div>
         <div class="x">${q.exp?(k==="exp"?`<span class="exb">期限切れ（${hzMD(q.exp)}）</span>`:k==="wait"?`有効期限 ${hzMD(q.exp)}（${q.exp.slice(0,4)}）<b class="${left<=14?"ng":""}">あと ${left} 日</b>`:`有効期限 ${q.exp}`):(k==="wait"?'<span class="subt">有効期限 未入力</span>':"")}
           ${k==="done"?`<span class="dnb">✓ 日程表に追加 ${q.when?hzMD(q.when):""}${q.item&&HZ.items[q.item]?"（"+esc(HZ.items[q.item].name)+"）":""}</span>`:""}${k==="drop"?'<span class="subt">不採用</span>':""}</div>
-        <div class="b">${k==="wait"||k==="exp"?`<button class="pri" data-qadopt="${q.id}">📅 日程表に追加</button><button data-qdrop="${q.id}">不採用</button>`:`<button data-qback="${q.id}">保留にもどす</button>`}<button data-qedit="${q.id}">編集</button><button data-qcopy="${q.id}" title="品名・数量・単価・金額をコピー（Ctrl+V で貼り付け）">📋 データをコピー</button><button data-qdel="${q.id}" class="del">削除</button></div></div>`; }).join("")+`</div>`
+        <div class="b">${k==="wait"||k==="exp"?`<button class="pri" data-qadopt="${q.id}">📅 日程表に追加</button><button data-qdrop="${q.id}">不採用</button>`:`<button data-qback="${q.id}">保留にもどす</button>`}<button data-qedit="${q.id}">編集</button><button data-qcopy="${q.id}" title="見積書の原本をコピー（貼り付け先で Ctrl+V）">📋 原本をコピー</button><button data-qdel="${q.id}" class="del">削除</button></div></div>`; }).join("")+`</div>`
     :`<div class="subt" style="padding:8px">${f==="wait"?"保留中の見積はありません。「📄 見積書を読み込む」で読み込んで「📥 保管箱に入れる」を押すと、ここに入ります":"ありません"}</div>`)+`</div>`; }
-$("hzBody").addEventListener("click",e=>{ const cp=e.target.closest("[data-qcopy]"); if(cp){ hzCopyData(HZ.quotes[cp.dataset.qcopy]); return; }
+$("hzBody").addEventListener("click",e=>{ const cp=e.target.closest("[data-qcopy]"); if(cp){ hzCopyOrig(HZ.quotes[cp.dataset.qcopy]); return; }
   const b=e.target.closest("[data-qf],[data-qadopt],[data-qdrop],[data-qback],[data-qedit],[data-qdel]");
   if(!b){ const c=e.target.closest("[data-qdet]"); if(c&&!e.target.closest("button,a")) hzDetOpen(c.dataset.qdet); return; } const d=b.dataset;
   if(d.qf){ HZ.qf=d.qf; hzRender(); return; } const q=HZ.quotes[d.qadopt||d.qdrop||d.qback||d.qedit||d.qdel]; if(!q) return;
