@@ -368,7 +368,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v46</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v47</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1605,6 +1605,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; const DL=M
     hzTile("要確認",`<span style="color:${nP?"#c62828":"inherit"}">${nP} 件</span>`,"未記入・打ちまちがい・ロット・入り数")+hzTile("注意",`${nW} 件`,"確認しておくとよいもの")+hzTile("引き継ぎ漏れ",`<span style="color:${miss.length?"#c62828":"inherit"}">${miss.length} 件</span>`,D.prev?`前日（${kcMD(D.prev)}）の検査途中`:"前日の日報なし")+`</div>`;
   if(miss.length) h+=`<div class="kcsec kcmiss"><h3>⚠ 前日（${kcMD(D.prev)}）の検査途中が、この日に引き継がれていません</h3><table class="mrt kct"><thead><tr><th>検査員</th><th>No</th><th>品番</th><th>ロット</th><th>前日までの数</th><th>状態</th><th>この日の続きと思われる行</th><th></th></tr></thead><tbody>`+
     miss.map(x=>`<tr><td>${esc(x.eq)}</td><td>${x.no}</td><td>${esc(x.r.hin)}</td><td>${esc(x.r.lot1||x.r.lot||"")}</td><td class="n">${(kcNum(x.r.prevTot)||0)+(kcNum(x.r.total)||0)}</td><td>${x.r.mid?"⏸ 検査途中":"検査終了が空"}</td><td>${x.to?`<b style="color:#4a148c">↪ ${esc(x.to)}</b>`:'<span class="subt">見つかりません</span>'}</td><td><button class="kcj" data-kj="${D.prev}|${esc(x.eq)}|${x.no}">日報を開く</button></td></tr>`).join("")+`</tbody></table></div>`;
+  h+=`<div class="kcsec" id="kcPend"><h3>⏸ 続きが入っていない「検査途中」（${KC_PD}日前まで・全員） <span class="subt">古いもの・もう続きのないものは「一覧から消す」</span></h3><div class="mrwait">読み込んでいます…</div></div>`;
   if(!secs.length) h+=`<div class="mrready"><b>${kcMD(D.date)} の検査日報はありません</b></div>`;
   secs.forEach(sc=>{ const R=KC.only?sc.R.filter(x=>x.c.P.length||x.c.W.length):sc.R; const bad=sc.R.filter(x=>x.c.P.length).length;
     h+=`<div class="kcsec"><h3>👤 ${esc(sc.eq)} <span class="subt">${sc.R.length} 件${bad?`・<b style="color:#c62828">要確認 ${bad} 件</b>`:"・問題なし ✓"}</span><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|">日報を開く</button></h3>`+
@@ -1617,18 +1618,26 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; const DL=M
             <td class="n"><b>${esc(r.total||"")}</b>${r.contOf?`<div class="kcsum">前日まで${cpv}＋今日${ct}<br>＝合計 <b>${cpv+ct}</b></div>`:""}</td><td class="n">${pk?esc(pk.n):"－"}</td><td class="n">${ng||""}${det?`<div class="subt">${esc(det)}</div>`:""}</td><td>${esc(r.pal||"")}</td><td class="subt">${c.S.map(esc).join("<br>")}</td>
             <td class="kcmsg">${sg?`<div class="c">↪ 前日（${kcMD(D.prev)}）${esc(sg.x.eq)} 検査${sg.x.no} の続きでは？<br>前日まで${sg.pv}＋今日${sg.t}＝${sg.pv+sg.t}${sg.fit?"（入り数ぴったり）":""}<br><button class="kcj2" data-kc="${esc(sc.eq)}|${i}|${esc(sg.x.eq)}|${sg.x.no}">続きにする</button></div>`:""}${c.P.map(x=>`<div class="p">⚠ ${esc(x)}</div>`).join("")}${c.W.map(x=>`<div class="w">△ ${esc(x)}</div>`).join("")}${!c.P.length&&!c.W.length&&!sg?'<span class="ok">✓</span>':""}</td>
             <td><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
-  h+=`<div class="kcsec" id="kcPend"><h3>⏸ 続きが入っていない「検査途中」（${KC_PD}日前まで・全員） <span class="subt">古いもの・もう続きのないものは「一覧から消す」</span></h3><div class="mrwait">読み込んでいます…</div></div>`;
   box.innerHTML=h; kcPendLoad(); }
 // v46：検査途中の一覧（検査日報の「途中の続き」の候補）から古いものを消す（記録は消さず「続きなし」にするだけ）
-const KC_PD=30; let KCP=null;
+const KC_PD=21; let KCP=null; const normHinK=h=>kcNorm(h);
+// v47：月まとめが無くても速く：1日ずつ6本同時に読み、日報ごとの結果をこの端末に覚える（日報が変わったときだけ読み直す）
 async function kcPendLoad(force){ const el=$("kcPend"); if(!el) return; const d0=KC.date||ymd(new Date()), f0=kcAdd(d0,-KC_PD);
+  const msg=t=>{ const w=el.querySelector(".mrwait"); if(w) w.textContent=t; };
   try{ if(force||!KCP||KCP.d0!==d0||Date.now()-KCP.at>120000){ const months=[...new Set([f0.slice(0,7),d0.slice(0,7)])], all=[];
-      for(const m of months){ const md=await mrMonthData("kensa",m,force); if(md&&md.days) Object.entries(md.days).forEach(([k,items])=>{ const i=k.indexOf("|"); all.push({date:k.slice(0,i),eq:k.slice(i+1),rows:kcRows(items||[])}); });
-        else for(const x of (await listOf(P.kensa,m)).filter(x=>x.equip&&x.date>=f0&&x.date<=d0)){ try{ all.push({date:x.date,eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,x.date,x.equip))}); }catch(e){} } }
-      const used=new Set(), L=[]; all.forEach(x=>x.rows.forEach(r=>{ if(!r) return; if(r.contOf) used.add(r.contOf); if(r.contFrom){ used.add(r.contFrom); used.add(r.contFrom+"|"+x.eq); } }));
-      all.filter(x=>x.date>=f0&&x.date<=d0&&x.eq&&x.eq!=="未設定").forEach(x=>x.rows.forEach((r,i)=>{ if(!r||!r.hin||r.contDone) return; if(!(r.mid||(r.st&&!r.en&&!r.short))) return; if(used.has(`${x.date}|${i+1}|${x.eq}`)) return; L.push({date:x.date,eq:x.eq,i,r}); }));
+      for(const m of months){ let md=null; try{ md=await Promise.race([mrMonthData("kensa",m,force),new Promise(r=>setTimeout(()=>r(null),15000))]); }catch(e){}
+        if(md&&md.days){ Object.entries(md.days).forEach(([k,items])=>{ const i=k.indexOf("|"); all.push(kcPdSum(k.slice(0,i),k.slice(i+1),kcRows(items||[]))); }); continue; }
+        const L=(await listOf(P.kensa,m)).filter(x=>x.equip&&x.equip!=="未設定"&&x.date>=f0&&x.date<=d0); let i=0, done=0;
+        await Promise.all(Array.from({length:6},async()=>{ while(i<L.length){ const x=L[i++], ck="kcpd:"+x.date+"|"+x.equip, old=LS.get(ck,null);
+          if(old&&x.u&&old.u===x.u){ all.push(old.s); done++; continue; }
+          try{ const sm=kcPdSum(x.date,x.equip,kcRows(await kcLoad1(P.kensa,x.date,x.equip))); all.push(sm); if(x.u) LS.set(ck,{u:x.u,s:sm}); }catch(e){} done++; msg(`読み込んでいます… ${done}/${L.length}`); } })); }
+      const used=new Set(), L=[]; all.forEach(x=>x.used.forEach(k=>used.add(k)));
+      all.filter(x=>x.date>=f0&&x.date<=d0).forEach(x=>x.pend.forEach(q=>{ if(!used.has(`${x.date}|${q.i+1}|${x.eq}`)) L.push({date:x.date,eq:x.eq,i:q.i,r:q.r}); }));
       L.sort((a,b)=>a.date.localeCompare(b.date)||a.eq.localeCompare(b.eq,"ja")||a.i-b.i); KCP={d0,at:Date.now(),L}; }
-    kcPendRender(); }catch(e){ el.querySelector(".mrwait")&&(el.querySelector(".mrwait").textContent="読み込めませんでした："+(e.message||e)); } }
+    kcPendRender(); }catch(e){ msg("読み込めませんでした："+(e.message||e)); } }
+function kcPdSum(date,eq,rows){ const used=[], pend=[]; rows.forEach((r,i)=>{ if(!r) return; if(r.contOf) used.push(r.contOf); if(r.contFrom){ used.push(r.contFrom); used.push(r.contFrom+"|"+eq); }
+    if(r.hin&&!r.contDone&&(r.mid||(r.st&&!r.en&&!r.short))) pend.push({i,r:{hin:r.hin,lot:r.lot,lot1:r.lot1,lot2:r.lot2,st:r.st,en:r.en,total:r.total,prevTot:r.prevTot,mid:r.mid,bari:r.bari}}); });
+  return {date,eq,used,pend}; }
 function kcPendRender(){ const el=$("kcPend"); if(!el||!KCP) return; const L=KCP.L, old=kcAdd(KCP.d0,-7);
   el.innerHTML=el.querySelector("h3").outerHTML+(L.length?`<div class="mrscroll"><table class="mrt kct"><thead><tr><th>日付</th><th>検査員</th><th>No</th><th>品番</th><th>ロット</th><th>時刻</th><th>途中までの数</th><th></th></tr></thead><tbody>`+
     L.map((x,k)=>{ const pv=(kcNum(x.r.prevTot)||0)+(kcNum(x.r.total)||0); return `<tr class="${x.date<old?"kcw":""}"><td>${kcMD(x.date)}${x.date<old?' <span class="subt">（1週間以上前）</span>':""}</td><td>${esc(x.eq)}</td><td>${x.i+1}</td><td><b>${esc(x.r.hin)}</b></td><td>${esc([x.r.lot1||x.r.lot,x.r.lot2].filter(Boolean).join("・"))}</td><td style="white-space:nowrap">${esc(x.r.st||"")}〜${esc(x.r.en||"")}</td><td class="n">${pv}</td>`+
@@ -1636,8 +1645,9 @@ function kcPendRender(){ const el=$("kcPend"); if(!el||!KCP) return; const L=KCP
     :`<div class="subt" style="padding:6px">ありません ✓</div>`); }
 $("kcBody").addEventListener("click",async e=>{ const b=e.target.closest("[data-kpd]"); if(!b||!KCP) return; const x=KCP.L[+b.dataset.kpd]; if(!x) return;
   if(!confirm(`${kcMD(x.date)} ${x.eq} 検査${x.i+1}（${x.r.hin}）を「検査途中」の一覧から消します。\n検査日報の「途中の続き」の候補にも出なくなります。\n（日報の記録はそのまま残ります）`)) return;
-  const raw=Object.assign({},x.r,{contDone:true,u:Date.now()}); b.disabled=true;
-  try{ await postTo(P.kensa,{ops:[{type:"row",date:x.date,equip:x.eq,ref:String(x.i),u:raw.u,raw}]}); KCP.L=KCP.L.filter(y=>y!==x); kcPendRender(); toastK("一覧から消しました"); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } });
+  b.disabled=true;
+  try{ const full=kcRows(await kcLoad1(P.kensa,x.date,x.eq))[x.i]; if(!full||normHinK(full.hin)!==normHinK(x.r.hin)) throw new Error("日報が変わっています。読み込み直してください");
+    const raw=Object.assign({},full,{contDone:true,u:Date.now()}); await postTo(P.kensa,{ops:[{type:"row",date:x.date,equip:x.eq,ref:String(x.i),u:raw.u,raw}]}); KCP.L=KCP.L.filter(y=>y!==x); try{ localStorage.removeItem("kcpd:"+x.date+"|"+x.eq); }catch(_e){} kcPendRender(); toastK("一覧から消しました"); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } });
 $("kcBody").addEventListener("click",async e=>{ const b=e.target.closest("[data-kc]"); if(!b) return; const D=KC.data; if(!D) return;
   const [eq,i,peq,pno]=b.dataset.kc.split("|"); const sc=D.ins.find(o=>o.eq===eq), r=sc&&sc.rows[+i], po=D.pv.find(o=>o.eq===peq), pr=po&&po.rows[+pno-1]; if(!r||!pr) return;
   const pv=(kcNum(pr.prevTot)||0)+(kcNum(pr.total)||0), note=`${kcMD(D.prev)} ${peq} ${pr.bari?"バリ取り":"検査"}${pno}`;
