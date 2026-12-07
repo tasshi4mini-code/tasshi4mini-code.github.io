@@ -229,6 +229,14 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 #hsPage{flex:1 1 auto;overflow-y:auto;background:#eef1f6;-webkit-overflow-scrolling:touch}
 #hsPage[hidden]{display:none}
 .hswrap{max-width:1200px;margin:0 auto;padding:14px}
+/* 検査の確認 */
+#kcPage{flex:1 1 auto;overflow-y:auto}#kcPage[hidden]{display:none}
+.kcsec{background:#fff;border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.kcsec h3{margin:0 0 8px;font-size:18px;border-left:5px solid #3d3a8c;padding-left:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kcsec h3 .kcj{margin-left:auto}.kcmiss{border:2px solid #e53935}.kcmiss h3{border-left-color:#e53935;color:#b71c1c}
+.kct td{vertical-align:top;text-align:left!important}.kct td.n{text-align:right!important}.kct th{text-align:center}#kcPage .hsbar{align-items:center}#kcPage .hsbar label{white-space:nowrap;flex:0 0 auto}#kcPage .hsbar #kcOnly{flex:0 0 24px;width:24px;height:24px;min-height:0}#kcPage .hsbar button{flex:0 0 auto}.kct tr.kcng td{background:#fff5f5}.kct tr.kcw td{background:#fffaf0}.kcmsg .p{color:#c62828;font-weight:bold;font-size:13px}.kcmsg .w{color:#e65100;font-size:13px}.kcmsg .ok{color:#2e7d32;font-weight:bold}
+.kcj{min-height:34px;border-radius:8px;border:1px solid #3d3a8c;background:#fff;color:#3d3a8c;font-weight:bold;white-space:nowrap;padding:0 10px}
+body.pkc header,body.pkc nav.procs,body.pkc .sub,body.pkc #home,body.pkc #frameBox,body.pkc #kcPage .hsbar,body.pkc .kcj{display:none!important}
+@media print{ body.pkc #kcPage{display:block!important;overflow:visible} }
 /* 4M振り分け */
 .m4b{display:inline-block;min-width:44px;text-align:center;color:#fff;border-radius:6px;padding:2px 6px;font-weight:bold;font-size:13px}
 .m4-人{background:#1565c0}.m4-設備{background:#2e7d32}.m4-材料{background:#e65100}.m4-方法{background:#6a1b9a}.m4-その他{background:#78909c}
@@ -360,7 +368,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v43</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v44</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -453,6 +461,12 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div class="subt">造型・注湯・ショット・検査の日報から、その品番を「いつ・どの号機で・何個」作り、いつ検査したかを出します。ロット（造型日）ごとのつながりも出します。</div>
   <div id="hsBody"></div>
 </div></div>
+<div id="kcPage" hidden><div class="hswrap">
+  <div class="hsbar"><button id="kcPrev">◀ 前の日</button><input type="date" id="kcDate" style="flex:0 0 190px;text-transform:none;font-size:18px"><button id="kcNext">次の日 ▶</button><button class="pri" id="kcReload">🔄 読み込む</button>
+    <label style="display:flex;align-items:center;gap:6px;font-weight:bold"><input type="checkbox" id="kcOnly" style="width:24px;height:24px;min-height:auto">問題のある行だけ</label><button id="kcPrint">🖨 印刷</button></div>
+  <div class="subt">その日の検査日報を、検査員ごとに1ページで出します。<b style="color:#c62828">⚠ 要確認</b>＝未記入・打ちまちがい・ロット間違い・入り数との違い／<b style="color:#e65100">△ 注意</b>＝確認しておくとよいもの。「開く」でその行の日報へとびます。</div>
+  <div id="kcBody"></div>
+</div></div>
 <div id="m4Page" hidden><div class="hswrap">
   <div class="hsbar"><button id="m4Prev">◀</button><input type="month" id="m4Mon" style="flex:0 0 190px;text-transform:none;font-size:18px"><button id="m4Next">▶</button><button class="pri" id="m4Go">🔄 読み込む</button></div>
   <div class="subt">各工程の日報の「異常・変化点」を集めて、内容から 4M区分（人・設備・材料・方法）を自動で振り分けます。違うときは区分を選び直すと保存されます（全端末共通）。必要なものは ☑ をつけて「4M変化点シートへ移動」で異常・4M変化点管理表に入れられます。</div>
@@ -519,6 +533,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="mon"?"on":""}" data-t="mon" style="--c:#4169e1">月次実績<small>1ヶ月のまとめ</small></button>`+
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
+  `<button class="pb ${st.tab==="kc"?"on":""}" data-t="kc" style="--c:#3d3a8c">検査の確認<small>検査員ごと1ページ</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
   `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
   `<button class="pb ${st.tab==="bs"?"on":""}" data-t="bs" style="--c:#b71c1c">災害対応<small>訓練・記録</small></button>`+
@@ -528,7 +543,8 @@ let JUMP=null;   // 整合性チェックからとぶ先 {k,d,e,n}
 function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k){ q.set("jump",[JUMP.d,JUMP.e||"",JUMP.n||""].join("|")); JUMP=null; } if(p.eq){ q.set("equip",eq||st.eq[p.k]||p.eq[0]); if(p.date&&st.date!==ymd(new Date())) q.set("date",st.date); }
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ st.tab=k; save(); renderProcs();
-  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true;
+  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true;
+  if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
   if(k==="m4"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("m4Page").hidden=false; m4Open(); return; }
   if(k==="hs"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hsPage").hidden=false; hsNew(); return; }
@@ -1520,6 +1536,81 @@ async function hzHome(){ const b=$("hzHomeBox"); if(!b) return; if(!HZ.loaded){ 
   b.hidden=!(ov.length||sn.length||qx.length); b.innerHTML=`🔧 設備保全：${qx.length?`<b style="color:#6d4c41">見積の有効期限が近い ${qx.length} 件</b>　`:""}${ov.length?`<b style="color:#c62828">期限切れ ${ov.length} 件</b>　`:""}${sn.length?`2週間以内 ${sn.length} 件（${sn.slice(0,3).map(x=>`${hzMD(x.n.d)} ${esc(x.it.name)}`).join("、")}${sn.length>3?" ほか":""}）`:""}　<button data-t="hz">設備保全を開く</button>`; }
 $("hzHomeBox").addEventListener("click",e=>{ if(e.target.closest("[data-t]")) open("hz"); });
 
+// ---- 検査の確認：その日の検査日報を、検査員ごとに1ページで。未記入・打ちまちがい・ロット・入り数・引き継ぎ漏れを確認 ----
+const KC={date:null,busy:false,only:false,data:null};
+const kcMD=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";
+const kcNum=v=>{ if(v===""||v==null) return null; const n=parseFloat(String(v).replace(/[，,]/g,"").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))); return isNaN(n)?null:n; };
+const kcNorm=s=>String(s||"").replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[\s\-_‐－ー―・.\/]/g,"").toUpperCase();
+const kcLotD=l=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`20${m[1]}-${String(m[2]).padStart(2,"0")}-${String(m[3]).padStart(2,"0")}`:""; };
+const kcAdd=(d,n)=>{ const x=new Date(d+"T00:00"); x.setDate(x.getDate()+n); return ymd(x); };
+async function kcLoad1(p,date,equip){ const c=await cfgOf(p); const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"load",token:c.token||"",date,equip:equip||""}); const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error"); return j.items||[]; }
+const kcRows=items=>{ const R=[]; items.forEach(it=>{ if(it.type==="row") R[+it.ref]=it.raw||{}; }); return R; };
+function kcOpen(){ if(!KC.date) KC.date=ymd(new Date()); $("kcDate").value=KC.date; $("kcOnly").checked=KC.only; if(!KC.data||KC.data.date!==KC.date) kcLoad(); else kcRender(); }
+$("kcDate").onchange=()=>{ if($("kcDate").value){ KC.date=$("kcDate").value; kcLoad(); } };
+$("kcPrev").onclick=()=>{ KC.date=kcAdd(KC.date,-1); $("kcDate").value=KC.date; kcLoad(); };
+$("kcNext").onclick=()=>{ KC.date=kcAdd(KC.date,1); $("kcDate").value=KC.date; kcLoad(); };
+$("kcReload").onclick=()=>kcLoad();
+$("kcOnly").onchange=()=>{ KC.only=$("kcOnly").checked; kcRender(); };
+$("kcPrint").onclick=()=>{ document.body.classList.add("pkc"); window.print(); setTimeout(()=>document.body.classList.remove("pkc"),500); };
+async function kcLoad(){ if(KC.busy) return; KC.busy=true; const d=KC.date, box=$("kcBody"); box.innerHTML=`<div class="mrwait">${kcMD(d)} の検査日報を読み込んでいます…</div>`;
+  try{ const m=d.slice(0,7), pm=kcAdd(d.slice(0,8)+"01",-1).slice(0,7);
+    const [L1,L0]=await Promise.all([listOf(P.kensa,m),listOf(P.kensa,pm).catch(()=>[])]); const all=[...L1,...L0].filter(x=>x.equip&&x.equip!=="未設定");
+    const days=all.filter(x=>x.date===d), prev=all.filter(x=>x.date<d).map(x=>x.date).sort().pop()||"";
+    const ins=await Promise.all(days.map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,d,x.equip))})));
+    const pv=prev?await Promise.all(all.filter(x=>x.date===prev).map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,prev,x.equip))}))):[];
+    // 入り数マスター（毎朝パソコンが検査日報へ送っているもの）
+    let pack={}; try{ const it=(await kcLoad1(P.kensa,"_global","pack")).find(x=>x.type==="pack"); if(it&&it.raw&&it.raw.rows) pack=it.raw.rows; }catch(e){}
+    // ロットの日の造型（品番ごと）
+    const lds=new Set(); ins.forEach(o=>o.rows.forEach(r=>{ if(!r) return; [r.lot1||r.lot,r.lot2].forEach(l=>{ const x=kcLotD(l); if(x&&x<=d) lds.add(x); }); }));
+    const zk={}, zMonths={};
+    for(const ld of lds){ const mm=ld.slice(0,7); if(!zMonths[mm]) zMonths[mm]=await listOf(P.zokei,mm).catch(()=>[]); }
+    await Promise.all([...lds].map(async ld=>{ const ds=(zMonths[ld.slice(0,7)]||[]).filter(x=>x.date===ld); if(!ds.length){ zk[ld]=null; return; } const set={};
+      for(const x of ds){ try{ kcRows(await kcLoad1(P.zokei,ld,x.equip)).forEach(r=>{ if(!r) return; (r.items||[]).forEach(v=>{ if(v&&v.hin) set[kcNorm(v.hin)]=1; }); if(r.hin) set[kcNorm(r.hin)]=1; }); }catch(e){} } zk[ld]=set; }));
+    KC.data={date:d,prev,ins,pv,pack,zk}; kcRender(); }
+  catch(e){ box.innerHTML=`<div class="mrwait">読み込めませんでした：${esc(e.message||e)}</div>`; } finally{ KC.busy=false; } }
+function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const has=["hin","total","lot","lot1","st","en","pal"].some(k=>String(r[k]||"").trim())||Object.values(r.d||{}).some(v=>kcNum(v)); if(!has) return null;
+  if(!String(r.hin||"").trim()){ P_.push("品番が空"); return {P:P_,W,S}; }
+  if(r.bari){ S.push("バリ取りのみ"); if(!String(r.lot1||r.lot||"").trim()) W.push("ロットが空"); return {P:P_,W,S}; }
+  if(r.contFrom) S.push("前日の続き（旧）"); if(r.contOf) S.push(`前日の続き（前日まで ${kcNum(r.prevTot)||0}個）`); if(r.mid) S.push("⏸ 検査途中"); if(r.short) S.push("📦 製品不足");
+  const lots=[r.lot1||r.lot,r.lot2].filter(x=>String(x||"").trim());
+  if(!lots.length) P_.push("ロットが空");
+  lots.forEach(l=>{ const ld=kcLotD(l); if(!ld){ P_.push(`ロット「${l}」の形がちがう`); return; } if(ld>D.date){ P_.push(`ロット ${l} が検査日より後`); return; }
+    const z=D.zk[ld]; if(z===null) W.push(`ロット ${l}（${kcMD(ld)}）の日の造型日報がない`); else if(z&&!z[kcNorm(r.hin)]&&!r.lotChk) P_.push(`ロット ${l}（${kcMD(ld)}）にこの品番の造型なし（ロット間違い？）`); else if(z&&!z[kcNorm(r.hin)]&&r.lotChk) W.push(`ロット ${l}：造型の記録なし（現品票どおりと確認ずみ）`); });
+  const t=kcNum(r.total); if(t==null&&!r.contFrom) P_.push("総数が空");
+  const pk=D.pack[kcNorm(r.hin)], n=pk?kcNum(pk.n):null;
+  if(!pk) W.push("入り数マスターにない品番");
+  else if(n&&t!=null&&!r.contFrom){ const tt=t+(r.contOf?(kcNum(r.prevTot)||0):0); if(tt>n) P_.push(`総数 ${tt} が入り数 ${n} より多い`); else if(tt<n&&!r.mid&&!r.short&&r.pal!=="NG") P_.push(`総数 ${tt} が入り数 ${n} に届かない（検査途中・製品不足・端数の記録なし）`); }
+  if(!String(r.st||"").trim()) P_.push("検査開始が空");
+  if(!String(r.en||"").trim()&&!r.mid){ const last=rows.reduce((a,x,j)=>x&&x.hin?j:a,-1); if(i===last) W.push("検査終了が空（途中で終わった？）"); else P_.push("検査終了が空"); }
+  if(!String(r.pal||"").trim()) P_.push("パレット内残品（OK/NG）が空");
+  const sumD=o=>Object.values(o||{}).reduce((a,v)=>a+(kcNum(v)||0),0), ng=r.lot2?sumD(r.d1||r.d)+sumD(r.d2):sumD(r.d); if(t&&ng&&ng/(t+ng)>0.05) W.push(`不良率 ${(ng/(t+ng)*100).toFixed(1)}%（多い）`);
+  return {P:P_,W,S}; }
+function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; const DL=MR_DEF.reduce((o,[k,l])=>(o[k]=l,o),{});
+  let nRow=0, nP=0, nW=0, tot=0, ngT=0; const secs=[];
+  D.ins.sort((a,b)=>a.eq.localeCompare(b.eq,"ja")).forEach(o=>{ const R=[]; o.rows.forEach((r,i)=>{ const c=kcCheck(r,i,o.rows,D); if(!c) return; nRow++; nP+=c.P.length?1:0; nW+=(!c.P.length&&c.W.length)?1:0; tot+=kcNum(r.total)||0; const dd={}; (r.lot2?[r.d1||r.d||{},r.d2||{}]:[r.d||{}]).forEach(x=>Object.entries(x).forEach(([k,v])=>{ if(kcNum(v)) dd[k]=(dd[k]||0)+kcNum(v); }));
+      const ng=Object.values(dd).reduce((a,v)=>a+(kcNum(v)||0),0); ngT+=ng; R.push({r,i,c,ng,dd}); });
+    secs.push({eq:o.eq,R}); });
+  // 前日の検査途中の引き継ぎ漏れ
+  const used=new Set(); D.ins.forEach(o=>o.rows.forEach(r=>{ if(!r) return; if(r.contOf) used.add(r.contOf); if(r.contFrom){ used.add(r.contFrom); used.add(r.contFrom+"|"+o.eq); } }));
+  const miss=[]; D.pv.forEach(o=>o.rows.forEach((r,i)=>{ if(!r||!r.hin||r.contDone) return; if(!(r.mid||(r.st&&!r.en&&!r.short))) return; const k=`${D.prev}|${i+1}|${o.eq}`; if(used.has(k)) return; miss.push({eq:o.eq,no:i+1,r}); }));
+  let h=`<div class="mtiles">`+hzTile("検査員",`${secs.length} 人`,secs.map(s=>s.eq).join("・")||"－")+hzTile("検査の件数",`${nRow} 件`,`総数 ${tot.toLocaleString()}個・不良 ${ngT.toLocaleString()}個`)+
+    hzTile("要確認",`<span style="color:${nP?"#c62828":"inherit"}">${nP} 件</span>`,"未記入・打ちまちがい・ロット・入り数")+hzTile("注意",`${nW} 件`,"確認しておくとよいもの")+hzTile("引き継ぎ漏れ",`<span style="color:${miss.length?"#c62828":"inherit"}">${miss.length} 件</span>`,D.prev?`前日（${kcMD(D.prev)}）の検査途中`:"前日の日報なし")+`</div>`;
+  if(miss.length) h+=`<div class="kcsec kcmiss"><h3>⚠ 前日（${kcMD(D.prev)}）の検査途中が、この日に引き継がれていません</h3><table class="mrt kct"><thead><tr><th>検査員</th><th>No</th><th>品番</th><th>ロット</th><th>前日の総数</th><th>状態</th><th></th></tr></thead><tbody>`+
+    miss.map(x=>`<tr><td>${esc(x.eq)}</td><td>${x.no}</td><td>${esc(x.r.hin)}</td><td>${esc(x.r.lot1||x.r.lot||"")}</td><td class="n">${esc(x.r.total||"")}</td><td>${x.r.mid?"⏸ 検査途中":"検査終了が空"}</td><td><button class="kcj" data-kj="${D.prev}|${esc(x.eq)}|${x.no}">日報を開く</button></td></tr>`).join("")+`</tbody></table></div>`;
+  if(!secs.length) h+=`<div class="mrready"><b>${kcMD(D.date)} の検査日報はありません</b></div>`;
+  secs.forEach(sc=>{ const R=KC.only?sc.R.filter(x=>x.c.P.length||x.c.W.length):sc.R; const bad=sc.R.filter(x=>x.c.P.length).length;
+    h+=`<div class="kcsec"><h3>👤 ${esc(sc.eq)} <span class="subt">${sc.R.length} 件${bad?`・<b style="color:#c62828">要確認 ${bad} 件</b>`:"・問題なし ✓"}</span><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|">日報を開く</button></h3>`+
+      (R.length?`<div class="mrscroll"><table class="mrt kct"><thead><tr><th>No</th><th>時刻</th><th>品番・品名</th><th>ロット（造型日）</th><th>総数</th><th>入り数</th><th>不良</th><th>残品</th><th>状態</th><th>確認</th><th></th></tr></thead><tbody>`+
+        R.map(({r,i,c,ng,dd})=>{ const pk=D.pack[kcNorm(r.hin)], lots=[[r.lot1||r.lot,r.lot2?r.t1:""],[r.lot2,r.t2]].filter(x=>String(x[0]||"").trim());
+          const det=Object.entries(dd).filter(([k,v])=>kcNum(v)).map(([k,v])=>`${DL[k]||k}${kcNum(v)}`).join("・");
+          return `<tr class="${c.P.length?"kcng":c.W.length?"kcw":""}"><td>${i+1}</td><td style="white-space:nowrap">${esc(r.st||"")}〜${esc(r.en||"")}</td><td><b>${esc(r.hin||"")}</b><div class="subt">${esc(r.name||"")}</div></td>
+            <td style="white-space:nowrap">${lots.map(([l,q])=>`${esc(l)}${kcLotD(l)?` <span class="subt">${kcMD(kcLotD(l))}</span>`:""}${q?` <span class="subt">(${esc(q)})</span>`:""}`).join("<br>")||"－"}</td>
+            <td class="n"><b>${esc(r.total||"")}</b></td><td class="n">${pk?esc(pk.n):"－"}</td><td class="n">${ng||""}${det?`<div class="subt">${esc(det)}</div>`:""}</td><td>${esc(r.pal||"")}</td><td class="subt">${c.S.map(esc).join("<br>")}</td>
+            <td class="kcmsg">${c.P.map(x=>`<div class="p">⚠ ${esc(x)}</div>`).join("")}${c.W.map(x=>`<div class="w">△ ${esc(x)}</div>`).join("")}${!c.P.length&&!c.W.length?'<span class="ok">✓</span>':""}</td>
+            <td><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
+  box.innerHTML=h; }
+$("kcBody").addEventListener("click",e=>{ const b=e.target.closest("[data-kj]"); if(!b) return; const [d,eq,n]=b.dataset.kj.split("|"); st.date=d; $("date").value=d; JUMP={k:"kensa",d,e:eq,n:n||""}; open("kensa"); });
+
 // 品番検索：各日報の「品番履歴」と同じ画面（工程ごとのタブ・絞り込み・候補・4M）
 function hsNew(){ const ov=$("hsOv"); if(!ov||!window.__hs){ setTimeout(()=>{ if(st.tab==="hs") hsNew(); },200); return; } if(ov.parentNode!==$("hsNewBox")) $("hsNewBox").appendChild(ov); ov.classList.add("inline"); window.__hs.open(); }
 window.__hsJump=(p,d,e,n)=>{ const k={z:"zokei",c:"chuto",s:"shot",k:"kensa"}[p]; if(!k) return; st.date=d; $("date").value=d; const pp=P[k]; if(pp.eq&&e&&pp.eq.includes(e)) st.eq[k]=e; JUMP={k,d,e:e||"",n:n||""}; open(k); };
@@ -1811,7 +1902,7 @@ $("qView").addEventListener("change",renderQR); $("qAdm").addEventListener("chan
 $("qPrint").onclick=()=>{ document.body.classList.toggle("qr-noadm",!$("qAdm").checked); window.print(); };
 $("qCopyAll").onclick=async()=>{ const {F,A}=qrList(), L=["鋳造課 日報アプリ URL一覧",""," 【現場用】",...F.map(x=>`${x.name}（${x.sub}）\n  ${ORIG+x.path}`),""," 【管理者のみ（現場に貼らない）】",...A.map(x=>`${x.name}\n  ${ORIG+x.path}`)];
   toastK(await copyText(L.join("\n"))?"すべてのURLをコピーしました":"コピーできませんでした"); };
-(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz"].includes(st.tab)?st.tab:"home"); })();
+(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz","kc"].includes(st.tab)?st.tab:"home"); })();
 })();
 </script>
 <!-- ===== 緊急地震速報（浜松市＝静岡県西部）＋ 災害対応チェックシート（全アプリ共通） ===== -->
