@@ -231,6 +231,13 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .hswrap{max-width:1200px;margin:0 auto;padding:14px}
 /* 検査の確認 */
 #kcPage{flex:1 1 auto;overflow-y:auto}#kcPage[hidden]{display:none}
+#gpPage{flex:1 1 auto;overflow-y:auto}#gpPage[hidden]{display:none}#gpPage.gpdrag{outline:4px dashed #3d3a8c;outline-offset:-8px}
+.gpin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.gpin input[type=text]{flex:0 1 260px;font-size:22px;font-weight:bold;letter-spacing:.5px}
+.gpbtn{font-size:18px;font-weight:bold;padding:12px 18px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:2px solid #3d3a8c;background:#fff;color:#3d3a8c}.gpbtn.pri{background:#3d3a8c;color:#fff}.gpbtn input{display:none}
+#gpCv{max-width:100%;border:1px solid #ccc;border-radius:8px;touch-action:none;cursor:crosshair;display:block;margin-top:8px}#gpCv[hidden]{display:none}
+.gpv{border-radius:12px;padding:12px 14px;font-size:22px;font-weight:bold;margin:10px 0}.gpv .gps{font-size:16px;font-weight:normal;margin-top:6px;line-height:1.7}
+.gpok{background:#e8f5e9;color:#1b5e20;border:3px solid #2e7d32}.gpng{background:#ffebee;color:#b71c1c;border:3px solid #c62828}.gpq{background:#fff8e1;color:#6d4c00;border:3px solid #f9a825}
+.gpbig{font-size:24px;letter-spacing:1px}.gpd{color:#fff;background:#c62828;border-radius:4px;padding:0 2px}.gppre{white-space:pre-wrap;background:#f5f5f5;padding:8px;border-radius:8px;font-size:13px;max-height:240px;overflow:auto}
 .kcsec{background:#fff;border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}.kcsec h3{margin:0 0 8px;font-size:18px;border-left:5px solid #3d3a8c;padding-left:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kcsec h3 .kcj{margin-left:auto}.kcmiss{border:2px solid #e53935}.kcmiss h3{border-left-color:#e53935;color:#b71c1c}
 .kct td{vertical-align:top;text-align:left!important}.kct td.n{text-align:right!important}.kct th{text-align:center}#kcPage .hsbar{align-items:center}#kcPage .hsbar label{white-space:nowrap;flex:0 0 auto}#kcPage .hsbar #kcOnly{flex:0 0 24px;width:24px;height:24px;min-height:0}#kcPage .hsbar button{flex:0 0 auto}.kct tr.kcng td{background:#fff5f5}.kct tr.kcw td{background:#fffaf0}.kcmsg .p{color:#c62828;font-weight:bold;font-size:13px}.kcmsg .w{color:#e65100;font-size:13px}.kcmsg .ok{color:#2e7d32;font-weight:bold}.kct tr.kcc td{background:#f6f1fd}.kctag{display:inline-block;background:#7e57c2;color:#fff;border-radius:6px;padding:0 5px;font-size:11px;font-weight:bold;white-space:nowrap}.kcsum{font-size:11px;color:#4a148c;white-space:nowrap}.kcmsg .c{color:#4a148c;font-weight:bold;font-size:13px}.kcmsg .c button{margin-top:3px;background:#7e57c2;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-weight:bold}
@@ -368,7 +375,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v47</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v48</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -467,6 +474,17 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div class="subt">その日の検査日報を、検査員ごとに1ページで出します。<b style="color:#c62828">⚠ 要確認</b>＝未記入・打ちまちがい・ロット間違い・入り数との違い／<b style="color:#e65100">△ 注意</b>＝確認しておくとよいもの。「開く」でその行の日報へとびます。</div>
   <div id="kcBody"></div>
 </div></div>
+<div id="gpPage" hidden><div class="hswrap">
+  <h2 style="margin:4px 0">📷 現品票の読み取り <span class="subt" style="font-size:14px">試験中（記録は残りません）</span></h2>
+  <div class="subt">現品票の写真から品番を読み取り、日報に入力した品番と合っているか確かめます。写真はこの画面で使うだけで、保存しません。写真はここにドラッグしても読み込めます。</div>
+  <div class="gpin"><label style="font-weight:bold">日報に入力した品番</label><input type="text" id="gpHin" list="gpList" placeholder="例：RD2362A-000" autocomplete="off"><datalist id="gpList"></datalist><span id="gpFrom" class="subt"></span><span id="gpMInfo" class="subt"></span></div>
+  <div class="gpin"><label class="gpbtn pri">📷 写真を撮る<input type="file" id="gpCam" accept="image/*" capture="environment"></label><label class="gpbtn">🖼 写真を選ぶ<input type="file" id="gpFile" accept="image/*"></label>
+    <select id="gpEng" style="flex:0 0 auto;font-size:15px"><option value="t">この端末で読む</option><option value="g">Google で読む（精度が高い）</option></select>
+    <button class="gpbtn pri" id="gpGo" disabled>🔍 読み取る</button><button class="gpbtn" id="gpClr">囲みを消す</button></div>
+  <div id="gpTip" class="subt" hidden>✋ 写真の上を指（マウス）でなぞって<b>品番のところを四角で囲む</b>と、そこだけ読むので正確になります（囲まなくても読めます）。</div>
+  <canvas id="gpCv" hidden></canvas>
+  <div id="gpRes"></div>
+</div></div>
 <div id="m4Page" hidden><div class="hswrap">
   <div class="hsbar"><button id="m4Prev">◀</button><input type="month" id="m4Mon" style="flex:0 0 190px;text-transform:none;font-size:18px"><button id="m4Next">▶</button><button class="pri" id="m4Go">🔄 読み込む</button></div>
   <div class="subt">各工程の日報の「異常・変化点」を集めて、内容から 4M区分（人・設備・材料・方法）を自動で振り分けます。違うときは区分を選び直すと保存されます（全端末共通）。必要なものは ☑ をつけて「4M変化点シートへ移動」で異常・4M変化点管理表に入れられます。</div>
@@ -534,6 +552,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
   `<button class="pb ${st.tab==="kc"?"on":""}" data-t="kc" style="--c:#3d3a8c">検査の確認<small>検査員ごと1ページ</small></button>`+
+  `<button class="pb ${st.tab==="gp"?"on":""}" data-t="gp" style="--c:#5e35b1">現品票の読取<small>試験中</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
   `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
   `<button class="pb ${st.tab==="bs"?"on":""}" data-t="bs" style="--c:#b71c1c">災害対応<small>訓練・記録</small></button>`+
@@ -543,7 +562,8 @@ let JUMP=null;   // 整合性チェックからとぶ先 {k,d,e,n}
 function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k){ q.set("jump",[JUMP.d,JUMP.e||"",JUMP.n||""].join("|")); JUMP=null; } if(p.eq){ q.set("equip",eq||st.eq[p.k]||p.eq[0]); if(p.date&&st.date!==ymd(new Date())) q.set("date",st.date); }
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ st.tab=k; save(); renderProcs();
-  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true;
+  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("gpPage").hidden=true;
+  if(k==="gp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("gpPage").hidden=false; gpOpen(); return; }
   if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
   if(k==="m4"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("m4Page").hidden=false; m4Open(); return; }
@@ -1617,7 +1637,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; const DL=M
             <td style="white-space:nowrap">${lots.map(([l,q])=>`${esc(l)}${kcLotD(l)?` <span class="subt">${kcMD(kcLotD(l))}</span>`:""}${q?` <span class="subt">(${esc(q)})</span>`:""}`).join("<br>")||"－"}</td>
             <td class="n"><b>${esc(r.total||"")}</b>${r.contOf?`<div class="kcsum">前日まで${cpv}＋今日${ct}<br>＝合計 <b>${cpv+ct}</b></div>`:""}</td><td class="n">${pk?esc(pk.n):"－"}</td><td class="n">${ng||""}${det?`<div class="subt">${esc(det)}</div>`:""}</td><td>${esc(r.pal||"")}</td><td class="subt">${c.S.map(esc).join("<br>")}</td>
             <td class="kcmsg">${sg?`<div class="c">↪ 前日（${kcMD(D.prev)}）${esc(sg.x.eq)} 検査${sg.x.no} の続きでは？<br>前日まで${sg.pv}＋今日${sg.t}＝${sg.pv+sg.t}${sg.fit?"（入り数ぴったり）":""}<br><button class="kcj2" data-kc="${esc(sc.eq)}|${i}|${esc(sg.x.eq)}|${sg.x.no}">続きにする</button></div>`:""}${c.P.map(x=>`<div class="p">⚠ ${esc(x)}</div>`).join("")}${c.W.map(x=>`<div class="w">△ ${esc(x)}</div>`).join("")}${!c.P.length&&!c.W.length&&!sg?'<span class="ok">✓</span>':""}</td>
-            <td><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
+            <td style="white-space:nowrap"><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button> <button class="kcj" title="現品票の写真で品番を確かめる（試験）" data-kgp="${esc(r.hin||"")}|${D.date}|${esc(sc.eq)}|${i+1}">📷</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
   box.innerHTML=h; kcPendLoad(); }
 // v46：検査途中の一覧（検査日報の「途中の続き」の候補）から古いものを消す（記録は消さず「続きなし」にするだけ）
 const KC_PD=21; let KCP=null; const normHinK=h=>kcNorm(h);
@@ -1656,6 +1676,82 @@ $("kcBody").addEventListener("click",async e=>{ const b=e.target.closest("[data-
   b.disabled=true; try{ await postTo(P.kensa,{ops:[{type:"row",date:D.date,equip:eq,ref:String(+i),u:raw.u,raw}]}); sc.rows[+i]=raw; kcRender(); toastK(`↪ ${note} の続きにしました`); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } });
 $("kcBody").addEventListener("click",e=>{ const b=e.target.closest("[data-kj]"); if(!b) return; const [d,eq,n]=b.dataset.kj.split("|"); st.date=d; $("date").value=d; JUMP={k:"kensa",d,e:eq,n:n||""}; open("kensa"); });
 
+// ==== v48：現品票の読み取り（試験）。写真の文字から品番を読み、入力した品番と合っているか確かめる。記録は残さない ====
+const GP={hin:"",from:null,img:null,sel:null,master:null,busy:false,worker:null};
+const GP_TESL="https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int";
+const gpN=s=>String(s||"").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g,"");
+// 見まちがえやすい文字（同じ組は置きかえを軽く数える）
+const GP_SIM=[["0","O","D","Q","U"],["1","I","L","T","J","7"],["2","Z"],["5","S"],["6","G"],["8","B"],["4","A"]].reduce((m,g)=>{ g.forEach(a=>g.forEach(b=>{ if(a!==b) m[a+b]=1; })); return m; },{});
+const gpSub=(a,b)=>a===b?0:(GP_SIM[a+b]?0.4:1);
+// k（マスターの品番）が、行の文字 s のどこかに近い形で入っているか（はじめ・終わりは自由）→ ちがいの量
+function gpDist(k,s){ const n=k.length, m=s.length; if(!n||!m) return 99; let prev=new Array(m+1).fill(0), cur=new Array(m+1);
+  for(let i=1;i<=n;i++){ cur[0]=i; for(let j=1;j<=m;j++) cur[j]=Math.min(prev[j-1]+gpSub(k[i-1],s[j-1]),prev[j]+1,cur[j-1]+1); [prev,cur]=[cur,prev]; }
+  return Math.min(...prev); }
+async function gpMaster(){ if(GP.master) return GP.master; const c=await cfgOf(P.kensa); if(!c||!c.syncUrl) throw new Error("検査日報の config.js が読めません");
+  const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"master",token:c.token||""}); const j=await (await fetch(u,{redirect:"follow"})).json();
+  if(!j.ok&&!j.rows) throw new Error(j.error||"品番マスターを読めません"); const seen={}; GP.master=(j.rows||[]).filter(r=>r&&r.hin).map(r=>({hin:String(r.hin).trim(),name:String(r.name||"").trim(),k:gpN(r.hin)})).filter(r=>r.k.length>=4&&!seen[r.k]&&(seen[r.k]=1));
+  return GP.master; }
+function gpOpen(){ gpMaster().then(M=>{ $("gpList").innerHTML=M.map(r=>`<option value="${esc(r.hin)}">${esc(r.name)}</option>`).join(""); $("gpMInfo").textContent=`品番マスター ${M.length} 件`; }).catch(e=>{ $("gpMInfo").textContent="品番マスターを読めません："+(e.message||e); });
+  $("gpHin").value=GP.hin||""; $("gpFrom").textContent=GP.from?`（${kcMD(GP.from.d)} ${GP.from.e} 検査${GP.from.n} の品番）`:""; $("gpEng").value=hzOcrCfg()?"g":"t"; gpDraw(); }
+// 写真 → 画面に出す。指でなぞって囲むと、その中だけ読む
+function gpLoad(file){ if(!file||!/^image\//.test(file.type||"image/")) { toastK("写真（画像）を選んでください"); return; }
+  const url=URL.createObjectURL(file), img=new Image(); img.onload=()=>{ GP.img=img; GP.file=file; GP.sel=null; $("gpRes").innerHTML=""; gpDraw(); $("gpGo").disabled=false; $("gpTip").hidden=false; }; img.src=url; }
+function gpDraw(){ const cv=$("gpCv"); if(!GP.img){ cv.hidden=true; return; } cv.hidden=false; const W=Math.min(900,cv.parentNode.clientWidth||900), k=W/GP.img.naturalWidth; cv.width=W; cv.height=Math.round(GP.img.naturalHeight*k); GP.k=k;
+  const g=cv.getContext("2d"); g.drawImage(GP.img,0,0,cv.width,cv.height); if(GP.sel){ const s=GP.sel; g.fillStyle="rgba(0,0,0,.35)"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(GP.img,s.x/k,s.y/k,s.w/k,s.h/k,s.x,s.y,s.w,s.h); g.strokeStyle="#e53935"; g.lineWidth=3; g.strokeRect(s.x,s.y,s.w,s.h); } }
+(()=>{ let p0=null; const pt=e=>{ const r=$("gpCv").getBoundingClientRect(); return {x:(e.clientX-r.left)*$("gpCv").width/r.width,y:(e.clientY-r.top)*$("gpCv").height/r.height}; };
+  document.addEventListener("pointerdown",e=>{ if(e.target.id!=="gpCv") return; p0=pt(e); e.target.setPointerCapture(e.pointerId); e.preventDefault(); });
+  document.addEventListener("pointermove",e=>{ if(!p0||e.target.id!=="gpCv") return; const p=pt(e); GP.sel={x:Math.min(p0.x,p.x),y:Math.min(p0.y,p.y),w:Math.abs(p.x-p0.x),h:Math.abs(p.y-p0.y)}; gpDraw(); });
+  document.addEventListener("pointerup",e=>{ if(!p0) return; p0=null; if(GP.sel&&(GP.sel.w<15||GP.sel.h<10)){ GP.sel=null; gpDraw(); } }); })();
+// 読みやすくする：囲んだところを切り出し → 白黒・コントラストを上げる・小さい文字は拡大
+function gpPrep(bin,side,rot){ const im=GP.img, s=GP.sel, k=GP.k||1; const sx=s?s.x/k:0, sy=s?s.y/k:0, sw=s?s.w/k:im.naturalWidth, sh=s?s.h/k:im.naturalHeight;
+  const sc=Math.min(3,Math.max(side?0.2:1,(side||(s?1400:2200))/Math.max(sw,sh))), lim=2600/Math.max(sw*sc,sh*sc), f=Math.min(sc,sc*lim); const cv=document.createElement("canvas"); cv.width=Math.round(sw*f); cv.height=Math.round(sh*f);
+  const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); if(rot){ g.translate(cv.width/2,cv.height/2); g.rotate(rot*Math.PI/180); g.translate(-cv.width/2,-cv.height/2); } g.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height); g.setTransform(1,0,0,1,0,0);
+  const d=g.getImageData(0,0,cv.width,cv.height), a=d.data; let lo=255, hi=0; const L=new Uint8ClampedArray(a.length/4);
+  for(let i=0;i<L.length;i++){ const v=0.299*a[i*4]+0.587*a[i*4+1]+0.114*a[i*4+2]; L[i]=v; } const hist=new Array(256).fill(0); L.forEach(v=>hist[v]++); let c=0; for(let v=0;v<256;v++){ c+=hist[v]; if(c>L.length*0.02){ lo=v; break; } } c=0; for(let v=255;v>=0;v--){ c+=hist[v]; if(c>L.length*0.02){ hi=v; break; } }
+  const r=Math.max(1,hi-lo); for(let i=0;i<L.length;i++) L[i]=Math.max(0,Math.min(255,(L[i]-lo)*255/r));
+  let th=-1; if(bin){ const h2=new Array(256).fill(0); L.forEach(v=>h2[v]++); let sum=0; for(let v=0;v<256;v++) sum+=v*h2[v]; let sB=0,wB=0,best=0; for(let v=0;v<256;v++){ wB+=h2[v]; if(!wB) continue; const wF=L.length-wB; if(!wF) break; sB+=v*h2[v]; const mB=sB/wB, mF=(sum-sB)/wF, b=wB*wF*(mB-mF)*(mB-mF); if(b>best){ best=b; th=v; } } }
+  for(let i=0;i<L.length;i++){ const v=th<0?L[i]:(L[i]>th?255:0); a[i*4]=a[i*4+1]=a[i*4+2]=v; } g.putImageData(d,0,0); return cv; }
+async function gpTess(cv,prog,psm){ await hzLib(HZ_TES);
+  if(!GP.worker){ prog("文字認識の準備中…（はじめは30秒〜1分）"); GP.worker=await Tesseract.createWorker("eng",1,{workerPath:HZ_TESW,corePath:HZ_TESC,langPath:GP_TESL,logger:m=>{ if(m.status==="recognizing text") prog(`文字を読んでいます… ${Math.round((m.progress||0)*100)}%`); }}); }
+  await GP.worker.setParameters({tessedit_pageseg_mode:psm||(GP.sel?"6":"11"),preserve_interword_spaces:"1"});
+  const r=await Promise.race([GP.worker.recognize(cv,{},{text:true,blocks:false,hocr:false,tsv:false}),new Promise(res=>setTimeout(()=>res(null),90000))]); if(!r) throw new Error("時間がかかりすぎたので止めました");
+  return String(r.data.text||"").split(/\n/); }
+async function gpGoogle(cv,prog){ const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9)); const f=new File([blob],"genpinhyo.jpg",{type:"image/jpeg"}); return await hzGoogleOCR(f,await blob.arrayBuffer(),prog); }
+// 読んだ文字 → 品番の候補（マスターの品番と見くらべる）
+function gpMatch(lines,M){ const L=lines.map(l=>gpN(l)).filter(x=>x.length>=3); const all=gpN(lines.join(" ")); const C=[];
+  M.forEach(r=>{ let d=99; L.forEach(s=>{ d=Math.min(d,gpDist(r.k,s)); }); if(d>0) d=Math.min(d,gpDist(r.k,all)); if(d<=Math.max(1.2,r.k.length*0.25)) C.push(Object.assign({d},r)); });
+  return C.sort((a,b)=>a.d-b.d||b.k.length-a.k.length).slice(0,6); }
+function gpDiff(a,b){ const x=String(a), y=String(b); let o=""; for(let i=0;i<x.length;i++){ const ch=x[i]; o+=(y[i]!==undefined&&y[i]!==ch&&/[A-Z0-9]/i.test(ch))?`<span class="gpd">${esc(ch)}</span>`:esc(ch); } return o; }
+async function gpRun(){ if(GP.busy||!GP.img) return; GP.busy=true; $("gpGo").disabled=true; const res=$("gpRes"); const prog=t=>{ res.innerHTML=`<div class="mrwait">${esc(t)}</div>`; }; prog("読み取っています…");
+  try{ const M=await gpMaster().catch(()=>[]); let lines=[], eng=$("gpEng").value, C=[];
+    if(eng==="g"&&hzOcrCfg()){ lines=await gpGoogle(gpPrep(false),prog); C=gpMatch(lines,M); }
+    else { eng="t"; // この端末：読み方を変えて何回か読む。はっきり読めたらそこでやめる
+      const PASS=GP.sel?[["6",false],["7",false],["6",true],["11",true]]:[["11",false,1300],["11",false,2200],["3",false,1000],["6",true,1600],["11",true,900],["11",false,1300,-4],["11",false,1300,4],["11",false,1300,-8],["11",false,1300,8]];
+      for(let k=0;k<PASS.length;k++){ const [psm,bin,side,rot]=PASS[k]; const L2=await gpTess(gpPrep(bin,side,rot),t=>prog(`${t}（${k+1}/${PASS.length}回目）`),psm); lines=lines.concat(L2);
+        C=gpMatch(lines,M); if(C[0]&&C[0].d===0&&(!C[1]||C[1].d>=1)) break; } }
+    const b=C[0], sec=C[1], hin=$("gpHin").value.trim(), hk=gpN(hin), mine=M.find(r=>r.k===hk);
+    const sure=b&&b.d===0&&(!sec||sec.d>=1), likely=b&&b.d<=0.5&&(!sec||sec.d-b.d>=0.6);
+    let v, cls;
+    if(!b){ v=`？ 品番を読み取れませんでした<div class="gps">品番のところを指でなぞって囲み、もう一度「読み取る」を押してください。明るく・まっすぐ・近くで撮ると読みやすくなります。</div>`; cls="gpq"; }
+    else if(!hk){ v=`現品票の品番：<b>${esc(b.hin)}</b> ${b.name?`<span class="subt">${esc(b.name)}</span>`:""}${sure?" ✓":likely?"（ほぼ確実）":"（不確か：写真で確かめてください）"}`; cls=sure||likely?"gpok":"gpq"; }
+    else if(b.k===hk&&(sure||likely)){ v=`✓ 一致しています<div class="gps">現品票 <b>${esc(b.hin)}</b> ＝ 入力 <b>${esc(hin)}</b>${sure?"":"（ほぼ確実）"}</div>`; cls="gpok"; }
+    else if(sure||likely){ v=`⚠ 品番がちがう可能性があります<div class="gps">現品票：<b class="gpbig">${gpDiff(b.hin,hin)}</b>${b.name?` <span class="subt">${esc(b.name)}</span>`:""}<br>入力　：<b class="gpbig">${gpDiff(hin,b.hin)}</b>${mine&&mine.name?` <span class="subt">${esc(mine.name)}</span>`:""}${mine?"":' <span class="subt">（マスターにない品番）</span>'}<br>赤い文字がちがうところです。現品票を見て確かめてください。</div>`; cls="gpng"; }
+    else { const inC=C.some(x=>x.k===hk); v=`？ はっきり読めませんでした<div class="gps">候補：${C.slice(0,3).map(x=>`<b>${esc(x.hin)}</b>`).join("・")}　${inC?"入力した品番も候補に入っています。":`<b style="color:#c62828">入力した品番（${esc(hin)}）は候補にありません。</b>`}<br>品番のところを囲んでもう一度読むか、写真で確かめてください。</div>`; cls="gpq"; }
+    res.innerHTML=`<div class="gpv ${cls}">${v}</div>`+
+      (C.length?`<h4>読み取った品番の候補</h4><table class="mrt kct"><thead><tr><th>品番</th><th>品名</th><th>読みの近さ</th><th></th></tr></thead><tbody>${C.map(x=>`<tr class="${x.k===hk?"kcc":""}"><td><b>${esc(x.hin)}</b></td><td>${esc(x.name)}</td><td>${x.d===0?"完全一致":x.d<=0.5?"ほぼ一致（見まちがえやすい文字あり）":`${Math.round(x.d)} 文字ちがい`}</td><td>${x.k===hk?"← 入力した品番":`<button data-gpset="${esc(x.hin)}">この品番を入力欄へ</button>`}</td></tr>`).join("")}</tbody></table>`:"")+
+      `<details style="margin-top:8px"><summary>読み取った文字（${eng==="g"?"Google":"この端末"}）</summary><pre class="gppre">${esc(lines.filter(l=>String(l).trim()).join("\n"))||"（なし）"}</pre></details>`; res.scrollIntoView({behavior:"smooth",block:"start"}); }
+  catch(e){ res.innerHTML=`<div class="gpv gpq">読み取れませんでした：${esc(e.message||e)}</div>`; }
+  finally{ GP.busy=false; $("gpGo").disabled=false; } }
+$("gpCam").onchange=e=>{ gpLoad(e.target.files[0]); e.target.value=""; };
+$("gpFile").onchange=e=>{ gpLoad(e.target.files[0]); e.target.value=""; };
+$("gpGo").onclick=()=>gpRun();
+$("gpClr").onclick=()=>{ GP.sel=null; gpDraw(); };
+$("gpHin").oninput=()=>{ GP.hin=$("gpHin").value; GP.from=null; $("gpFrom").textContent=""; };
+$("gpRes").addEventListener("click",e=>{ const b=e.target.closest("[data-gpset]"); if(!b) return; $("gpHin").value=b.dataset.gpset; GP.hin=b.dataset.gpset; gpRun(); });
+(()=>{ const z=$("gpPage"); z.addEventListener("dragover",e=>{ if([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); z.classList.add("gpdrag"); } });
+  z.addEventListener("dragleave",e=>{ if(e.target===z) z.classList.remove("gpdrag"); }); z.addEventListener("drop",e=>{ e.preventDefault(); z.classList.remove("gpdrag"); const f=[...e.dataTransfer.files].find(f=>/^image\//.test(f.type)); if(f) gpLoad(f); }); })();
+window.addEventListener("resize",()=>{ if(st.tab==="gp"&&GP.img){ GP.sel=null; gpDraw(); } });
+$("kcBody").addEventListener("click",e=>{ const b=e.target.closest("[data-kgp]"); if(!b) return; const [h,d,eq,n]=b.dataset.kgp.split("|"); GP.hin=h; GP.from={d,e:eq,n}; GP.img=null; $("gpRes").innerHTML=""; $("gpGo").disabled=true; open("gp"); });
 // 品番検索：各日報の「品番履歴」と同じ画面（工程ごとのタブ・絞り込み・候補・4M）
 function hsNew(){ const ov=$("hsOv"); if(!ov||!window.__hs){ setTimeout(()=>{ if(st.tab==="hs") hsNew(); },200); return; } if(ov.parentNode!==$("hsNewBox")) $("hsNewBox").appendChild(ov); ov.classList.add("inline"); window.__hs.open(); }
 window.__hsJump=(p,d,e,n)=>{ const k={z:"zokei",c:"chuto",s:"shot",k:"kensa"}[p]; if(!k) return; st.date=d; $("date").value=d; const pp=P[k]; if(pp.eq&&e&&pp.eq.includes(e)) st.eq[k]=e; JUMP={k,d,e:e||"",n:n||""}; open(k); };
@@ -1947,7 +2043,7 @@ $("qView").addEventListener("change",renderQR); $("qAdm").addEventListener("chan
 $("qPrint").onclick=()=>{ document.body.classList.toggle("qr-noadm",!$("qAdm").checked); window.print(); };
 $("qCopyAll").onclick=async()=>{ const {F,A}=qrList(), L=["鋳造課 日報アプリ URL一覧",""," 【現場用】",...F.map(x=>`${x.name}（${x.sub}）\n  ${ORIG+x.path}`),""," 【管理者のみ（現場に貼らない）】",...A.map(x=>`${x.name}\n  ${ORIG+x.path}`)];
   toastK(await copyText(L.join("\n"))?"すべてのURLをコピーしました":"コピーできませんでした"); };
-(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz","kc"].includes(st.tab)?st.tab:"home"); })();
+(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz","kc","gp"].includes(st.tab)?st.tab:"home"); })();
 })();
 </script>
 <!-- ===== 緊急地震速報（浜松市＝静岡県西部）＋ 災害対応チェックシート（全アプリ共通） ===== -->
