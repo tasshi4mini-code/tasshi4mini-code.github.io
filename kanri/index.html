@@ -379,7 +379,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v53</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v54</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1561,28 +1561,44 @@ function kcOpen(){ if(!KC.date) KC.date=ymd(new Date()); $("kcDate").value=KC.da
 $("kcDate").onchange=()=>{ if($("kcDate").value){ KC.date=$("kcDate").value; kcLoad(); } };
 $("kcPrev").onclick=()=>{ KC.date=kcAdd(KC.date,-1); $("kcDate").value=KC.date; kcLoad(); };
 $("kcNext").onclick=()=>{ KC.date=kcAdd(KC.date,1); $("kcDate").value=KC.date; kcLoad(); };
-$("kcReload").onclick=()=>kcLoad();
+$("kcReload").onclick=()=>kcLoad(true);
 $("kcOnly").onchange=()=>{ KC.only=$("kcOnly").checked; kcRender(); };
 $("kcPrint").onclick=()=>{ document.body.classList.add("pkc"); window.print(); setTimeout(()=>document.body.classList.remove("pkc"),500); };
-async function kcLoad(){ if(KC.busy) return; KC.busy=true; const d=KC.date, box=$("kcBody"); box.innerHTML=`<div class="mrwait">${kcMD(d)} の検査日報を読み込んでいます…</div>`;
+// v54：速くする　①日報・前日・入り数・送り先を同時に読む ②まず表を出し、ロットの造型チェックはあとから
+//   ③造型は月まとめ（1か月分を1回）で読み、3日以上前の日はこのパソコンに覚える ④一覧は2分間おぼえる
+const KC_LC={};
+async function kcList(p,m){ const k=p.k+"|"+m, o=KC_LC[k]; if(o&&Date.now()-o.at<120000) return o.L; const L=await listOf(p,m); KC_LC[k]={at:Date.now(),L}; return L; }
+async function kcLoad(force){ if(KC.busy) return; KC.busy=true; const d=KC.date, box=$("kcBody"); box.innerHTML=`<div class="mrwait">${kcMD(d)} の検査日報を読み込んでいます…</div>`;
+  if(force) Object.keys(KC_LC).forEach(k=>delete KC_LC[k]);
   try{ const m=d.slice(0,7), pm=kcAdd(d.slice(0,8)+"01",-1).slice(0,7);
-    const [L1,L0]=await Promise.all([listOf(P.kensa,m),listOf(P.kensa,pm).catch(()=>[])]); const all=[...L1,...L0].filter(x=>x.equip&&x.equip!=="未設定");
+    const [L1,L0]=await Promise.all([kcList(P.kensa,m),kcList(P.kensa,pm).catch(()=>[])]); const all=[...L1,...L0].filter(x=>x.equip&&x.equip!=="未設定");
     const days=all.filter(x=>x.date===d), prev=all.filter(x=>x.date<d).map(x=>x.date).sort().pop()||"";
-    const ins=await Promise.all(days.map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,d,x.equip))})));
-    const pv=prev?await Promise.all(all.filter(x=>x.date===prev).map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,prev,x.equip))}))):[];
-    // 入り数マスター（毎朝パソコンが検査日報へ送っているもの）
-    let pack={}; try{ const it=(await kcLoad1(P.kensa,"_global","pack")).find(x=>x.type==="pack"); if(it&&it.raw&&it.raw.rows) pack=it.raw.rows; }catch(e){}
-    // ロットの日の造型（品番ごと）
-    const lds=new Set(); ins.forEach(o=>o.rows.forEach(r=>{ if(!r) return; [r.lot1||r.lot,r.lot2].forEach(l=>{ const x=kcLotD(l); if(x&&x<=d) lds.add(x); }); }));
-    const zk={}, zMonths={};
-    for(const ld of lds){ const mm=ld.slice(0,7); if(!zMonths[mm]) zMonths[mm]=await listOf(P.zokei,mm).catch(()=>[]); }
-    await Promise.all([...lds].map(async ld=>{ const ds=(zMonths[ld.slice(0,7)]||[]).filter(x=>x.date===ld); if(!ds.length){ zk[ld]=null; return; } const set={};
-      for(const x of ds){ try{ kcRows(await kcLoad1(P.zokei,ld,x.equip)).forEach(r=>{ if(!r) return; (r.items||[]).forEach(v=>{ if(v&&v.hin) set[kcNorm(v.hin)]=1; }); if(r.hin) set[kcNorm(r.hin)]=1; }); }catch(e){} } zk[ld]=set; }));
-    let gpc=null; try{ const it=(await kcLoad1(P.kensa,"_global","gpcfg")).find(x=>x.type==="gpcfg"); if(it&&it.raw) gpc=it.raw; }catch(e){}
+    const [ins,pv,pack,gpc0]=await Promise.all([
+      Promise.all(days.map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,d,x.equip))}))),
+      prev?Promise.all(all.filter(x=>x.date===prev).map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,prev,x.equip).catch(()=>[]))}))):Promise.resolve([]),
+      kcLoad1(P.kensa,"_global","pack").then(L=>{ const it=L.find(x=>x.type==="pack"); return it&&it.raw&&it.raw.rows||{}; }).catch(()=>({})),
+      kcLoad1(P.kensa,"_global","gpcfg").then(L=>{ const it=L.find(x=>x.type==="gpcfg"); return it&&it.raw||null; }).catch(()=>null)]);
+    let gpc=gpc0;
     // v53：スマホの写真の送り先が未設定（または文字認識の設定とちがう）なら、自動で設定する
     { const oc=hzOcrCfg(); if(oc&&oc.url&&(!gpc||gpc.url!==oc.url)){ if(await gpPushCfg(true)) gpc={url:oc.url}; } }
-    KC.data={date:d,prev,ins,pv,pack,zk,gpc}; kcRender(); }
+    const D={date:d,prev,ins,pv,pack,zk:{},gpc,zkWait:true}; KC.data=D; kcRender(); KC.busy=false;
+    // ロットの日の造型（品番ごと）：あとから
+    const lds=new Set(); ins.forEach(o=>o.rows.forEach(r=>{ if(!r) return; [r.lot1||r.lot,r.lot2].forEach(l=>{ const x=kcLotD(l); if(x&&x<=d) lds.add(x); }); }));
+    D.zk=await kcZokei([...lds]); D.zkWait=false; if(KC.data===D) kcRender(); }
   catch(e){ box.innerHTML=`<div class="mrwait">読み込めませんでした：${esc(e.message||e)}</div>`; } finally{ KC.busy=false; } }
+async function kcZokei(lds){ const zk={}, need=[], lim=kcAdd(ymd(new Date()),-3);
+  lds.forEach(ld=>{ const c=LS.get("kczk:"+ld,null); if(c&&ld<lim) zk[ld]=c.v; else need.push(ld); });
+  if(!need.length) return zk;
+  const months=[...new Set(need.map(x=>x.slice(0,7)))], byDay={};
+  await Promise.all(months.map(async mm=>{ let md=null; try{ md=await mrMonthData("zokei",mm,false); }catch(e){}
+    if(md&&md.days){ Object.entries(md.days).forEach(([k,items])=>{ const dd=k.slice(0,k.indexOf("|")); (byDay[dd]=byDay[dd]||[]).push(items||[]); }); need.filter(x=>x.startsWith(mm)).forEach(x=>{ if(!byDay[x]) byDay[x]=null; }); return; }
+    const L=await kcList(P.zokei,mm).catch(()=>[]);
+    await Promise.all(need.filter(x=>x.startsWith(mm)).map(async ld=>{ const ds=L.filter(x=>x.date===ld); if(!ds.length){ byDay[ld]=null; return; }
+      byDay[ld]=await Promise.all(ds.map(x=>kcLoad1(P.zokei,ld,x.equip).catch(()=>[]))); })); }));
+  need.forEach(ld=>{ const arr=byDay[ld]; if(!arr){ zk[ld]=null; return; } const set={};
+    arr.forEach(items=>kcRows(items).forEach(r=>{ if(!r) return; (r.items||[]).forEach(v=>{ if(v&&v.hin) set[kcNorm(v.hin)]=1; }); if(r.hin) set[kcNorm(r.hin)]=1; }));
+    zk[ld]=set; if(ld<lim) LS.set("kczk:"+ld,{v:set}); });
+  return zk; }
 function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const has=["hin","total","lot","lot1","st","en","pal"].some(k=>String(r[k]||"").trim())||Object.values(r.d||{}).some(v=>kcNum(v)); if(!has) return null;
   if(!String(r.hin||"").trim()){ P_.push("品番が空"); return {P:P_,W,S}; }
   if(r.bari){ S.push("バリ取りのみ"); if(!String(r.lot1||r.lot||"").trim()) W.push("ロットが空"); return {P:P_,W,S}; }
@@ -1590,7 +1606,7 @@ function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const
   const lots=[r.lot1||r.lot,r.lot2].filter(x=>String(x||"").trim());
   if(!lots.length) P_.push("ロットが空");
   lots.forEach(l=>{ const ld=kcLotD(l); if(!ld){ P_.push(`ロット「${l}」の形がちがう`); return; } if(ld>D.date){ P_.push(`ロット ${l} が検査日より後`); return; }
-    const z=D.zk[ld]; if(z===null) W.push(`ロット ${l}（${kcMD(ld)}）の日の造型日報がない`); else if(z&&!z[kcNorm(r.hin)]&&!r.lotChk) P_.push(`ロット ${l}（${kcMD(ld)}）にこの品番の造型なし（ロット間違い？）`); else if(z&&!z[kcNorm(r.hin)]&&r.lotChk) W.push(`ロット ${l}：造型の記録なし（現品票どおりと確認ずみ）`); });
+    const z=D.zk[ld]; if(z===undefined) return; if(z===null) W.push(`ロット ${l}（${kcMD(ld)}）の日の造型日報がない`); else if(z&&!z[kcNorm(r.hin)]&&!r.lotChk) P_.push(`ロット ${l}（${kcMD(ld)}）にこの品番の造型なし（ロット間違い？）`); else if(z&&!z[kcNorm(r.hin)]&&r.lotChk) W.push(`ロット ${l}：造型の記録なし（現品票どおりと確認ずみ）`); });
   const t=kcNum(r.total); if(t==null&&!r.contFrom) P_.push("総数が空");
   const pk=D.pack[kcNorm(r.hin)], n=pk?kcNum(pk.n):null;
   if(!pk) W.push("入り数マスターにない品番");
@@ -1618,6 +1634,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; D.gpOn=D.i
   D.sug=sug;
   nP=0; nW=0; secs.forEach(sc=>sc.R.forEach(({c})=>{ if(c.P.length) nP++; else if(c.W.length) nW++; }));
   let h=!(D.gpc&&D.gpc.url)?`<div class="kcsec" style="border:2px solid #c62828"><b style="color:#c62828">⚠ 現品票の写真の送り先が未設定です。</b> スマホの写真が届きません。「設備保全」タブの「⚙ 文字認識の設定」をしたパソコンで開くか、<button class="kcj2" data-gpcfg="1" style="background:#5e35b1;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:bold">送り先を設定する</button></div>`:"";
+  if(D.zkWait) h+=`<div class="subt" style="margin:2px 0 6px">⏳ ロットの造型チェックを読み込んでいます…（終わると自動で表示が変わります）</div>`;
   h+=`<div class="mtiles">`+hzTile("検査員",`${secs.length} 人`,secs.map(s=>s.eq).join("・")||"－")+hzTile("検査の件数",`${nRow} 件`,`総数 ${tot.toLocaleString()}個・不良 ${ngT.toLocaleString()}個`)+
     hzTile("要確認",`<span style="color:${nP?"#c62828":"inherit"}">${nP} 件</span>`,"未記入・打ちまちがい・ロット・入り数")+hzTile("注意",`${nW} 件`,"確認しておくとよいもの")+hzTile("引き継ぎ漏れ",`<span style="color:${miss.length?"#c62828":"inherit"}">${miss.length} 件</span>`,D.prev?`前日（${kcMD(D.prev)}）の検査途中`:"前日の日報なし")+`</div>`;
   if(miss.length) h+=`<div class="kcsec kcmiss"><h3>⚠ 前日（${kcMD(D.prev)}）の検査途中が、この日に引き継がれていません</h3><table class="mrt kct"><thead><tr><th>検査員</th><th>No</th><th>品番</th><th>ロット</th><th>前日までの数</th><th>状態</th><th>この日の続きと思われる行</th><th></th></tr></thead><tbody>`+
@@ -1644,7 +1661,7 @@ async function kcPendLoad(force){ const el=$("kcPend"); if(!el) return; const d0
   try{ if(force||!KCP||KCP.d0!==d0||Date.now()-KCP.at>120000){ const months=[...new Set([f0.slice(0,7),d0.slice(0,7)])], all=[];
       for(const m of months){ let md=null; try{ md=await Promise.race([mrMonthData("kensa",m,force),new Promise(r=>setTimeout(()=>r(null),15000))]); }catch(e){}
         if(md&&md.days){ Object.entries(md.days).forEach(([k,items])=>{ const i=k.indexOf("|"); all.push(kcPdSum(k.slice(0,i),k.slice(i+1),kcRows(items||[]))); }); continue; }
-        const L=(await listOf(P.kensa,m)).filter(x=>x.equip&&x.equip!=="未設定"&&x.date>=f0&&x.date<=d0); let i=0, done=0;
+        const L=(await kcList(P.kensa,m)).filter(x=>x.equip&&x.equip!=="未設定"&&x.date>=f0&&x.date<=d0); let i=0, done=0;
         await Promise.all(Array.from({length:6},async()=>{ while(i<L.length){ const x=L[i++], ck="kcpd:"+x.date+"|"+x.equip, old=LS.get(ck,null);
           if(old&&x.u&&old.u===x.u){ all.push(old.s); done++; continue; }
           try{ const sm=kcPdSum(x.date,x.equip,kcRows(await kcLoad1(P.kensa,x.date,x.equip))); all.push(sm); if(x.u) LS.set(ck,{u:x.u,s:sm}); }catch(e){} done++; msg(`読み込んでいます… ${done}/${L.length}`); } })); }
