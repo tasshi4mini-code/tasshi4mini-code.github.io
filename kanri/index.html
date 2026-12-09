@@ -379,7 +379,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v51</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v52</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -480,7 +480,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 <div id="kcGpOv" hidden><div class="kcgpbox"><div style="display:flex;align-items:center;gap:8px"><b id="kcGpOvT"></b><button data-x="1" style="margin-left:auto">✕ 閉じる</button></div><img id="kcGpOvImg" alt=""></div></div>
 <div id="gpPage" hidden><div class="hswrap">
-  <h2 style="margin:4px 0">📷 現品票の読み取り <span class="subt" style="font-size:14px">試験中（記録は残りません）</span></h2>
+  <h2 style="margin:4px 0">📷 現品票の読み取り <span class="subt" style="font-size:14px">手動で確かめる（ここで読んだ結果は残りません。スマホの写真は「検査の確認」で自動照合）</span></h2>
   <div class="subt">現品票の写真から<b>品番と製品ロット</b>を読み取り、日報に入力したものと合っているか確かめます。写真はこの画面で使うだけで、保存しません。写真はここにドラッグしても読み込めます。</div>
   <div class="gpin"><label style="font-weight:bold">日報に入力した品番</label><input type="text" id="gpHin" list="gpList" placeholder="例：RD2362A-000" autocomplete="off"><datalist id="gpList"></datalist><label style="font-weight:bold">ロット</label><input type="text" id="gpLot" placeholder="例：C26-12-3" autocomplete="off" style="flex:0 1 220px;font-size:20px;font-weight:bold"><span id="gpFrom" class="subt"></span><span id="gpMInfo" class="subt"></span></div>
   <div class="gpin"><label class="gpbtn pri">📷 現品票の写真を撮る<input type="file" id="gpCam" accept="image/*" capture="environment"></label><label class="gpbtn">🖼 写真を選ぶ<input type="file" id="gpFile" accept="image/*"></label>
@@ -558,7 +558,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
   `<button class="pb ${st.tab==="kc"?"on":""}" data-t="kc" style="--c:#3d3a8c">検査の確認<small>検査員ごと1ページ</small></button>`+
-  `<button class="pb ${st.tab==="gp"?"on":""}" data-t="gp" style="--c:#5e35b1">現品票の読取<small>試験中</small></button>`+
+  `<button class="pb ${st.tab==="gp"?"on":""}" data-t="gp" style="--c:#5e35b1">現品票の読取<small>写真・送り先</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
   `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
   `<button class="pb ${st.tab==="bs"?"on":""}" data-t="bs" style="--c:#b71c1c">災害対応<small>訓練・記録</small></button>`+
@@ -1646,7 +1646,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; D.gpOn=D.i
             <td style="white-space:nowrap">${lots.map(([l,q])=>`${esc(l)}${kcLotD(l)?` <span class="subt">${kcMD(kcLotD(l))}</span>`:""}${q?` <span class="subt">(${esc(q)})</span>`:""}`).join("<br>")||"－"}</td>
             <td class="n"><b>${esc(r.total||"")}</b>${r.contOf?`<div class="kcsum">前日まで${cpv}＋今日${ct}<br>＝合計 <b>${cpv+ct}</b></div>`:""}</td><td class="n">${pk?esc(pk.n):"－"}</td><td class="n">${ng||""}${det?`<div class="subt">${esc(det)}</div>`:""}</td><td>${esc(r.pal||"")}</td><td class="subt">${c.S.map(esc).join("<br>")}</td>
             <td class="kcmsg">${c.gp||""}${sg?`<div class="c">↪ 前日（${kcMD(D.prev)}）${esc(sg.x.eq)} 検査${sg.x.no} の続きでは？<br>前日まで${sg.pv}＋今日${sg.t}＝${sg.pv+sg.t}${sg.fit?"（入り数ぴったり）":""}<br><button class="kcj2" data-kc="${esc(sc.eq)}|${i}|${esc(sg.x.eq)}|${sg.x.no}">続きにする</button></div>`:""}${c.P.map(x=>`<div class="p">⚠ ${esc(x)}</div>`).join("")}${c.W.map(x=>`<div class="w">△ ${esc(x)}</div>`).join("")}${!c.P.length&&!c.W.length&&!sg?'<span class="ok">✓</span>':""}</td>
-            <td style="white-space:nowrap"><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button> <button class="kcj" title="現品票の写真で品番・ロットを確かめる（試験）" data-kgp="${esc(r.hin||"")}|${D.date}|${esc(sc.eq)}|${i+1}|${esc([r.lot1||r.lot,r.lot2].filter(Boolean).join("・"))}">📷</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
+            <td style="white-space:nowrap"><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|${i+1}">開く</button> <button class="kcj" title="現品票の写真で品番・ロットを手動で確かめる" data-kgp="${esc(r.hin||"")}|${D.date}|${esc(sc.eq)}|${i+1}|${esc([r.lot1||r.lot,r.lot2].filter(Boolean).join("・"))}">📷</button></td></tr>`; }).join("")+`</tbody></table></div>`:`<div class="subt" style="padding:6px">${KC.only?"問題のある行はありません ✓":"記録がありません"}</div>`)+`</div>`; });
   box.innerHTML=h; kcPendLoad(); }
 // v46：検査途中の一覧（検査日報の「途中の続き」の候補）から古いものを消す（記録は消さず「続きなし」にするだけ）
 const KC_PD=21; let KCP=null; const normHinK=h=>kcNorm(h);
@@ -1685,7 +1685,7 @@ $("kcBody").addEventListener("click",async e=>{ const b=e.target.closest("[data-
   b.disabled=true; try{ await postTo(P.kensa,{ops:[{type:"row",date:D.date,equip:eq,ref:String(+i),u:raw.u,raw}]}); sc.rows[+i]=raw; kcRender(); toastK(`↪ ${note} の続きにしました`); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } });
 $("kcBody").addEventListener("click",e=>{ const b=e.target.closest("[data-kj]"); if(!b) return; const [d,eq,n]=b.dataset.kj.split("|"); st.date=d; $("date").value=d; JUMP={k:"kensa",d,e:eq,n:n||""}; open("kensa"); });
 
-// ==== v48：現品票の読み取り（試験）。写真の文字から品番を読み、入力した品番と合っているか確かめる。記録は残さない ====
+// ==== v48：現品票の読み取り（v52 から本番）。写真の文字から品番を読み、入力した品番と合っているか確かめる。記録は残さない ====
 const GP={hin:"",from:null,img:null,sel:null,master:null,busy:false,worker:null};
 const GP_TESL="https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int";
 const gpN=s=>String(s||"").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g,"");
