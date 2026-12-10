@@ -235,6 +235,16 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .kcgp{border-radius:10px;padding:6px 8px;margin-bottom:4px;font-size:13px;line-height:1.6}.kcgp.ng{border:2px solid #c62828;background:#fff}.kcgp.ok{border:1px solid #a5d6a7;background:#f1f8e9}.kcgp.q,.kcgp.wait{border:1px dashed #f9a825;background:#fffde7}
 .kcgp .ok{color:#2e7d32;font-weight:bold}.kcgp .ng{color:#b71c1c}.kcgp .ng b{font-size:15px}.kcgp .q{color:#6d4c00}.kcgph{display:flex;align-items:center;gap:6px;color:#555}.kcgpth{width:56px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #999;cursor:zoom-in}
 .gpbts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.gpbt{font-weight:bold;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}.gpbt.fix{background:#c62828;color:#fff;border:0}.gpbt.keep{background:#fff;color:#444;border:1px solid #999}
+#odPage{flex:1 1 auto;overflow-y:auto}#odPage[hidden]{display:none}#odPage.oddrag{outline:4px dashed #00838f;outline-offset:-8px}
+.odcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:8px}.odcard{background:#fff;border:1px solid #cfd8dc;border-radius:12px;padding:8px 10px}.odcard.today{border:3px solid #00838f}.odcard.tmr{border:2px solid #4db6ac}
+.odcard h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:18px}.odtag{background:#00838f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px}.odtag.t{background:#4db6ac}.odtag.d{background:#90a4ae}
+.odco{border-top:1px dashed #cfd8dc;padding:4px 0}.odcon{font-weight:bold;color:#37474f;font-size:13px}.odl{font-size:15px;line-height:1.6;padding-left:6px}.odl.kak b,.odl.kak .odq{color:#c62828}.odl.nai b,.odl.nai .odq{color:#1565c0}.odl.nai{opacity:.85}
+.odq{font-weight:bold;margin-left:4px}.odst{font-size:11px;background:#e3f2fd;color:#1565c0;border-radius:4px;padding:0 4px;margin-left:4px}.odsub{font-size:11px;background:#eceff1;border-radius:4px;padding:0 4px;margin-left:4px}.odalt{color:#6d4c41;font-size:13px}
+.odt td.kak{color:#c62828;font-weight:bold}.odt td.nai{color:#1565c0}.odt th.today{background:#b2ebf2}.odt th.tmr{background:#e0f2f1}.odt td:first-child,.odt th:first-child{position:sticky;left:0;background:#fff;z-index:1}
+#odDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:center;justify-content:center;padding:10px}#odDlg[hidden]{display:none}#odDlgBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1200px,96vw);max-height:94vh;overflow:auto}
+.oddbt{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.oddbt button{font-size:16px;padding:10px 16px}.odct td{text-align:left!important}.odct td.n{text-align:right!important}.odt td{text-align:left}.odt td.n{text-align:right}.odct tr.odskip td{color:#9e9e9e;background:#fafafa}.odct tr.odflag td{background:#fff8e1}.odct td.kak{color:#c62828;font-weight:bold}.odct td.nai{color:#1565c0}
+.odsk{font-size:11px;padding:2px 6px;margin-left:4px}.odcfg{border:1px solid #cfd8dc;border-radius:10px;padding:8px 10px;margin:6px 0}.odchk{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap}.odchk input{width:20px;height:20px;min-height:auto}
+.odsubs,.odrow2{margin:4px 0 4px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.odta{display:block;margin-left:24px;font-size:13px}.odta textarea,#odSkipG{width:100%;font-size:14px}.oddocs{margin-top:12px}
 #gpPage{flex:1 1 auto;overflow-y:auto}#gpPage[hidden]{display:none}#gpPage.gpdrag{outline:4px dashed #3d3a8c;outline-offset:-8px}
 .gpin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.gpin input[type=text]{flex:0 1 260px;font-size:22px;font-weight:bold;letter-spacing:.5px}
 .gpbtn{font-size:18px;font-weight:bold;padding:12px 18px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:2px solid #3d3a8c;background:#fff;color:#3d3a8c}.gpbtn.pri{background:#3d3a8c;color:#fff}.gpbtn input{display:none}
@@ -379,7 +389,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v54</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v55</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -479,6 +489,15 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div id="kcBody"></div>
 </div></div>
 <div id="kcGpOv" hidden><div class="kcgpbox"><div style="display:flex;align-items:center;gap:8px"><b id="kcGpOvT"></b><button data-x="1" style="margin-left:auto">✕ 閉じる</button></div><img id="kcGpOvImg" alt=""></div></div>
+<div id="odPage" hidden><div class="hswrap">
+  <div class="hsbar"><button id="odPrev">◀</button><input type="date" id="odFrom" style="flex:0 0 180px;text-transform:none;font-size:18px"><button id="odNext">▶</button><button id="odToday">今日から</button>
+    <select id="odCo" style="flex:0 0 auto"></select><label style="display:flex;align-items:center;gap:6px;font-weight:bold;white-space:nowrap"><input type="checkbox" id="odNai" style="width:22px;height:22px;min-height:auto">内示も出す</label>
+    <select id="odView" style="flex:0 0 auto"><option value="day">日ごと</option><option value="tbl">品番×日付</option></select>
+    <button class="pri" id="odImp">📄 注文表を読み込む</button><input type="file" id="odFile" accept=".xls,.xlsx,.xlsm" multiple hidden><button id="odCfgBtn">⚙ 読み方の設定</button></div>
+  <div class="subt">各社の注文表（Excel）を、この画面にドラッグするか「📄 注文表を読み込む」で読み込みます。読み込む前に確認画面が出ます。<b style="color:#c62828">赤＝確定</b>・<b style="color:#1565c0">青＝内示</b></div>
+  <div id="odBody"></div>
+</div></div>
+<div id="odDlg" hidden><div id="odDlgBox"></div></div>
 <div id="m4Page" hidden><div class="hswrap">
   <div class="hsbar"><button id="m4Prev">◀</button><input type="month" id="m4Mon" style="flex:0 0 190px;text-transform:none;font-size:18px"><button id="m4Next">▶</button><button class="pri" id="m4Go">🔄 読み込む</button></div>
   <div class="subt">各工程の日報の「異常・変化点」を集めて、内容から 4M区分（人・設備・材料・方法）を自動で振り分けます。違うときは区分を選び直すと保存されます（全端末共通）。必要なものは ☑ をつけて「4M変化点シートへ移動」で異常・4M変化点管理表に入れられます。</div>
@@ -545,6 +564,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="mon"?"on":""}" data-t="mon" style="--c:#4169e1">月次実績<small>1ヶ月のまとめ</small></button>`+
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
+  `<button class="pb ${st.tab==="od"?"on":""}" data-t="od" style="--c:#00838f">注文<small>全社・日付ごと</small></button>`+
   `<button class="pb ${st.tab==="kc"?"on":""}" data-t="kc" style="--c:#3d3a8c">検査の確認<small>検査員ごと1ページ</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
   `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
@@ -555,7 +575,8 @@ let JUMP=null;   // 整合性チェックからとぶ先 {k,d,e,n}
 function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k){ q.set("jump",[JUMP.d,JUMP.e||"",JUMP.n||""].join("|")); JUMP=null; } if(p.eq){ q.set("equip",eq||st.eq[p.k]||p.eq[0]); if(p.date&&st.date!==ymd(new Date())) q.set("date",st.date); }
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ st.tab=k; save(); renderProcs();
-  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true;
+  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("odPage").hidden=true;
+  if(k==="od"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("odPage").hidden=false; odOpen(); return; }
   if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
   if(k==="m4"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("m4Page").hidden=false; m4Open(); return; }
@@ -1853,6 +1874,203 @@ async function gpPushCfg(quiet){ const c=hzOcrCfg(); if(!c){ if(quiet) return fa
 async function gpCfgShow(){ const el=$("gpCfgSt"); if(!el) return; el.textContent="確認中…"; try{ const it=(await kcLoad1(P.kensa,"_global","gpcfg")).find(x=>x.type==="gpcfg"); const c=hzOcrCfg();
     el.innerHTML=it&&it.raw&&it.raw.url?(c&&c.url!==it.raw.url?'<b style="color:#e65100">設定ずみ（文字認識の設定とちがう送り先です）</b>':'<b style="color:#2e7d32">設定ずみ ✓</b>'):'<b style="color:#c62828">未設定</b>'; }catch(e){ el.textContent="確認できません"; } }
 $("kcGpOv").onclick=e=>{ if(e.target.id==="kcGpOv"||e.target.closest("[data-x]")) $("kcGpOv").hidden=true; };
+// ==== v55：注文表の読み込み（解析）====
+const OD_N=s=>String(s||"").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const OD_K=s=>OD_N(s).replace(/^RD0(?=\d)/,"RD");
+const OD_SKIP_DEF=["ポリ容器","ビニール袋","板パレ","空パレ","敷板","乾燥剤","容器"];
+function odColorSt(c){ if(!c||c.length<7) return ""; const r=parseInt(c.slice(1,3),16), g=parseInt(c.slice(3,5),16), b=parseInt(c.slice(5,7),16);
+  if(r>=150&&g<=110&&b<=110) return "確定"; if(b>=120&&r<=90) return "内示"; return ""; }
+function odSheet(sh){ const C={}, own={}; (sh.cells||[]).forEach(([r,c,d,iso,col])=>{ C[r+"|"+c]={r,c,d:String(d==null?"":d),iso:iso||"",col:col||""}; });
+  (sh.merges||[]).forEach(([r0,c0,nr,nc])=>{ for(let r=r0;r<r0+nr;r++) for(let c=c0;c<c0+nc;c++) if(r!==r0||c!==c0) own[r+"|"+c]=r0+"|"+c0; });
+  const get=(r,c)=>C[r+"|"+c]||null, owner=(r,c)=>{ const k=own[r+"|"+c]; return k?C[k]||null:get(r,c); }, isTop=(r,c)=>!own[r+"|"+c];
+  let maxR=0, maxC=0; Object.values(C).forEach(x=>{ if(x.r>maxR) maxR=x.r; if(x.c>maxC) maxC=x.c; });
+  return {C,get,owner,isTop,maxR,maxC,name:sh.name,own}; }
+// 日付：ISO があればそれ。「12/1（火）」のような文字は年をおぎなう（今日に近い年）
+function odDate(cell,today){ if(!cell) return ""; if(cell.iso) return cell.iso; const m=/^\s*(\d{1,2})\s*[\/月]\s*(\d{1,2})/.exec(String(cell.d).normalize("NFKC")); if(!m) return "";
+  const mo=+m[1], d=+m[2]; if(mo<1||mo>12||d<1||d>31) return ""; const ty=+today.slice(0,4); let best="", bd=1e18;
+  [ty-1,ty,ty+1].forEach(y=>{ const s=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`, diff=Math.abs(new Date(s)-new Date(today)); if(diff<bd){ bd=diff; best=s; } }); return best; }
+const odLabel=s=>String(s||"").normalize("NFKC").trim().replace(/\s*\n\s*/g,"・").replace(/\s+/g," ").replace(/^・+|・+$/g,"").trim();
+function odDetect(G){ const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join("\n")).join("\n"); if(/製品コード/.test(all)&&/発注数/.test(all)) return "matrix"; return "calendar"; }
+// 1つのセルの中身（複数行）→ 行の一覧
+function odCellLines(text,opt){ const out=[]; let prev=null; const fixed=opt&&opt.fixed;
+  String(text||"").split(/\n/).forEach(raw=>{ const t=raw.normalize("NFKC").replace(/\s+/g," ").trim(); if(!t) return;
+    if(fixed&&/^\+?\s*\d+\s*P\b/i.test(t)) return;   // 「6P」だけ（空パレ）は読まない
+    if(fixed){ const m=/^(\d[\d,]*)(?![\d,]*\s*P)/i.exec(t); if(m){ prev={hinRaw:fixed,qty:+m[1].replace(/,/g,""),qtyText:m[1],note:t.slice(m[0].length).replace(/^\s*\+\s*\d+\s*P\b/i,"").trim()}; out.push(prev); return; }
+      if(prev) prev.note=(prev.note?prev.note+" ":"")+t; else out.push({hinRaw:"",qty:null,note:t,bad:true}); return; }
+    let m=/^(.*?)\s*[・･]\s*(全数|\d[\d,]*)\s*(.*)$/.exec(t);
+    if(m&&m[1]){ let hin=m[1].trim(), alt=""; if(/^[〃″"]/.test(hin)){ alt=hin.replace(/^[〃″"]\s*/,"")||"代替"; hin=prev?prev.hinRaw:""; }
+      prev={hinRaw:hin,qty:m[2]==="全数"?null:+m[2].replace(/,/g,""),qtyText:m[2],note:m[3].replace(/^[(（]|[)）]$/g,"").trim(),alt}; out.push(prev); return; }
+    m=/^([A-Z0-9][A-Z0-9\-]{2,})\s+(\d[\d,]*)\s*個(.*)$/i.exec(t);
+    if(m){ prev={hinRaw:m[1],qty:+m[2].replace(/,/g,""),qtyText:m[2],note:m[3].trim()}; out.push(prev); return; }
+    if(prev&&(/^[(（※]/.test(t)||/^\d+\s*[x×]/.test(t))){ prev.note=(prev.note?prev.note+" ":"")+t.replace(/^[(（]|[)）]$/g,""); return; }
+    if(prev&&/^(空パレ|敷板|ビニール袋)/.test(t)){ prev.note=(prev.note?prev.note+" ":"")+t; return; }
+    out.push({hinRaw:t,qty:null,note:"",bad:true}); });
+  return out; }
+// 出荷予定表（日付が横・会社が縦）
+function odCalendar(G,today){ const L=[];
+  G.sheets.forEach(sh0=>{ const S=odSheet(sh0); const heads=[];
+    for(let r=0;r<=S.maxR;r++){ const dc={}; let n=0; for(let c=1;c<=S.maxC;c++){ const x=S.get(r,c); if(!x) continue; const d=odDate(x,today); if(d&&(x.iso||/\d\s*[\/月]\s*\d/.test(x.d))){ dc[c]=d; n++; } } if(n>=3) heads.push({r,dc}); }
+    heads.forEach((h,hi)=>{ const end=hi+1<heads.length?heads[hi+1].r-1:S.maxR; let co="", sub="";
+      for(let r=h.r+1;r<=end;r++){ const a=S.owner(r,0); if(a&&odLabel(a.d)&&!/改訂日/.test(a.d)){ if(odLabel(a.d)!==co) sub=""; co=odLabel(a.d); }
+        const bOwn=S.own[r+"|1"]; const b=S.owner(r,1); if(!S.owner(r,0)&&!b){ co=""; sub=""; continue; }   // 会社の欄の外（改訂日など）
+        if(b&&b.c===1&&odLabel(b.d)) sub=/出荷日.?数量/.test(odLabel(b.d))?"出荷":odLabel(b.d); else if(b&&b.c===0) sub="";
+        if(!co) continue;
+        Object.entries(h.dc).forEach(([c,d])=>{ c=+c; if(!S.isTop(r,c)) return; const x=S.get(r,c); if(!x||!String(x.d).trim()) return;
+          L.push({co,sub:sub||"出荷",d,text:x.d,col:x.col,sheet:S.name,cell:`${S.name}!${String.fromCharCode(65+c)}${r+1}`}); }); } }); });
+  return L; }
+// 注文書（品番が縦・日が横）
+function odMatrix(G,today){ const L=[];
+  G.sheets.forEach(sh0=>{ const S=odSheet(sh0); let hr=-1, hinC=0, dayC={}, Y=0, M=0, co="";
+    Object.values(S.C).forEach(x=>{ const t=String(x.d).normalize("NFKC"); const ym=/(\d{4})\s*年\s*(\d{1,2})\s*月/.exec(t); if(ym){ Y=+ym[1]; M=+ym[2]; }
+      if(/株式会社|有限会社/.test(t)&&!/シャインテック/.test(t)&&!co) co=t.replace(/株式会社|有限会社/g,"").replace(/\s+/g," ").trim()+"様";
+      if(t.trim()==="製品コード"){ hr=x.r; hinC=x.c; } });
+    if(hr<0) return; for(let c=0;c<=S.maxC;c++){ const x=S.get(hr,c); if(x&&/^\d{1,2}$/.test(String(x.d).trim())){ const d=+x.d; if(d>=1&&d<=31) dayC[c]=d; } }
+    if(!Y){ const t=new Date(today); Y=t.getFullYear(); M=t.getMonth()+1; }
+    let hin="";
+    for(let r=hr+1;r<=S.maxR;r++){ const hc=S.get(r,hinC); if(hc&&String(hc.d).trim()&&!/^合計/.test(String(hc.d).trim())) hin=String(hc.d);
+      const isQ=Object.values(S.C).some(x=>x.r===r&&String(x.d).trim()==="発注数"); if(!isQ||!hin) continue;
+      Object.entries(dayC).forEach(([c,day])=>{ const x=S.get(r,+c); if(!x||!/\d/.test(x.d)) return; const dt=new Date(Y,M-1,day); if(dt.getMonth()!==M-1) return;
+        const lines=hin.split(/\n/); L.push({co:co||"注文書",sub:"注文",d:`${Y}-${String(M).padStart(2,"0")}-${String(day).padStart(2,"0")}`,text:lines[0].trim()+"・"+String(x.d).trim()+(lines[1]?"\n"+lines[1]:""),col:"",sheet:S.name,cell:`${S.name}!${String.fromCharCode(65+(+c)%26)}${r+1}`,matrix:true}); });
+      hin=""; } });
+  return L; }
+// 読み方の設定（会社ごと）
+function odCoCfg(cfg,co){ const c=(cfg.co||{})[co]; if(c) return c;
+  const d={read:true,subs:{},fixed:"",skip:[],color:true};
+  if(/太田鉄工所/.test(co)&&/2364A-R/i.test(co)) d.fixed="RD2364A-011";
+  return d; }
+function odSubRead(cc,sub){ if(sub in (cc.subs||{})) return !!cc.subs[sub]; return !(sub==="外注納品"||/東洋|森嘉/.test(sub)); }   // はじめは「外注納品」「東洋・森嘉」の行は読まない
+// セル → 注文の行（品番を品番マスターに合わせる・読まないものに印）
+function odBuild(cells,cfg,M){ const idx={}; (M||[]).forEach(m=>{ idx[OD_K(m.hin)]=m; }); const keys=Object.keys(idx);
+  const skipG=(cfg.skip||OD_SKIP_DEF); const out=[];
+  cells.forEach(x=>{ const cc=odCoCfg(cfg,x.co); const st0=x.matrix||cc.color===false?"確定":(odColorSt(x.col)||"確定");
+    odCellLines(x.text,{fixed:cc.fixed}).forEach(l=>{ const o={co:x.co,sub:x.sub,d:x.d,hinRaw:l.hinRaw,qty:l.qty,qtyText:l.qtyText||"",note:l.note||"",alt:l.alt||"",st:st0,cell:x.cell,flag:"",skip:""};
+      if(!cc.read) o.skip="この会社は読まない"; else if(!odSubRead(cc,x.sub)) o.skip=`「${x.sub}」の行は読まない`;
+      if(l.bad){ o.flag="品番・数量を読めません"; }
+      const k=OD_K(l.hinRaw); let m=idx[k];
+      if(!m&&k.length>=4){ let c2=keys.filter(z=>z.startsWith(k)); if(c2.length!==1) c2=keys.filter(z=>z.endsWith(k)); if(c2.length!==1&&k.length>=5) c2=keys.filter(z=>z.includes(k)); if(c2.length===1){ m=idx[c2[0]]; o.info=`注文表の品番「${l.hinRaw}」→ マスターの ${m.hin}`; } }
+      o.hin=m?m.hin:String(l.hinRaw||"").normalize("NFKC").trim(); o.name=m?m.name:"";
+      if(!o.skip&&skipG.some(w=>w&&o.hin.includes(w))) o.skip="読まない品目";
+      if(!o.skip&&(cc.skip||[]).some(h=>OD_K(h)===OD_K(o.hin))) o.skip="読まない品番";
+      if(!m&&!l.bad&&!o.skip) o.info="品番マスターにない品番";
+      if(o.qty==null&&!l.bad&&!o.skip) o.flag=o.flag||(l.qtyText==="全数"?"数量が「全数」":"数量がありません");
+      out.push(o); }); });
+  return out; }
+function odParse(G,cfg,M,today){ const type=odDetect(G); const cells=type==="matrix"?odMatrix(G,today):odCalendar(G,today); return {type,lines:odBuild(cells,cfg||{},M)}; }
+
+// ==== v55：注文（全社の注文表を日付ごとにまとめる）====
+const OD={from:null,co:"",nai:true,view:"day",data:null,busy:false,cfg:null,pend:null};
+const odYmd=d=>ymd(d instanceof Date?d:new Date(d+"T00:00"));
+const odWd=d=>"日月火水木金土"[new Date(d+"T00:00").getDay()];
+const odMD=d=>`${+d.slice(5,7)}/${+d.slice(8)}（${odWd(d)}）`;
+const odMonths=(a,b)=>{ const out=[]; let y=+a.slice(0,4), m=+a.slice(5,7); const ey=+b.slice(0,4), em=+b.slice(5,7); while(y<ey||(y===ey&&m<=em)){ out.push(`${y}-${String(m).padStart(2,"0")}`); m++; if(m>12){ m=1; y++; } } return out; };
+async function odCfgLoad(force){ if(OD.cfg&&!force) return OD.cfg; let c=null; try{ const it=(await kcLoad1(P.kensa,"_global","ordcfg")).find(x=>x.type==="ordcfg"); if(it&&it.raw) c=it.raw; }catch(e){}
+  OD.cfg=c||{co:{},skip:OD_SKIP_DEF.slice()}; if(!OD.cfg.co) OD.cfg.co={}; if(!OD.cfg.skip) OD.cfg.skip=OD_SKIP_DEF.slice(); return OD.cfg; }
+async function odCfgSave(){ const raw=Object.assign({},OD.cfg,{u:Date.now()}); await postTo(P.kensa,{ops:[{type:"ordcfg",date:"_global",equip:"ordcfg",ref:"cfg",u:raw.u,raw}]}); }
+function odOpen(){ if(!OD.from) OD.from=ymd(new Date()); $("odFrom").value=OD.from; $("odNai").checked=OD.nai; $("odView").value=OD.view; odLoad(); }
+async function odLoad(force){ if(OD.busy) return; OD.busy=true; const box=$("odBody"); box.innerHTML=`<div class="mrwait">注文を読み込んでいます…</div>`;
+  try{ await odCfgLoad(force); const to=kcAdd(OD.from,45), ms=odMonths(kcAdd(OD.from,-7),to);
+    const parts=await Promise.all(ms.map(m=>kcLoad1(P.kensa,"_order",m).catch(()=>[])));
+    const L=[], docs=[]; parts.forEach((items,i)=>items.filter(x=>x.type==="ord"&&x.raw).forEach(x=>{ const r=x.raw; docs.push({m:ms[i],ref:x.ref,file:r.file,at:r.at,n:(r.lines||[]).length}); (r.lines||[]).forEach(l=>L.push(Object.assign({co:r.co||x.ref.split("|")[0],doc:x.ref},l))); }));
+    OD.data={lines:L,docs,at:Date.now()}; odRender(); }
+  catch(e){ box.innerHTML=`<div class="mrwait">読み込めませんでした：${esc(e.message||e)}</div>`; } finally{ OD.busy=false; } }
+function odLineHtml(l){ return `<div class="odl ${l.st==="内示"?"nai":"kak"}"><b>${esc(l.hin)}</b>${l.alt?`<span class="odalt">（${esc(l.alt)}）</span>`:""} <span class="odq">${l.qty==null?esc(l.qtyText||"－"):l.qty.toLocaleString()}</span>${l.st==="内示"?'<span class="odst">内示</span>':""}${l.sub&&!/^(出荷|注文)$/.test(l.sub)?`<span class="odsub">${esc(l.sub)}</span>`:""}${l.name?` <span class="subt">${esc(l.name)}</span>`:""}${l.note?` <span class="subt">（${esc(l.note)}）</span>`:""}</div>`; }
+function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; const today=ymd(new Date()), tmr=kcAdd(today,1), dat=kcAdd(today,2);
+  const cos=[...new Set(D.lines.map(l=>l.co))].sort((a,b)=>a.localeCompare(b,"ja")); const sel=$("odCo"); const cur=OD.co; sel.innerHTML=`<option value="">全社</option>`+cos.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");
+  const L=D.lines.filter(l=>l.d>=OD.from&&(!OD.co||l.co===OD.co)&&(OD.nai||l.st!=="内示"));
+  const days=[...new Set(L.map(l=>l.d))].sort().slice(0,OD.view==="day"?10:14);
+  let h="";
+  if(!D.lines.length) h+=`<div class="mrready"><b>まだ注文表がありません</b><br>注文表（Excel）をこの画面にドラッグするか、「📄 注文表を読み込む」を押してください。</div>`;
+  else if(!days.length) h+=`<div class="mrready"><b>${kcMD(OD.from)} 以降の注文はありません</b></div>`;
+  else if(OD.view==="day"){
+    h+=`<div class="odcards">`+days.map(d=>{ const X=L.filter(l=>l.d===d), byCo={}; X.forEach(l=>(byCo[l.co]=byCo[l.co]||[]).push(l)); const k=X.filter(l=>l.st!=="内示").reduce((a,l)=>a+(l.qty||0),0);
+      return `<div class="odcard ${d===today?"today":d===tmr?"tmr":""}"><h3>${odMD(d)} ${d===today?'<span class="odtag">今日</span>':d===tmr?'<span class="odtag t">明日</span>':d===dat?'<span class="odtag d">明後日</span>':""}<span class="subt" style="margin-left:auto">${X.length} 件・確定 ${k.toLocaleString()} 個</span></h3>`+
+        Object.entries(byCo).sort((a,b)=>a[0].localeCompare(b[0],"ja")).map(([co,ls])=>`<div class="odco"><div class="odcon">${esc(co)}</div>${ls.map(odLineHtml).join("")}</div>`).join("")+`</div>`; }).join("")+`</div>`; }
+  else { const rows={}; L.filter(l=>days.includes(l.d)).forEach(l=>{ const k=l.co+"|"+l.hin+"|"+(l.alt||""); const r=rows[k]=rows[k]||{co:l.co,hin:l.hin,name:l.name,alt:l.alt,c:{}}; const c=r.c[l.d]=r.c[l.d]||{q:0,n:0,st:"内示"}; c.q+=l.qty||0; c.n++; if(l.st!=="内示") c.st="確定"; });
+    h+=`<div class="mrscroll"><table class="mrt odt"><thead><tr><th>会社</th><th>品番</th>${days.map(d=>`<th class="${d===today?"today":d===tmr?"tmr":""}">${odMD(d)}</th>`).join("")}<th>合計</th></tr></thead><tbody>`+
+      Object.values(rows).sort((a,b)=>a.co.localeCompare(b.co,"ja")||a.hin.localeCompare(b.hin)).map(r=>`<tr><td>${esc(r.co)}</td><td><b>${esc(r.hin)}</b>${r.alt?`<span class="odalt">（${esc(r.alt)}）</span>`:""}${r.name?`<div class="subt">${esc(r.name)}</div>`:""}</td>${days.map(d=>{ const c=r.c[d]; return `<td class="n ${c?(c.st==="内示"?"nai":"kak"):""}">${c?c.q.toLocaleString():""}</td>`; }).join("")}<td class="n"><b>${days.reduce((a,d)=>a+(r.c[d]?r.c[d].q:0),0).toLocaleString()}</b></td></tr>`).join("")+`</tbody></table></div>`; }
+  h+=`<details class="oddocs"><summary>読み込んだ注文表（${D.docs.length}）</summary><table class="mrt"><thead><tr><th>会社</th><th>月</th><th>件数</th><th>ファイル</th><th>読み込んだ日時</th></tr></thead><tbody>${D.docs.sort((a,b)=>a.ref.localeCompare(b.ref,"ja")||a.m.localeCompare(b.m)).map(x=>`<tr><td>${esc(x.ref.replace(/\|$/,""))}</td><td>${esc(x.m)}</td><td class="n">${x.n}</td><td>${esc(x.file||"")}</td><td>${x.at?esc(new Date(x.at).toLocaleString("ja-JP")):""}</td></tr>`).join("")}</tbody></table></details>`;
+  box.innerHTML=h; }
+// ---- 読み込み：Excel → （Apps Script でセル・文字色・結合）→ 解析 → 確認画面 ----
+async function odGrid(file){ const buf=await file.arrayBuffer(), c=hzOcrCfg();
+  if(c){ try{ const j=await (await fetch(c.url,{method:"POST",body:JSON.stringify({token:c.token||HZ_OCR_TOKEN,action:"xlsGrid",name:file.name,mime:file.type||"application/vnd.ms-excel",data:hzB64(buf)}),redirect:"follow"})).json();
+      if(j.ok&&j.sheets) return {G:j,how:"google"}; if(!/unknown action/.test(j.error||"")) throw new Error(j.error||"error"); }catch(e){ if(!/unknown action/.test(String(e.message))) toastK("Google で読めなかったので、このパソコンで読みます："+(e.message||e)); } }
+  // このパソコンで読む（文字の色は読めない → すべて「確定」）
+  await hzLib(HZ_XLSX); const wb=XLSX.read(buf,{type:"array",cellDates:true}); const sheets=wb.SheetNames.map(sn=>{ const ws=wb.Sheets[sn], cells=[];
+    Object.keys(ws).filter(k=>k[0]!=="!").forEach(a=>{ const x=ws[a], p=XLSX.utils.decode_cell(a); if(x.v==null||x.v==="") return; let iso="", d=x.w!=null?x.w:String(x.v); if(x.v instanceof Date){ iso=ymd(new Date(x.v.getTime()+12*3600e3)); d=`${x.v.getMonth()+1}/${x.v.getDate()}`; } cells.push([p.r,p.c,d,iso,""]); });
+    return {name:sn,cells,merges:(ws["!merges"]||[]).map(m=>[m.s.r,m.s.c,m.e.r-m.s.r+1,m.e.c-m.s.c+1])}; });
+  return {G:{ok:true,sheets},how:"local"}; }
+async function odImport(files){ if(!files||!files.length) return; const M=await gpMaster().catch(()=>[]); await odCfgLoad(); const today=ymd(new Date());
+  for(const f of files){ if(!/\.(xls|xlsx|xlsm)$/i.test(f.name)){ toastK(`${f.name}：Excel のファイルだけ読み込めます（PDF は見本をもらってから対応します）`); continue; }
+    odDlg(`<div class="mrwait">${esc(f.name)} を読んでいます…（Google で 10〜30 秒）</div>`);
+    try{ const {G,how}=await odGrid(f); const R=odParse(G,OD.cfg,M,today); let doc="";
+      if(R.type==="matrix"){ const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join(" ")).join(" ").normalize("NFKC"); const m=/№\s*(\d+)/.exec(all)||/No\.?\s*(\d+)/i.exec(all); doc=m?"№"+m[1]:f.name; }
+      OD.pend={file:f.name,how,type:R.type,doc,lines:R.lines,G}; await odConfirm(); }
+    catch(e){ odDlg(`<div class="gpv gpq">読み込めませんでした：${esc(e.message||e)}</div><div class="oddbt"><button data-odx="1">閉じる</button></div>`); return; } } }
+// 保存の単位：会社 × 月（注文書は 会社 × 注文書番号 × 月）。同じ単位を読み直すと置きかえ
+const odRef=(co,doc)=>co+"|"+(doc||"");
+async function odConfirm(){ const p=OD.pend; if(!p) return; const today=ymd(new Date()); const use=p.lines.filter(l=>!l.skip&&!(l.flag&&l.qty==null&&!l.hin));
+  const units={}; use.forEach(l=>{ const k=l.d.slice(0,7)+"|"+odRef(l.co,p.doc); (units[k]=units[k]||[]).push(l); });
+  // 今の登録とくらべる
+  const ms=[...new Set(Object.keys(units).map(k=>k.slice(0,7)))], old={};
+  await Promise.all(ms.map(async m=>{ try{ (await kcLoad1(P.kensa,"_order",m)).filter(x=>x.type==="ord").forEach(x=>{ old[m+"|"+x.ref]=(x.raw&&x.raw.lines)||[]; }); }catch(e){} }));
+  const sig=l=>`${l.d}|${l.sub}|${l.hin}|${l.alt||""}`; const sum=Object.entries(units).map(([k,ls])=>{ const o=old[k]||[], om={}, nm={}; o.forEach(l=>om[sig(l)]=l); ls.forEach(l=>nm[sig(l)]=l);
+    let add=0, chg=0, del=0; Object.keys(nm).forEach(s=>{ if(!om[s]) add++; else if(om[s].qty!==nm[s].qty||om[s].st!==nm[s].st) chg++; }); Object.keys(om).forEach(s=>{ if(!nm[s]) del++; }); ls.forEach(l=>{ const o2=om[sig(l)]; l.chg=!o2?"新":(o2.qty!==l.qty||o2.st!==l.st)?`変更（${o2.qty??o2.qtyText}${o2.st==="内示"?"内示":""}→）`:""; });
+    return {k,m:k.slice(0,7),co:k.slice(8).split("|")[0],n:ls.length,add,chg,del,had:!!old[k]}; });
+  p.units=units; p.sum=sum;
+  const show=p.lines.filter(l=>l.d>=kcAdd(today,-3)), hidden=p.lines.length-show.length;
+  const row=l=>`<tr class="${l.skip?"odskip":l.flag?"odflag":""}"><td>${odMD(l.d)}</td><td>${esc(l.co)}</td><td>${esc(l.sub)}</td><td><b>${esc(l.hin)}</b>${l.alt?`（${esc(l.alt)}）`:""}${l.info?`<div class="subt">${esc(l.info)}</div>`:""}</td><td class="n">${l.qty==null?esc(l.qtyText||""):l.qty.toLocaleString()}</td><td class="${l.st==="内示"?"nai":"kak"}">${esc(l.st)}</td><td>${esc(l.note)}</td><td>${l.skip?`読まない：${esc(l.skip)}`:l.flag?`⚠ ${esc(l.flag)}`:l.chg?`<b>${esc(l.chg)}</b>`:""}${!l.skip&&l.hin?` <button class="odsk" data-odsk="${esc(l.co)}|${esc(l.hin)}" title="この会社では今後この品番を読まない">今後読まない</button>`:""}</td></tr>`;
+  odDlg(`<h3 style="margin:0 0 6px">📄 ${esc(p.file)}　<span class="subt">${p.type==="matrix"?"注文書の形":"出荷予定表の形"}${p.doc?`（${esc(p.doc)}）`:""}・${p.how==="google"?"Google で読み取り（文字色：赤＝確定／青＝内示）":"このパソコンで読み取り（文字色は読めないので、すべて確定）"}</span></h3>
+    <table class="mrt"><thead><tr><th>会社</th><th>月</th><th>読む件数</th><th>今の登録とくらべて</th></tr></thead><tbody>${sum.sort((a,b)=>a.co.localeCompare(b.co,"ja")||a.m.localeCompare(b.m)).map(s=>`<tr><td>${esc(s.co)}</td><td>${esc(s.m)}</td><td class="n">${s.n}</td><td>${!s.had?"新しく登録":`<b style="color:#1565c0">新 ${s.add}</b>・<b style="color:#e65100">変更 ${s.chg}</b>・<b style="color:#c62828">なくなる ${s.del}</b>`}</td></tr>`).join("")}</tbody></table>
+    <div class="subt" style="margin:6px 0">灰色＝読まない行（設定・読まない品目）／黄色＝確かめてほしい行。${hidden?`3日より前の ${hidden} 行は表示していません（登録はされます）。`:""}同じ会社・同じ月の注文は、この内容に置きかわります。</div>
+    <div class="mrscroll" style="max-height:52vh"><table class="mrt odct"><thead><tr><th>日付</th><th>会社</th><th>欄</th><th>品番</th><th>数量</th><th>状態</th><th>メモ</th><th></th></tr></thead><tbody>${show.map(row).join("")}</tbody></table></div>
+    <div class="oddbt"><button data-odx="1">やめる</button><button class="pri" data-odsave="1">この内容で登録する（${use.length} 件）</button></div>`); }
+async function odSave(){ const p=OD.pend; if(!p) return; const at=Date.now(), ops=Object.entries(p.units).map(([k,ls])=>{ const m=k.slice(0,7), ref=k.slice(8), co=ref.split("|")[0];
+    const raw={co,file:p.file,at,lines:ls.map(l=>({d:l.d,sub:l.sub,hin:l.hin,hinRaw:l.hinRaw,name:l.name||"",qty:l.qty,qtyText:l.qtyText,st:l.st,alt:l.alt||"",note:l.note||""})),u:at};
+    return {type:"ord",date:"_order",equip:m,ref,u:at,raw}; });
+  odDlg(`<div class="mrwait">登録しています…</div>`);
+  try{ const C=OD.cfg; C.seen=C.seen||{}; let ch=false; p.lines.forEach(l=>{ const a=C.seen[l.co]=C.seen[l.co]||[]; if(!a.includes(l.sub)){ a.push(l.sub); ch=true; } }); if(ch) await odCfgSave().catch(()=>{});
+    for(let i=0;i<ops.length;i+=10) await postTo(P.kensa,{ops:ops.slice(i,i+10)}); OD.pend=null; odDlgClose(); toastK(`登録しました（${ops.length} か所）`); odLoad(); }
+  catch(e){ odDlg(`<div class="gpv gpng">登録できませんでした：${esc(e.message||e)}</div><div class="oddbt"><button data-odx="1">閉じる</button></div>`); } }
+// ---- 読み方の設定（会社ごと：読む／読まない・欄・品番を決める・読まない品番、全社：読まない品目）----
+async function odSettings(){ await odCfgLoad(true); const C=OD.cfg, seen={};
+  (OD.data?OD.data.lines:[]).forEach(l=>{ (seen[l.co]=seen[l.co]||new Set()).add(l.sub); }); Object.keys(C.co).forEach(co=>{ seen[co]=seen[co]||new Set(); Object.keys(C.co[co].subs||{}).forEach(s=>seen[co].add(s)); }); Object.entries(C.seen||{}).forEach(([co,a])=>{ seen[co]=seen[co]||new Set(); a.forEach(s=>seen[co].add(s)); });
+  if(OD.pend) OD.pend.lines.forEach(l=>{ (seen[l.co]=seen[l.co]||new Set()).add(l.sub); });
+  const cos=Object.keys(seen).sort((a,b)=>a.localeCompare(b,"ja"));
+  odDlg(`<h3 style="margin:0 0 6px">⚙ 読み方の設定</h3><div class="subt">会社ごとに、読む欄・読まない欄、読まない品番を決めます。会社は、注文表を1回読み込むとここに出ます。</div>
+    <div class="mrscroll" style="max-height:60vh">${cos.map((co,i)=>{ const cc=odCoCfg(C,co); return `<div class="odcfg" data-oco="${esc(co)}"><label class="odchk"><input type="checkbox" data-ok="read" ${cc.read?"checked":""}> <b>${esc(co)}</b> を読む</label>
+      <div class="odsubs">欄：${[...seen[co]].map(s=>`<label class="odchk"><input type="checkbox" data-osub="${esc(s)}" ${odSubRead(cc,s)?"checked":""}> ${esc(s)}</label>`).join("")||'<span class="subt">（まだありません）</span>'}</div>
+      <div class="odrow2"><label>品番がない欄の品番 <input data-ok="fixed" value="${esc(cc.fixed||"")}" placeholder="例：RD2364A-011" style="width:160px"></label>
+      <label class="odchk"><input type="checkbox" data-ok="color" ${cc.color!==false?"checked":""}> 文字の色で 内示（青）／確定（赤）を分ける</label></div>
+      <label class="odta">読まない品番（1行に1つ）<textarea data-ok="skip" rows="2">${esc((cc.skip||[]).join("\n"))}</textarea></label></div>`; }).join("")}
+    <div class="odcfg"><b>全社共通：読まない品目</b><span class="subt">（品番にこの言葉が入っていたら読まない。1行に1つ）</span><textarea id="odSkipG" rows="3">${esc((C.skip||[]).join("\n"))}</textarea></div></div>
+    <div class="oddbt"><button data-odx="1">やめる</button><button class="pri" data-odcfgsave="1">保存する</button></div>`); }
+async function odSettingsSave(){ const C=OD.cfg; document.querySelectorAll("#odDlgBox .odcfg[data-oco]").forEach(el=>{ const co=el.dataset.oco, cc=Object.assign({},odCoCfg(C,co));
+    cc.read=el.querySelector('[data-ok="read"]').checked; cc.fixed=el.querySelector('[data-ok="fixed"]').value.trim(); cc.color=el.querySelector('[data-ok="color"]').checked;
+    cc.skip=el.querySelector('[data-ok="skip"]').value.split(/\n/).map(x=>x.trim()).filter(Boolean); cc.subs={}; el.querySelectorAll("[data-osub]").forEach(x=>{ cc.subs[x.dataset.osub]=x.checked; }); C.co[co]=cc; });
+  C.skip=$("odSkipG").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  try{ await odCfgSave(); toastK("設定を保存しました"); if(OD.pend){ const M=await gpMaster().catch(()=>[]); OD.pend.lines=odParse(OD.pend.G,C,M,ymd(new Date())).lines; await odConfirm(); } else odDlgClose(); }
+  catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
+function odDlg(html){ const o=$("odDlg"); o.hidden=false; $("odDlgBox").innerHTML=html; }
+function odDlgClose(){ $("odDlg").hidden=true; $("odDlgBox").innerHTML=""; }
+$("odDlg").addEventListener("click",async e=>{ let b;
+  if(e.target.id==="odDlg"||e.target.closest("[data-odx]")){ OD.pend=null; odDlgClose(); return; }
+  if(e.target.closest("[data-odsave]")){ odSave(); return; }
+  if(e.target.closest("[data-odcfgsave]")){ odSettingsSave(); return; }
+  if((b=e.target.closest("[data-odsk]"))){ const i=b.dataset.odsk.indexOf("|"), co=b.dataset.odsk.slice(0,i), hin=b.dataset.odsk.slice(i+1); if(!confirm(`${co} の「${hin}」を、今後読まない品番にしますか？`)) return;
+    const cc=Object.assign({},odCoCfg(OD.cfg,co)); cc.skip=[...new Set([...(cc.skip||[]),hin])]; OD.cfg.co[co]=cc; try{ await odCfgSave(); }catch(err){ toastK("保存できませんでした"); return; }
+    const M=await gpMaster().catch(()=>[]); OD.pend.lines=odParse(OD.pend.G,OD.cfg,M,ymd(new Date())).lines; odConfirm(); } });
+$("odImp").onclick=()=>$("odFile").click();
+$("odFile").onchange=e=>{ const fs=[...e.target.files]; e.target.value=""; odImport(fs); };
+$("odCfgBtn").onclick=()=>odSettings();
+$("odFrom").onchange=()=>{ if($("odFrom").value){ OD.from=$("odFrom").value; odRender(); } };
+$("odPrev").onclick=()=>{ OD.from=kcAdd(OD.from,-1); $("odFrom").value=OD.from; odRender(); };
+$("odNext").onclick=()=>{ OD.from=kcAdd(OD.from,1); $("odFrom").value=OD.from; odRender(); };
+$("odToday").onclick=()=>{ OD.from=ymd(new Date()); $("odFrom").value=OD.from; odLoad(true); };
+$("odCo").onchange=()=>{ OD.co=$("odCo").value; odRender(); };
+$("odNai").onchange=()=>{ OD.nai=$("odNai").checked; odRender(); };
+$("odView").onchange=()=>{ OD.view=$("odView").value; odRender(); };
+(()=>{ const z=$("odPage"); z.addEventListener("dragover",e=>{ if([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); z.classList.add("oddrag"); } });
+  z.addEventListener("dragleave",e=>{ if(e.target===z) z.classList.remove("oddrag"); }); z.addEventListener("drop",e=>{ e.preventDefault(); z.classList.remove("oddrag"); odImport([...e.dataTransfer.files]); }); })();
 // 品番検索：各日報の「品番履歴」と同じ画面（工程ごとのタブ・絞り込み・候補・4M）
 function hsNew(){ const ov=$("hsOv"); if(!ov||!window.__hs){ setTimeout(()=>{ if(st.tab==="hs") hsNew(); },200); return; } if(ov.parentNode!==$("hsNewBox")) $("hsNewBox").appendChild(ov); ov.classList.add("inline"); window.__hs.open(); }
 window.__hsJump=(p,d,e,n)=>{ const k={z:"zokei",c:"chuto",s:"shot",k:"kensa"}[p]; if(!k) return; st.date=d; $("date").value=d; const pp=P[k]; if(pp.eq&&e&&pp.eq.includes(e)) st.eq[k]=e; JUMP={k,d,e:e||"",n:n||""}; open(k); };
@@ -2144,7 +2362,7 @@ $("qView").addEventListener("change",renderQR); $("qAdm").addEventListener("chan
 $("qPrint").onclick=()=>{ document.body.classList.toggle("qr-noadm",!$("qAdm").checked); window.print(); };
 $("qCopyAll").onclick=async()=>{ const {F,A}=qrList(), L=["鋳造課 日報アプリ URL一覧",""," 【現場用】",...F.map(x=>`${x.name}（${x.sub}）\n  ${ORIG+x.path}`),""," 【管理者のみ（現場に貼らない）】",...A.map(x=>`${x.name}\n  ${ORIG+x.path}`)];
   toastK(await copyText(L.join("\n"))?"すべてのURLをコピーしました":"コピーできませんでした"); };
-(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz","kc"].includes(st.tab)?st.tab:"home"); })();
+(async()=>{ renderProcs(); await checkLock(); open(st.tab in P||["home","del","qr","chk","mon","bs","hs","m4","hz","kc","od"].includes(st.tab)?st.tab:"home"); })();
 })();
 </script>
 <!-- ===== 緊急地震速報（浜松市＝静岡県西部）＋ 災害対応チェックシート（全アプリ共通） ===== -->
