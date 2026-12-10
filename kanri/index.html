@@ -244,7 +244,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 #odDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:center;justify-content:center;padding:10px}#odDlg[hidden]{display:none}#odDlgBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1200px,96vw);max-height:94vh;overflow:auto}
 .oddbt{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.oddbt button{font-size:16px;padding:10px 16px}.odct td{text-align:left!important}.odct td.n{text-align:right!important}.odt td{text-align:left}.odt td.n{text-align:right}.odct tr.odskip td{color:#9e9e9e;background:#fafafa}.odct tr.odflag td{background:#fff8e1}.odct td.kak{color:#c62828;font-weight:bold}.odct td.nai{color:#1565c0}
 .odsk{font-size:11px;padding:2px 6px;margin-left:4px}.odcfg{border:1px solid #cfd8dc;border-radius:10px;padding:8px 10px;margin:6px 0}.odchk{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap}.odchk input{width:20px;height:20px;min-height:auto}
-.odsubs,.odrow2{margin:4px 0 4px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.odta{display:block;margin-left:24px;font-size:13px}.odta textarea,#odSkipG{width:100%;font-size:14px}.oddocs{margin-top:12px}
+.odsubs,.odrow2{margin:4px 0 4px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.odonly{margin:2px 0 4px 24px;display:flex;flex-direction:column;gap:4px;font-size:13px}.odonly input{width:min(520px,90%);font-size:14px;margin-left:6px}.odta{display:block;margin-left:24px;font-size:13px}.odta textarea,#odSkipG{width:100%;font-size:14px}.oddocs{margin-top:12px}
 #gpPage{flex:1 1 auto;overflow-y:auto}#gpPage[hidden]{display:none}#gpPage.gpdrag{outline:4px dashed #3d3a8c;outline-offset:-8px}
 .gpin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.gpin input[type=text]{flex:0 1 260px;font-size:22px;font-weight:bold;letter-spacing:.5px}
 .gpbtn{font-size:18px;font-weight:bold;padding:12px 18px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:2px solid #3d3a8c;background:#fff;color:#3d3a8c}.gpbtn.pri{background:#3d3a8c;color:#fff}.gpbtn input{display:none}
@@ -389,7 +389,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v55</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v56</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1934,10 +1934,13 @@ function odMatrix(G,today){ const L=[];
       hin=""; } });
   return L; }
 // 読み方の設定（会社ごと）
-function odCoCfg(cfg,co){ const c=(cfg.co||{})[co]; if(c) return c;
+function odCoCfg(cfg,co){ const c=(cfg.co||{})[co]; if(c){ if(c.only===undefined&&/FCC/.test(co)&&/旭電機/.test(co)) c.only={"出荷":["121-16G65","121-16G32"]}; return c; }
   const d={read:true,subs:{},fixed:"",skip:[],color:true};
   if(/太田鉄工所/.test(co)&&/2364A-R/i.test(co)) d.fixed="RD2364A-011";
+  if(/FCC/.test(co)&&/旭電機/.test(co)) d.only={"出荷":["121-16G65","121-16G32"]};   // 出荷日・数量の欄はこの2つだけ読む
   return d; }
+// 欄ごとの「読む品番」（決めてあれば、それ以外は読まない。121-16G65 は 121-16G65-01B なども含む）
+function odOnly(cc,sub,raw,hin){ const L=(cc.only||{})[sub]; if(!L||!L.length) return true; const a=OD_K(raw), b=OD_K(hin); return L.some(x=>{ const k=OD_K(x); return k&&(a===k||b===k||a.startsWith(k)||b.startsWith(k)); }); }
 function odSubRead(cc,sub){ if(sub in (cc.subs||{})) return !!cc.subs[sub]; return !(sub==="外注納品"||/東洋|森嘉/.test(sub)); }   // はじめは「外注納品」「東洋・森嘉」の行は読まない
 // セル → 注文の行（品番を品番マスターに合わせる・読まないものに印）
 function odBuild(cells,cfg,M){ const idx={}; (M||[]).forEach(m=>{ idx[OD_K(m.hin)]=m; }); const keys=Object.keys(idx);
@@ -1951,6 +1954,7 @@ function odBuild(cells,cfg,M){ const idx={}; (M||[]).forEach(m=>{ idx[OD_K(m.hin
       o.hin=m?m.hin:String(l.hinRaw||"").normalize("NFKC").trim(); o.name=m?m.name:"";
       if(!o.skip&&skipG.some(w=>w&&o.hin.includes(w))) o.skip="読まない品目";
       if(!o.skip&&(cc.skip||[]).some(h=>OD_K(h)===OD_K(o.hin))) o.skip="読まない品番";
+      if(!o.skip&&!l.bad&&!odOnly(cc,x.sub,l.hinRaw,o.hin)) o.skip=`「${x.sub}」の欄で読む品番ではない`;
       if(!m&&!l.bad&&!o.skip) o.info="品番マスターにない品番";
       if(o.qty==null&&!l.bad&&!o.skip) o.flag=o.flag||(l.qtyText==="全数"?"数量が「全数」":"数量がありません");
       out.push(o); }); });
@@ -2039,6 +2043,7 @@ async function odSettings(){ await odCfgLoad(true); const C=OD.cfg, seen={};
   odDlg(`<h3 style="margin:0 0 6px">⚙ 読み方の設定</h3><div class="subt">会社ごとに、読む欄・読まない欄、読まない品番を決めます。会社は、注文表を1回読み込むとここに出ます。</div>
     <div class="mrscroll" style="max-height:60vh">${cos.map((co,i)=>{ const cc=odCoCfg(C,co); return `<div class="odcfg" data-oco="${esc(co)}"><label class="odchk"><input type="checkbox" data-ok="read" ${cc.read?"checked":""}> <b>${esc(co)}</b> を読む</label>
       <div class="odsubs">欄：${[...seen[co]].map(s=>`<label class="odchk"><input type="checkbox" data-osub="${esc(s)}" ${odSubRead(cc,s)?"checked":""}> ${esc(s)}</label>`).join("")||'<span class="subt">（まだありません）</span>'}</div>
+      <div class="odonly">${[...seen[co]].map(s=>`<label>「${esc(s)}」で読む品番 <span class="subt">（空なら全部。カンマか改行で区切る）</span><input data-oonly="${esc(s)}" value="${esc(((cc.only||{})[s]||[]).join(", "))}" placeholder="すべて読む"></label>`).join("")}</div>
       <div class="odrow2"><label>品番がない欄の品番 <input data-ok="fixed" value="${esc(cc.fixed||"")}" placeholder="例：RD2364A-011" style="width:160px"></label>
       <label class="odchk"><input type="checkbox" data-ok="color" ${cc.color!==false?"checked":""}> 文字の色で 内示（青）／確定（赤）を分ける</label></div>
       <label class="odta">読まない品番（1行に1つ）<textarea data-ok="skip" rows="2">${esc((cc.skip||[]).join("\n"))}</textarea></label></div>`; }).join("")}
@@ -2046,7 +2051,7 @@ async function odSettings(){ await odCfgLoad(true); const C=OD.cfg, seen={};
     <div class="oddbt"><button data-odx="1">やめる</button><button class="pri" data-odcfgsave="1">保存する</button></div>`); }
 async function odSettingsSave(){ const C=OD.cfg; document.querySelectorAll("#odDlgBox .odcfg[data-oco]").forEach(el=>{ const co=el.dataset.oco, cc=Object.assign({},odCoCfg(C,co));
     cc.read=el.querySelector('[data-ok="read"]').checked; cc.fixed=el.querySelector('[data-ok="fixed"]').value.trim(); cc.color=el.querySelector('[data-ok="color"]').checked;
-    cc.skip=el.querySelector('[data-ok="skip"]').value.split(/\n/).map(x=>x.trim()).filter(Boolean); cc.subs={}; el.querySelectorAll("[data-osub]").forEach(x=>{ cc.subs[x.dataset.osub]=x.checked; }); C.co[co]=cc; });
+    cc.skip=el.querySelector('[data-ok="skip"]').value.split(/\n/).map(x=>x.trim()).filter(Boolean); cc.subs={}; el.querySelectorAll("[data-osub]").forEach(x=>{ cc.subs[x.dataset.osub]=x.checked; }); cc.only={}; el.querySelectorAll("[data-oonly]").forEach(x=>{ const v=x.value.split(/[,、\n]/).map(y=>y.trim()).filter(Boolean); if(v.length) cc.only[x.dataset.oonly]=v; }); C.co[co]=cc; });
   C.skip=$("odSkipG").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
   try{ await odCfgSave(); toastK("設定を保存しました"); if(OD.pend){ const M=await gpMaster().catch(()=>[]); OD.pend.lines=odParse(OD.pend.G,C,M,ymd(new Date())).lines; await odConfirm(); } else odDlgClose(); }
   catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
