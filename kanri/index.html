@@ -393,7 +393,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v64</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v65</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2011,8 +2011,15 @@ async function odLoad(force){ if(OD.busy) return; OD.busy=true; const box=$("odB
     const parts=await Promise.all(ms.map(m=>kcLoad1(P.kensa,"_order",m).catch(()=>[])));
     const L=[], docs=[]; parts.forEach((items,i)=>items.filter(x=>x.type==="ord"&&x.raw).forEach(x=>{ const r=x.raw; docs.push({m:ms[i],ref:x.ref,file:r.file,at:r.at,n:(r.lines||[]).length}); (r.lines||[]).forEach(l=>L.push(Object.assign({co:r.co||x.ref.split("|")[0],doc:x.ref},l))); }));
     box.innerHTML=`<div class="mrwait">検査の実績を読み込んでいます…</div>`; await odProgLoad(ms).catch(()=>{}); OD.pm=ms;
-    OD.data={lines:L,docs,at:Date.now()}; OD.lf=OD.from; OD.lt=OD.to; odRender(); }
+    OD.raw=L; OD.M=await gpMaster().catch(()=>[]); OD.data={lines:odApplyCfg(L),docs,at:Date.now(),hidden:OD.hidden}; OD.lf=OD.from; OD.lt=OD.to; odRender(); }
   catch(e){ box.innerHTML=`<div class="mrwait">読み込めませんでした：${esc(e.message||e)}</div>`; } finally{ OD.busy=false; } }
+// v65：登録ずみの注文にも、いまの「読み方の設定」をあてて表示する（品番の置き換え・読まない欄・読む品番・読まない品番・読まない品目）
+function odApplyCfg(L){ const C=OD.cfg||{}, idx={}; (OD.M||[]).forEach(m=>idx[OD_K(m.hin)]=m); let hid=0;
+  const out=L.map(l0=>{ const l=Object.assign({},l0), raw=l.hinRaw||l.hin, mp=odMapped(C,raw)||odMapped(C,l.hin);
+    if(mp){ l.hin=mp; const m=idx[OD_K(mp)]; l.name=m?m.name:(l.name||""); }
+    const cc=odCoCfg(C,l.co); let skip=!cc.read||!odSubRead(cc,l.sub)||!odOnly(cc,l.sub,raw,l.hin)||(cc.skip||[]).some(h=>OD_K(h)===OD_K(l.hin)||OD_K(h)===OD_K(raw))||(C.skip||[]).some(w=>w&&(l.hin.includes(w)||String(raw).includes(w)));
+    if(skip){ hid++; return null; } return l; }).filter(Boolean);
+  OD.hidden=hid; return out; }
 function odLineHtml(l){ return `<div class="odl ${l.st==="内示"?"nai":"kak"}"><b>${esc(l.hin)}</b>${l.alt?`<span class="odalt">（${esc(l.alt)}）</span>`:""} <span class="odq">${esc(odQ(l.qty,l.qtyText))}</span>${l.st==="内示"?'<span class="odst">内示</span>':""}${l.sub&&!/^(出荷|注文)$/.test(l.sub)?`<span class="odsub">${esc(l.sub)}</span>`:""}${l.name?` <span class="subt">${esc(l.name)}</span>`:""}${l.note?` <span class="subt">（${esc(l.note)}）</span>`:""}${odPgHtml(l)}</div>`; }
 function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.lines); const today=ymd(new Date()), tmr=kcAdd(today,1), dat=kcAdd(today,2);
   const cos=[...new Set(D.lines.map(l=>l.co))].sort((a,b)=>a.localeCompare(b,"ja")); const sel=$("odCo"); const cur=OD.co; sel.innerHTML=`<option value="">全社</option>`+cos.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");
@@ -2023,7 +2030,7 @@ function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.
     :`<div class="subt" style="margin:4px 0">📦 在庫：${kcMD(B.date)} の検査までの初期値（${Object.keys(B.rows||{}).length} 品番）＋ ${kcMD(kcAdd(B.date,1))} からの検査日報 ＋ 出荷済みの記録で計算${OP.excl?`・<b style="color:#c62828">現品票の品番ちがいで数えていない ${OP.excl.toLocaleString()} 個</b>`:""}・${OP.at?new Date(OP.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" 更新（2分ごと）":""}</div>`;
   if(B){ const today2=ymd(new Date()), lim=kcAdd(today2,2), sh=D.lines.filter(l=>l.pg&&l.st!=="内示"&&l.d>=today2&&l.d<=lim&&(l.pg.st==="part"||l.pg.st==="none")&&(!OD.co||l.co===OD.co));
     if(sh.length) h+=`<div class="kcsec odshort"><h3>⚠ 明後日までの出荷で足りないもの（確定）</h3>${sh.map(l=>`<div class="odl"><b>${odMD(l.d)}</b>　${esc(l.co)}　<b>${esc(l.hin)}</b>　注文 ${esc(odQ(l.qty))}　→ <b style="color:#c62828">あと ${(l.pg.need-l.pg.give).toLocaleString()} 個</b></div>`).join("")}</div>`; }
-  h+=D.lines.length?`<div class="odsum"><b>${odMD(OD.from)}${OD.to!==OD.from?` 〜 ${odMD(OD.to)}`:""}</b> の出荷予定　${L.length} 件・<b style="color:#c62828">確定 ${kq.toLocaleString()} 個</b>${nq?`・<b style="color:#1565c0">内示 ${nq.toLocaleString()} 個</b>`:""}</div>`:"";
+  h+=D.lines.length?`<div class="odsum"><b>${odMD(OD.from)}${OD.to!==OD.from?` 〜 ${odMD(OD.to)}`:""}</b> の出荷予定　${L.length} 件${D.hidden?`<span class="subt">（読み方の設定で出さない ${D.hidden} 件）</span>`:""}・<b style="color:#c62828">確定 ${kq.toLocaleString()} 個</b>${nq?`・<b style="color:#1565c0">内示 ${nq.toLocaleString()} 個</b>`:""}</div>`:"";
   if(!D.lines.length) h+=`<div class="mrready"><b>まだ注文表がありません</b><br>注文表（Excel）をこの画面にドラッグするか、「📄 注文表を読み込む」を押してください。</div>`;
   else if(!days.length) h+=`<div class="mrready"><b>この期間の出荷予定はありません</b></div>`;
   else if(OD.view==="day"){
@@ -2147,7 +2154,7 @@ async function odSettingsSave(){ const C=OD.cfg; document.querySelectorAll("#odD
     cc.skip=el.querySelector('[data-ok="skip"]').value.split(/\n/).map(x=>x.trim()).filter(Boolean); cc.subs={}; el.querySelectorAll("[data-osub]").forEach(x=>{ cc.subs[x.dataset.osub]=x.checked; }); cc.only={}; el.querySelectorAll("[data-oonly]").forEach(x=>{ const v=x.value.split(/[,、\n]/).map(y=>y.trim()).filter(Boolean); if(v.length) cc.only[x.dataset.oonly]=v; }); C.co[co]=cc; });
   C.skip=$("odSkipG").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
   C.map=$("odMapT").value.split(/\n/).map(x=>x.split(/\s*(?:→|->|⇒|＞|>|,|、|\t)\s*/).map(y=>y.trim()).filter(Boolean)).filter(x=>x.length===2);
-  try{ await odCfgSave(); toastK("設定を保存しました"); if(OD.pend){ const M=await gpMaster().catch(()=>[]); OD.pend.lines=odParse(OD.pend.G,C,M,ymd(new Date())).lines; await odConfirm(); } else odDlgClose(); }
+  try{ await odCfgSave(); toastK("設定を保存しました"); if(OD.raw&&OD.data){ OD.data.lines=odApplyCfg(OD.raw); OD.data.hidden=OD.hidden; odRender(); } if(OD.pend){ const M=await gpMaster().catch(()=>[]); OD.pend.lines=odParse(OD.pend.G,C,M,ymd(new Date())).lines; await odConfirm(); } else odDlgClose(); }
   catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
 function odDlg(html){ const o=$("odDlg"); o.hidden=false; $("odDlgBox").innerHTML=html; }
 function odDlgClose(){ $("odDlg").hidden=true; $("odDlgBox").innerHTML=""; }
