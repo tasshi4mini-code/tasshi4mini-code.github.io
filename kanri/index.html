@@ -389,7 +389,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v57</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v58</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1999,7 +1999,52 @@ function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; const toda
   h+=`<details class="oddocs"><summary>読み込んだ注文表（${D.docs.length}）</summary><table class="mrt"><thead><tr><th>会社</th><th>月</th><th>件数</th><th>ファイル</th><th>読み込んだ日時</th></tr></thead><tbody>${D.docs.sort((a,b)=>a.ref.localeCompare(b.ref,"ja")||a.m.localeCompare(b.m)).map(x=>`<tr><td>${esc(x.ref.replace(/\|$/,""))}</td><td>${esc(x.m)}</td><td class="n">${x.n}</td><td>${esc(x.file||"")}</td><td>${x.at?esc(new Date(x.at).toLocaleString("ja-JP")):""}</td></tr>`).join("")}</tbody></table></details>`;
   box.innerHTML=h; }
 // ---- 読み込み：Excel → （Apps Script でセル・文字色・結合）→ 解析 → 確認画面 ----
-async function odGrid(file){ const buf=await file.arrayBuffer(), c=hzOcrCfg(); let warn="";
+// ==== v58：Excel をこのパソコンで読む（文字の色も読む）→ Google に送らないので速い ====
+const OD_PAL=["#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#000000","#ffffff","#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#800000","#008000","#000080","#808000","#800080","#008080","#c0c0c0","#808080","#9999ff","#993366","#ffffcc","#ccffff","#660066","#ff8080","#0066cc","#ccccff","#000080","#ff00ff","#ffff00","#00ffff","#800080","#800000","#008080","#0000ff","#00ccff","#ccffff","#ccffcc","#ffff99","#99ccff","#ff99cc","#cc99ff","#ffcc99","#3366ff","#33cccc","#99cc00","#ffcc00","#ff9900","#ff6600","#666699","#969696","#003366","#339966","#003300","#333300","#993300","#993366","#333399","#333333"];
+// .xls（BIFF8）：フォント・XF・パレット・シートごとのセルの XF だけ読む
+function odXlsColors(u8){ const XL=XLSX.CFB, z=XL.read(u8,{type:"array"}); const f=XL.find(z,"Workbook")||XL.find(z,"Book"); if(!f) return {};
+  const d=f.content instanceof Uint8Array?f.content:Uint8Array.from(f.content), dv=new DataView(d.buffer,d.byteOffset,d.byteLength);
+  const fonts=[], xfs=[], pal=OD_PAL.slice(), sheets=[]; let p=0;
+  const rd=(cb)=>{ while(p+4<=d.length){ const t=dv.getUint16(p,true), n=dv.getUint16(p+2,true), o=p+4; p=o+n; if(cb(t,o,n)===false) break; } };
+  rd((t,o,n)=>{ if(t===0x0031) fonts.push(dv.getUint16(o+4,true)); else if(t===0x00E0) xfs.push(dv.getUint16(o,true));
+    else if(t===0x0092){ const c=dv.getUint16(o,true); for(let i=0;i<c&&i<56;i++){ const q=o+2+i*4; pal[8+i]="#"+[d[q],d[q+1],d[q+2]].map(x=>x.toString(16).padStart(2,"0")).join(""); } }
+    else if(t===0x0085){ const pos=dv.getUint32(o,true), cch=d[o+6], hi=d[o+7]&1; let nm=""; for(let i=0;i<cch;i++) nm+=String.fromCharCode(hi?dv.getUint16(o+8+i*2,true):d[o+8+i]); sheets.push({pos,nm}); }
+    else if(t===0x000A) return false; });
+  const colOfXf=ix=>{ const fi=xfs[ix]; if(fi==null) return ""; const ci=fonts[fi>=4?fi-1:fi]; if(ci==null||ci>=64) return ""; const c=pal[ci]; return c&&c!=="#000000"?c:""; };
+  const out={};
+  sheets.forEach(sh=>{ const M=out[sh.nm]={}; p=sh.pos;
+    rd((t,o,n)=>{ if(t===0x000A) return false;
+      if(t===0x00FD||t===0x0204||t===0x027E||t===0x0203||t===0x0006||t===0x00D6){ const r=dv.getUint16(o,true), c=dv.getUint16(o+2,true), col=colOfXf(dv.getUint16(o+4,true)); if(col) M[r+"|"+c]=col; }
+      else if(t===0x00BD){ const r=dv.getUint16(o,true), c0=dv.getUint16(o+2,true), k=(n-6)/6; for(let i=0;i<k;i++){ const col=colOfXf(dv.getUint16(o+4+i*6,true)); if(col) M[r+"|"+(c0+i)]=col; } } }); });
+  return out; }
+// .xlsx：styles.xml の font の色・cellXfs、各シートの c 要素の s
+function odXlsxColors(u8){ const XL=XLSX.CFB, z=XL.read(u8,{type:"array"}); const get=nm=>{ const i=z.FullPaths.findIndex(p=>p.toLowerCase().endsWith("/"+nm.toLowerCase())); if(i<0) return ""; const c=z.FileIndex[i].content; return new TextDecoder("utf-8").decode(c instanceof Uint8Array?c:Uint8Array.from(c)); };
+  const sty=get("xl/styles.xml"), th=get("xl/theme/theme1.xml"), wbx=get("xl/workbook.xml"), rel=get("xl/_rels/workbook.xml.rels"); if(!sty||!wbx) return {};
+  const tc=[]; { const cs=(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/.exec(th)||[""])[0]; const g=n=>{ const m=new RegExp("<a:"+n+">[\\s\\S]*?(?:srgbClr val=\"([0-9A-Fa-f]{6})\"|lastClr=\"([0-9A-Fa-f]{6})\")").exec(cs); return m?"#"+(m[1]||m[2]).toLowerCase():""; };
+    ["lt1","dk1","lt2","dk2","accent1","accent2","accent3","accent4","accent5","accent6"].forEach(n=>tc.push(g(n))); }
+  const fontsX=(/<fonts[^>]*>([\s\S]*?)<\/fonts>/.exec(sty)||["",""])[1].match(/<font>[\s\S]*?<\/font>|<font\/>|<font [\s\S]*?<\/font>/g)||[];
+  const fcol=fontsX.map(f=>{ const m=/<color ([^>]*)\/?>/.exec(f); if(!m) return ""; const a=m[1]; let x=/rgb="([0-9A-Fa-f]{8})"/.exec(a); if(x) return "#"+x[1].slice(2).toLowerCase();
+    x=/indexed="(\d+)"/.exec(a); if(x){ const i=+x[1]; return i<64?OD_PAL[i]:""; } x=/theme="(\d+)"/.exec(a); if(x) return tc[+x[1]]||""; return ""; });
+  const xfX=((/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(sty)||["",""])[1].match(/<xf [^>]*>/g)||[]).map(x=>{ const m=/fontId="(\d+)"/.exec(x); return m?+m[1]:0; });
+  const rid={}; (rel.match(/<Relationship [^>]*>/g)||[]).forEach(x=>{ const i=/Id="([^"]+)"/.exec(x), t=/Target="([^"]+)"/.exec(x); if(i&&t) rid[i[1]]=t[1].replace(/^\/?(xl\/)?/,""); });
+  const out={}; (wbx.match(/<sheet [^>]*>/g)||[]).forEach(x=>{ const nm=(/name="([^"]*)"/.exec(x)||[])[1], id=(/r:id="([^"]+)"/.exec(x)||[])[1]; if(!nm||!id||!rid[id]) return;
+    const name=nm.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'); const xml=get("xl/"+rid[id]); const M=out[name]={};
+    const re=/<c r="([A-Z]+)(\d+)"[^>]*?\ss="(\d+)"/g; let m; while((m=re.exec(xml))){ const col=fcol[xfX[+m[3]]]; if(!col||col==="#000000") continue; let c=0; for(const ch of m[1]) c=c*26+ch.charCodeAt(0)-64; M[(+m[2]-1)+"|"+(c-1)]=col; } });
+  return out; }
+function odLocalGrid(buf,name){ const u8=new Uint8Array(buf), wb=XLSX.read(u8,{type:"array",cellDates:true}); let colors={};
+  try{ colors=/\.xls$/i.test(name)?odXlsColors(u8):odXlsxColors(u8); }catch(e){ colors={}; }
+  const has=Object.values(colors).some(m=>Object.keys(m).length);
+  const sheets=wb.SheetNames.map(sn=>{ const ws=wb.Sheets[sn], cells=[], C=colors[sn]||{};
+    Object.keys(ws).filter(k=>k[0]!=="!").forEach(a=>{ const x=ws[a], p=XLSX.utils.decode_cell(a); if(x.v==null||x.v==="") return; let iso="", d=x.w!=null?x.w:String(x.v);
+      if(x.v instanceof Date){ const t=new Date(x.v.getTime()+30000); iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; d=`${t.getMonth()+1}/${t.getDate()}`; }
+      cells.push([p.r,p.c,d,iso,C[p.r+"|"+p.c]||""]); });
+    return {name:sn,cells,merges:(ws["!merges"]||[]).map(m=>[m.s.r,m.s.c,m.e.r-m.s.r+1,m.e.c-m.s.c+1])}; });
+  return {G:{ok:true,sheets},colors:has}; }
+async function odGrid(file){ const buf=await file.arrayBuffer();
+  // v58：まずこのパソコンで読む（文字の色も読む・1秒以内）。読めないときだけ Google で読む
+  try{ await hzLib(HZ_XLSX); const R=odLocalGrid(buf,file.name); if(R.G.sheets.some(s=>s.cells.length)) return {G:R.G,how:R.colors?"localc":"local",warn:R.colors?"":"文字の色が見つからなかったので、すべて確定にしました"}; }catch(e){}
+  return await odGridGoogle(file,buf); }
+async function odGridGoogle(file,buf){ const c=hzOcrCfg(); let warn="";
   if(!c) warn="文字認識（Apps Script）の設定がないパソコンなので、このパソコンで読みました（文字の色は読めません）";
   else { try{ const r=await fetch(c.url,{method:"POST",body:JSON.stringify({token:c.token||HZ_OCR_TOKEN,action:"xlsGrid",name:file.name,mime:file.type||"application/vnd.ms-excel",data:hzB64(buf)}),redirect:"follow"});
       const txt=await r.text(); let j=null; try{ j=JSON.parse(txt); }catch(e){}
@@ -2015,7 +2060,7 @@ async function odGrid(file){ const buf=await file.arrayBuffer(), c=hzOcrCfg(); l
   return {G:{ok:true,sheets},how:"local",warn}; }
 async function odImport(files){ if(!files||!files.length) return; const M=await gpMaster().catch(()=>[]); await odCfgLoad(); const today=ymd(new Date());
   for(const f of files){ if(!/\.(xls|xlsx|xlsm)$/i.test(f.name)){ toastK(`${f.name}：Excel のファイルだけ読み込めます（PDF は見本をもらってから対応します）`); continue; }
-    odDlg(`<div class="mrwait">${esc(f.name)} を読んでいます…（Google で 10〜30 秒）</div>`);
+    odDlg(`<div class="mrwait">${esc(f.name)} を読んでいます…</div>`);
     try{ const {G,how,warn}=await odGrid(f); const R=odParse(G,OD.cfg,M,today); let doc="";
       if(R.type==="matrix"){ const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join(" ")).join(" ").normalize("NFKC"); const m=/№\s*(\d+)/.exec(all)||/No\.?\s*(\d+)/i.exec(all); doc=m?"№"+m[1]:f.name; }
       OD.pend={file:f.name,how,warn,type:R.type,doc,lines:R.lines,G}; await odConfirm(); }
@@ -2033,7 +2078,7 @@ async function odConfirm(){ const p=OD.pend; if(!p) return; const today=ymd(new 
   p.units=units; p.sum=sum;
   const show=p.lines.filter(l=>l.d>=kcAdd(today,-3)), hidden=p.lines.length-show.length;
   const row=l=>`<tr class="${l.skip?"odskip":l.flag?"odflag":""}"><td>${odMD(l.d)}</td><td>${esc(l.co)}</td><td>${esc(l.sub)}</td><td><b>${esc(l.hin)}</b>${l.alt?`（${esc(l.alt)}）`:""}${l.info?`<div class="subt">${esc(l.info)}</div>`:""}</td><td class="n" style="white-space:nowrap">${esc(odQ(l.qty,l.qtyText||""))}</td><td class="${l.st==="内示"?"nai":"kak"}">${esc(l.st)}</td><td>${esc(l.note)}</td><td>${l.skip?`読まない：${esc(l.skip)}`:l.flag?`⚠ ${esc(l.flag)}`:l.chg?`<b>${esc(l.chg)}</b>`:""}${!l.skip&&l.hin?` <button class="odsk" data-odsk="${esc(l.co)}|${esc(l.hin)}" title="この会社では今後この品番を読まない">今後読まない</button>`:""}</td></tr>`;
-  odDlg(`<h3 style="margin:0 0 6px">📄 ${esc(p.file)}　<span class="subt">${p.type==="matrix"?"注文書の形":"出荷予定表の形"}${p.doc?`（${esc(p.doc)}）`:""}・${p.how==="google"?"Google で読み取り（文字色：赤＝確定／青＝内示）":"このパソコンで読み取り（文字色は読めないので、すべて確定）"}</span></h3>
+  odDlg(`<h3 style="margin:0 0 6px">📄 ${esc(p.file)}　<span class="subt">${p.type==="matrix"?"注文書の形":"出荷予定表の形"}${p.doc?`（${esc(p.doc)}）`:""}・${p.type==="matrix"?"注文書なので、すべて確定":p.how==="google"?"Google で読み取り（文字色：赤＝確定／青＝内示）":p.how==="localc"?"文字色：赤＝確定／青＝内示":"文字色は読めないので、すべて確定"}</span></h3>
     ${p.warn?`<div class="gpv gpq" style="font-size:15px">⚠ ${esc(p.warn)}</div>`:""}<table class="mrt"><thead><tr><th>会社</th><th>月</th><th>読む件数</th><th>今の登録とくらべて</th></tr></thead><tbody>${sum.sort((a,b)=>a.co.localeCompare(b.co,"ja")||a.m.localeCompare(b.m)).map(s=>`<tr><td>${esc(s.co)}</td><td>${esc(s.m)}</td><td class="n">${s.n}</td><td>${!s.had?"新しく登録":`<b style="color:#1565c0">新 ${s.add}</b>・<b style="color:#e65100">変更 ${s.chg}</b>・<b style="color:#c62828">なくなる ${s.del}</b>`}</td></tr>`).join("")}</tbody></table>
     <div class="subt" style="margin:6px 0">灰色＝読まない行（設定・読まない品目）／黄色＝確かめてほしい行。${hidden?`3日より前の ${hidden} 行は表示していません（登録はされます）。`:""}同じ会社・同じ月の注文は、この内容に置きかわります。</div>
     <div class="mrscroll" style="max-height:52vh"><table class="mrt odct"><thead><tr><th>日付</th><th>会社</th><th>欄</th><th>品番</th><th>数量</th><th>状態</th><th>メモ</th><th></th></tr></thead><tbody>${show.map(row).join("")}</tbody></table></div>
