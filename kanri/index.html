@@ -393,7 +393,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v63</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v64</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -495,7 +495,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 <div id="kcGpOv" hidden><div class="kcgpbox"><div style="display:flex;align-items:center;gap:8px"><b id="kcGpOvT"></b><button data-x="1" style="margin-left:auto">✕ 閉じる</button></div><img id="kcGpOvImg" alt=""></div></div>
 <div id="odPage" hidden><div class="hswrap">
-  <div class="hsbar"><b style="white-space:nowrap;align-self:center">表示期間</b><select id="odPer" style="flex:0 0 auto"><option value="0">今日だけ</option><option value="1">明日まで</option><option value="2">明後日まで</option><option value="6">1週間</option><option value="13">2週間</option><option value="30">1か月</option><option value="91">3か月</option><option value="c">日付を指定</option></select><button id="odPrev" title="前の期間">◀</button><input type="date" id="odFrom" style="flex:0 0 170px;text-transform:none;font-size:17px"><span style="align-self:center">〜</span><input type="date" id="odTo" style="flex:0 0 170px;text-transform:none;font-size:17px"><button id="odNext" title="次の期間">▶</button><button id="odToday">今日から</button>
+  <div class="hsbar"><b style="white-space:nowrap;align-self:center">表示期間</b><select id="odPer" style="flex:0 0 auto"><option value="0">今日だけ</option><option value="1">明日まで</option><option value="2">明後日まで</option><option value="6">1週間</option><option value="13">2週間</option><option value="30">1か月</option><option value="91">3か月</option><option value="c">日付を指定</option></select><button id="odPrev" title="前の期間">◀</button><input type="date" id="odFrom" style="flex:0 0 170px;text-transform:none;font-size:17px"><span style="align-self:center">〜</span><input type="date" id="odTo" style="flex:0 0 170px;text-transform:none;font-size:17px"><button id="odNext" title="次の期間">▶</button><button id="odToday">今日から</button><button class="pri" id="odGo">🔄 読み込む</button>
     <select id="odCo" style="flex:0 0 auto"></select><label style="display:flex;align-items:center;gap:6px;font-weight:bold;white-space:nowrap"><input type="checkbox" id="odNai" style="width:22px;height:22px;min-height:auto">内示も出す</label>
     <select id="odView" style="flex:0 0 auto"><option value="day">日ごと</option><option value="tbl">品番×日付</option></select>
     <button class="pri" id="odImp">📄 注文表を読み込む</button><input type="file" id="odFile" accept=".xls,.xlsx,.xlsm" multiple hidden><button id="odCfgBtn">⚙ 読み方の設定</button><button id="odBaseBtn">📦 在庫の初期値</button></div>
@@ -1584,10 +1584,12 @@ const kcLotD=l=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`2
 const kcAdd=(d,n)=>{ const x=new Date(d+"T00:00"); x.setDate(x.getDate()+n); return ymd(x); };
 async function kcLoad1(p,date,equip){ const c=await cfgOf(p); const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"load",token:c.token||"",date,equip:equip||""}); const j=await (await fetch(u,{redirect:"follow"})).json(); if(!j.ok) throw new Error(j.error||"error"); return j.items||[]; }
 const kcRows=items=>{ const R=[]; items.forEach(it=>{ if(it.type==="row") R[+it.ref]=it.raw||{}; }); return R; };
-function kcOpen(){ if(!KC.date) KC.date=ymd(new Date()); $("kcDate").value=KC.date; $("kcOnly").checked=KC.only; if(!KC.data||KC.data.date!==KC.date) kcLoad(); else kcRender(); }
-$("kcDate").onchange=()=>{ if($("kcDate").value){ KC.date=$("kcDate").value; kcLoad(); } };
-$("kcPrev").onclick=()=>{ KC.date=kcAdd(KC.date,-1); $("kcDate").value=KC.date; kcLoad(); };
-$("kcNext").onclick=()=>{ KC.date=kcAdd(KC.date,1); $("kcDate").value=KC.date; kcLoad(); };
+// v64：日付を選んでから「🔄 読み込む」で読む（開いただけ・日付を変えただけでは読まない）
+function kcAsk(){ if(KC.data&&KC.data.date===KC.date){ kcRender(); return; } $("kcBody").innerHTML=`<div class="mrready"><b>${kcMD(KC.date)} の検査日報</b><br>日付を選んで「🔄 読み込む」を押してください</div>`; }
+function kcOpen(){ if(!KC.date) KC.date=ymd(new Date()); $("kcDate").value=KC.date; $("kcOnly").checked=KC.only; kcAsk(); }
+$("kcDate").onchange=()=>{ if($("kcDate").value){ KC.date=$("kcDate").value; kcAsk(); } };
+$("kcPrev").onclick=()=>{ KC.date=kcAdd(KC.date,-1); $("kcDate").value=KC.date; kcAsk(); };
+$("kcNext").onclick=()=>{ KC.date=kcAdd(KC.date,1); $("kcDate").value=KC.date; kcAsk(); };
 $("kcReload").onclick=()=>kcLoad(true);
 $("kcOnly").onchange=()=>{ KC.only=$("kcOnly").checked; kcRender(); };
 $("kcPrint").onclick=()=>{ document.body.classList.add("pkc"); window.print(); setTimeout(()=>document.body.classList.remove("pkc"),500); };
@@ -1992,7 +1994,9 @@ function odParse(G,cfg,M,today){ const type=odDetect(G); const cells=type==="mat
 const OD={from:null,to:null,per:LS.get("kanri:odPer","6"),co:"",nai:true,view:"day",data:null,busy:false,cfg:null,pend:null,ms:""};
 const odQ=(q,t)=>q==null?(t||"－"):q.toLocaleString()+" 個";   // v57：数のあとに「個」
 function odSetPer(from){ OD.from=from||OD.from||ymd(new Date()); if(OD.per!=="c") OD.to=kcAdd(OD.from,+OD.per); else if(!OD.to||OD.to<OD.from) OD.to=kcAdd(OD.from,6); $("odFrom").value=OD.from; $("odTo").value=OD.to; $("odPer").value=OD.per; }
-function odRange(){ const ms=odMonths(OD.from,OD.to).join(","); if(!OD.data||OD.ms!==ms) odLoad(); else odRender(); }
+// v64：期間を選んでから「🔄 読み込む」で読む。読み込んだ期間の中なら、そのまま表示を変える
+function odRange(){ if(OD.data&&OD.lf&&OD.from>=OD.lf&&OD.to<=OD.lt){ odRender(); return; }
+  $("odBody").innerHTML=`<div class="mrready"><b>${odMD(OD.from)}${OD.to!==OD.from?` 〜 ${odMD(OD.to)}`:""} の出荷予定</b><br>期間を選んで「🔄 読み込む」を押してください</div>`; }
 const odYmd=d=>ymd(d instanceof Date?d:new Date(d+"T00:00"));
 const odWd=d=>"日月火水木金土"[new Date(d+"T00:00").getDay()];
 const odMD=d=>`${+d.slice(5,7)}/${+d.slice(8)}（${odWd(d)}）`;
@@ -2000,13 +2004,14 @@ const odMonths=(a,b)=>{ const out=[]; let y=+a.slice(0,4), m=+a.slice(5,7); cons
 async function odCfgLoad(force){ if(OD.cfg&&!force) return OD.cfg; let c=null; try{ const it=(await kcLoad1(P.kensa,"_global","ordcfg")).find(x=>x.type==="ordcfg"); if(it&&it.raw) c=it.raw; }catch(e){}
   OD.cfg=c||{co:{},skip:OD_SKIP_DEF.slice()}; if(!OD.cfg.co) OD.cfg.co={}; if(!OD.cfg.skip) OD.cfg.skip=OD_SKIP_DEF.slice(); if(!OD.cfg.map) OD.cfg.map=OD_MAP_DEF.map(x=>x.slice()); return OD.cfg; }
 async function odCfgSave(){ const raw=Object.assign({},OD.cfg,{u:Date.now()}); await postTo(P.kensa,{ops:[{type:"ordcfg",date:"_global",equip:"ordcfg",ref:"cfg",u:raw.u,raw}]}); }
-function odOpen(){ odSetPer(OD.from||ymd(new Date())); $("odNai").checked=OD.nai; $("odView").value=OD.view; odLoad(); }
+function odOpen(){ odSetPer(OD.from||ymd(new Date())); $("odNai").checked=OD.nai; $("odView").value=OD.view; odRange(); }
+$("odGo").onclick=()=>odLoad(true);
 async function odLoad(force){ if(OD.busy) return; OD.busy=true; const box=$("odBody"); box.innerHTML=`<div class="mrwait">注文を読み込んでいます…</div>`;
   try{ await odCfgLoad(force); await odBaseLoad(); const st0=OP.base?kcAdd(OP.base.date,1):OD.from; const ms=odMonths(st0<OD.from?st0:OD.from,OD.to); OD.ms=odMonths(OD.from,OD.to).join(",");
     const parts=await Promise.all(ms.map(m=>kcLoad1(P.kensa,"_order",m).catch(()=>[])));
     const L=[], docs=[]; parts.forEach((items,i)=>items.filter(x=>x.type==="ord"&&x.raw).forEach(x=>{ const r=x.raw; docs.push({m:ms[i],ref:x.ref,file:r.file,at:r.at,n:(r.lines||[]).length}); (r.lines||[]).forEach(l=>L.push(Object.assign({co:r.co||x.ref.split("|")[0],doc:x.ref},l))); }));
     box.innerHTML=`<div class="mrwait">検査の実績を読み込んでいます…</div>`; await odProgLoad(ms).catch(()=>{}); OD.pm=ms;
-    OD.data={lines:L,docs,at:Date.now()}; odRender(); }
+    OD.data={lines:L,docs,at:Date.now()}; OD.lf=OD.from; OD.lt=OD.to; odRender(); }
   catch(e){ box.innerHTML=`<div class="mrwait">読み込めませんでした：${esc(e.message||e)}</div>`; } finally{ OD.busy=false; } }
 function odLineHtml(l){ return `<div class="odl ${l.st==="内示"?"nai":"kak"}"><b>${esc(l.hin)}</b>${l.alt?`<span class="odalt">（${esc(l.alt)}）</span>`:""} <span class="odq">${esc(odQ(l.qty,l.qtyText))}</span>${l.st==="内示"?'<span class="odst">内示</span>':""}${l.sub&&!/^(出荷|注文)$/.test(l.sub)?`<span class="odsub">${esc(l.sub)}</span>`:""}${l.name?` <span class="subt">${esc(l.name)}</span>`:""}${l.note?` <span class="subt">（${esc(l.note)}）</span>`:""}${odPgHtml(l)}</div>`; }
 function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.lines); const today=ymd(new Date()), tmr=kcAdd(today,1), dat=kcAdd(today,2);
@@ -2165,7 +2170,7 @@ $("odFrom").onchange=()=>{ if(!$("odFrom").value) return; const n=odLen(); OD.fr
 $("odTo").onchange=()=>{ if(!$("odTo").value) return; OD.to=$("odTo").value; if(OD.to<OD.from){ OD.from=OD.to; $("odFrom").value=OD.from; } OD.per="c"; $("odPer").value="c"; LS.set("kanri:odPer","c"); odRange(); };
 $("odPrev").onclick=()=>{ const n=odLen(); OD.from=kcAdd(OD.from,-n); OD.to=kcAdd(OD.to,-n); $("odFrom").value=OD.from; $("odTo").value=OD.to; odRange(); };
 $("odNext").onclick=()=>{ const n=odLen(); OD.from=kcAdd(OD.from,n); OD.to=kcAdd(OD.to,n); $("odFrom").value=OD.from; $("odTo").value=OD.to; odRange(); };
-$("odToday").onclick=()=>{ const n=odLen(); OD.from=ymd(new Date()); OD.to=OD.per==="c"?kcAdd(OD.from,n-1):kcAdd(OD.from,+OD.per); $("odFrom").value=OD.from; $("odTo").value=OD.to; odLoad(true); };
+$("odToday").onclick=()=>{ const n=odLen(); OD.from=ymd(new Date()); OD.to=OD.per==="c"?kcAdd(OD.from,n-1):kcAdd(OD.from,+OD.per); $("odFrom").value=OD.from; $("odTo").value=OD.to; odRange(); };
 $("odCo").onchange=()=>{ OD.co=$("odCo").value; odRender(); };
 $("odNai").onchange=()=>{ OD.nai=$("odNai").checked; odRender(); };
 $("odView").onchange=()=>{ OD.view=$("odView").value; odRender(); };
