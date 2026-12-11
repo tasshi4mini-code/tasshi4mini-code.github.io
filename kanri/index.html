@@ -244,7 +244,8 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 #odDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:center;justify-content:center;padding:10px}#odDlg[hidden]{display:none}#odDlgBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1200px,96vw);max-height:94vh;overflow:auto}
 .oddbt{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.oddbt button{font-size:16px;padding:10px 16px}.odct td{text-align:left!important}.odct td.n{text-align:right!important}.odt td{text-align:left}.odt td.n{text-align:right}.odct tr.odskip td{color:#9e9e9e;background:#fafafa}.odct tr.odflag td{background:#fff8e1}.odct td.kak{color:#c62828;font-weight:bold}.odct td.nai{color:#1565c0}
 .odsk{font-size:11px;padding:2px 6px;margin-left:4px}.odcfg{border:1px solid #cfd8dc;border-radius:10px;padding:8px 10px;margin:6px 0}.odchk{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap}.odchk input{width:20px;height:20px;min-height:auto}
-.odsubs,.odrow2{margin:4px 0 4px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.odonly{margin:2px 0 4px 24px;display:flex;flex-direction:column;gap:4px;font-size:13px}.odonly input{width:min(520px,90%);font-size:14px;margin-left:6px}.odta{display:block;margin-left:24px;font-size:13px}.odta textarea,#odSkipG{width:100%;font-size:14px}.oddocs{margin-top:12px}.odpg{display:inline-block;width:70px;height:9px;border-radius:5px;background:#eceff1;margin:0 4px 0 8px;vertical-align:middle;overflow:hidden}.odpg i{display:block;height:100%;background:#9e9e9e}.odpg.ok i{background:#43a047}.odpg.part i{background:#fb8c00}.odpg.done i{background:#1e88e5}
+.odsubs,.odrow2{margin:4px 0 4px 24px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.odonly{margin:2px 0 4px 24px;display:flex;flex-direction:column;gap:4px;font-size:13px}.odonly input{width:min(520px,90%);font-size:14px;margin-left:6px}.odta{display:block;margin-left:24px;font-size:13px}.odta textarea,#odSkipG{width:100%;font-size:14px}.oddocs{margin-top:12px}.lateb{background:#c62828!important;color:#fff!important;border-color:#c62828!important;font-weight:bold;animation:latep 2s infinite}@keyframes latep{50%{box-shadow:0 0 0 5px rgba(198,40,40,.35)}}.lateb[hidden]{display:none}
+#lateDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:950;display:flex;align-items:center;justify-content:center;padding:10px}#lateDlg[hidden]{display:none}#lateBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1100px,96vw);max-height:92vh;overflow:auto}.latech{font-size:13px}.latech b{color:#c62828}.odpg{display:inline-block;width:70px;height:9px;border-radius:5px;background:#eceff1;margin:0 4px 0 8px;vertical-align:middle;overflow:hidden}.odpg i{display:block;height:100%;background:#9e9e9e}.odpg.ok i{background:#43a047}.odpg.part i{background:#fb8c00}.odpg.done i{background:#1e88e5}
 .odps{font-size:12px;font-weight:bold;margin-right:4px}.odps.ok{color:#2e7d32}.odps.part{color:#e65100}.odps.none{color:#9e9e9e}.odps.done{color:#1565c0}.odshipb{font-size:13px;padding:1px 6px;min-height:0;margin-left:2px}.odshipb.x{padding:1px 4px}
 .odl:has(.odps.done) b,.odl:has(.odps.done) .odq{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}.odshort{border:2px solid #c62828}.odshort h3{color:#c62828;margin:0 0 4px}
 .odt td.pg-ok{background:#e8f5e9}.odt td.pg-part{background:#fff3e0}.odt td.pg-done{background:#e3f2fd}.odtm{font-size:11px;font-weight:bold;color:#555}.odsum{margin:6px 0;font-size:16px}
@@ -392,10 +393,11 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v60</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v63</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
+  <button class="hb lateb" id="lateBtn" hidden>🔔 前日分の変更 <b id="lateN">0</b></button>
   <button class="hb" id="btnReload">最新にする</button>
 </header>
 <nav class="procs" id="procs"></nav>
@@ -501,6 +503,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div id="odBody"></div>
 </div></div>
 <div id="odDlg" hidden><div id="odDlgBox"></div></div>
+<div id="lateDlg" hidden><div id="lateBox"></div></div>
 <div id="m4Page" hidden><div class="hswrap">
   <div class="hsbar"><button id="m4Prev">◀</button><input type="month" id="m4Mon" style="flex:0 0 190px;text-transform:none;font-size:18px"><button id="m4Next">▶</button><button class="pri" id="m4Go">🔄 読み込む</button></div>
   <div class="subt">各工程の日報の「異常・変化点」を集めて、内容から 4M区分（人・設備・材料・方法）を自動で振り分けます。違うときは区分を選び直すと保存されます（全端末共通）。必要なものは ☑ をつけて「4M変化点シートへ移動」で異常・4M変化点管理表に入れられます。</div>
@@ -1772,6 +1775,18 @@ function gpLots(lines){ const cnt={}; lines.forEach(l=>{ let t=String(l||"").nor
     const re=/(?:^|[^A-Z0-9])([A-Z])?\s*(\d{2})\s*[-－ー―‐.・]\s*(\d{1,2})\s*[-－ー―‐.・]\s*(\d{1,2})(?!\d)/g; let m;
     while((m=re.exec(t))){ const y=+m[2], mo=+m[3], d=+m[4]; if(y<20||y>45||mo<1||mo>12||d<1||d>31) continue; const k=`C${y}-${mo}-${d}`; cnt[k]=(cnt[k]||0)+1; } });
   return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); }
+// v63：読み取りを強くする
+//  ・見まちがえやすい文字（O→0、I/l/|→1、S→5、B→8、Z→2、Q/D→0）をなおしてから探す
+//  ・日報に入っているロット・品番を手がかりに、近い形がないかを探す（区切りが「-」「.」「/」「 」でも、0 がついていても）
+//  ・ロットの形：C26-12-3／26-12-3／26.12.03／2026/12/3／261203 など
+function gpFix(t){ return String(t||"").normalize("NFKC").toUpperCase().replace(/[〇○]/g,"0").replace(/[OQ]/g,"0").replace(/[IL|!]/g,"1").replace(/S/g,"5").replace(/Z/g,"2").replace(/B(?=\d)|(?<=\d)B/g,"8"); }
+function gpLotFind(text,lots){ const T=gpFix(text); for(const l of lots){ const m=/(\d{2})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(l||"").normalize("NFKC")); if(!m) continue; const yy=m[1], mo=+m[2], d=+m[3];
+    const sep="[\\s\\-－ー―‐.・/／,、:]{0,2}", mm=`0?${mo}`, dd=`0?${d}`;
+    const res=[new RegExp(`(?:C|G|\\(|0)?\\s*(?:20)?${yy}${sep}${mm}${sep}${dd}(?!\\d)`), new RegExp(`(?<!\\d)(?:20)?${yy}${String(mo).padStart(2,"0")}${String(d).padStart(2,"0")}(?!\\d)`)];
+    if(res.some(re=>re.test(T))) return `C${+yy}-${mo}-${d}`; } return ""; }
+function gpLotsWide(text){ const T=gpFix(text), cnt={}; const re=/(?:^|[^0-9A-Z])C?\s*(?:20)?(\d{2})\s*[\-－ー―‐.・/／]\s*(\d{1,2})\s*[\-－ー―‐.・/／]\s*(\d{1,2})(?!\d)/g; let m;
+  while((m=re.exec(T))){ const y=+m[1], mo=+m[2], d=+m[3]; if(y<20||y>45||mo<1||mo>12||d<1||d>31) continue; const k=`C${y}-${mo}-${d}`; cnt[k]=(cnt[k]||0)+1; } return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); }
+function gpHinNear(text,hin){ const h=gpN(hin); if(h.length<4) return false; const L=String(text||"").split(/\n/).map(x=>gpN(gpFix(x).replace(/0/g,"0"))).filter(x=>x.length>=3), h2=gpN(gpFix(hin)); return L.some(s=>gpDist(h2,s)<=0.5)||gpDist(h2,gpN(gpFix(text)))<=0.5; }
 const gpLotK=l=>{ const m=/(\d{2})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(l||"").normalize("NFKC")); return m?`C${+m[1]}-${+m[2]}-${+m[3]}`:gpN(l); };
 function gpDiff(a,b){ const x=String(a), y=String(b); let o=""; for(let i=0;i<x.length;i++){ const ch=x[i]; o+=(y[i]!==undefined&&y[i]!==ch&&/[A-Z0-9]/i.test(ch))?`<span class="gpd">${esc(ch)}</span>`:esc(ch); } return o; }
 // 写真1枚を読む（品番の候補 C・読んだ文字 lines）。文字認識は1つずつ順番に
@@ -1814,7 +1829,7 @@ async function gpRun(){ if(GP.busy||!GP.img) return; GP.busy=true; $("gpGo").dis
 // ==== v50：検査の確認で、スマホの現品票の写真を読み取って品番・ロットを照合する ====
 KC.gp={}; KC.img={}; let kcGpBusy=false;
 const kcGpKey=(d,eq,i,r)=>`${d}|${eq}|${i}|${r.gp.ts}`;
-function kcGpCache(k){ if(KC.gp[k]) return KC.gp[k]; const v=LS.get("kcgp2:"+k,null); if(v) KC.gp[k]=v; return v; }
+function kcGpCache(k){ if(KC.gp[k]) return KC.gp[k]; const v=LS.get("kcgp2:"+k,null); if(v&&v.st==="ok"&&v.text==null) return null; if(v) KC.gp[k]=v; return v; }   // v63：読んだ文字を持っていない古い結果は読み直す
 function kcGpNeed(r){ return r&&!r.bari&&!r.contFrom&&String(r.hin||"").trim(); }
 // 読んだ結果と今の日報をくらべる → 表示と ⚠
 function kcGp(r,i,eq,D,c){ if(!kcGpNeed(r)) return "";
@@ -1824,8 +1839,10 @@ function kcGp(r,i,eq,D,c){ if(!kcGpNeed(r)) return "";
   if(!v) return `<div class="kcgp wait">${head}<span class="subt">${kcGpBusy?"照合しています…":"照合の順番待ち…"}</span></div>`;
   if(v.st==="nofile"){ c.W.push("現品票の写真がまだ届いていません（スマホがオンラインになると届きます）"); return `<div class="kcgp wait">${head}</div>`; }
   if(v.st==="err"){ c.W.push("現品票の写真を読めませんでした："+(v.msg||"")); return `<div class="kcgp wait">${head}<button class="kcj2 gpbt" data-gpre="${esc(k)}">もう一度</button></div>`; }
-  const hk=gpN(r.hin), rh=v.hin, lots=[r.lot1||r.lot,r.lot2].filter(Boolean), EK=lots.map(gpLotK), RL=v.lots||[];
-  const hinNg=rh&&rh.sure&&rh.k!==hk, hinOk=rh&&rh.k===hk, lotHit=RL.find(x=>EK.includes(x)), lotNg=RL.length&&lots.length&&!lotHit, kept=r.gpChk&&r.gpChk.ts===r.gp.ts;
+  const hk=gpN(r.hin), lots=[r.lot1||r.lot,r.lot2].filter(Boolean), EK=lots.map(gpLotK), RL=[...new Set([...(v.lots||[]),...(v.text?gpLotsWide(v.text):[])])];
+  // 日報の品番が写真の文字の中に近い形であれば一致（ほかの品番のほうがはっきり読めているときは除く）
+  let rh=v.hin; const near=v.text&&gpHinNear(v.text,r.hin); if(near&&!(rh&&rh.sure&&rh.k!==hk&&(v.cands||[]).every(c=>c.k!==hk))) rh={hin:r.hin,k:hk,sure:true};
+  const hinNg=rh&&rh.sure&&rh.k!==hk, hinOk=rh&&rh.k===hk, lotHit=(v.text&&gpLotFind(v.text,lots))||RL.find(x=>EK.includes(x)), lotNg=RL.length&&lots.length&&!lotHit, kept=r.gpChk&&r.gpChk.ts===r.gp.ts;
   const rows=[];
   rows.push(hinOk?`<div class="ok">✓ 品番 ${esc(r.hin)}</div>`:hinNg?`<div class="ng">⚠ 品番　現品票 <b>${gpDiff(rh.hin,r.hin)}</b>${rh.name?` <small>${esc(rh.name)}</small>`:""}<br>　　　　日報　 <b>${gpDiff(r.hin,rh.hin)}</b></div>`:`<div class="q">？ 品番を読み取れません${rh?`（候補 ${esc(rh.hin)}）`:""}</div>`);
   rows.push(lotHit?`<div class="ok">✓ ロット ${esc(lotHit)}</div>`:lotNg?`<div class="ng">⚠ ロット　現品票 <b>${gpDiff(RL[0],EK[0])}</b><br>　　　　　日報　 <b>${gpDiff(EK[0],RL[0])}</b></div>`:`<div class="q">？ ロットを読み取れません</div>`);
@@ -1851,11 +1868,14 @@ async function kcGpRun(){ if(kcGpBusy) return; const D=KC.data; if(!D) return; c
           if(j.text&&!j.ocrError) lines=String(j.text).split(/\r?\n/);
           else { eng="t"; const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("写真を開けません")); im.src=src; }); lines=(await gpRead({img,sel:null,k:1},M,"t",()=>{})).lines; }
           const C=gpMatch(lines,M), b=C[0], sec=C[1], sure=b&&b.d===0&&(!sec||sec.d>=1), likely=b&&b.d<=0.5&&(!sec||sec.d-b.d>=0.6);
-          v={st:"ok",t:Date.now(),eng,hin:b?{hin:b.hin,name:b.name,k:b.k,sure:!!(sure||likely)}:null,lots:gpLots(lines)}; } }
+          v={st:"ok",t:Date.now(),eng,hin:b?{hin:b.hin,name:b.name,k:b.k,sure:!!(sure||likely)}:null,lots:gpLots(lines),text:lines.join("\n").slice(0,4000),cands:C.slice(0,4).map(c=>({hin:c.hin,k:c.k,d:c.d}))}; } }
       catch(e){ v={st:"err",t:Date.now(),msg:String(e.message||e).slice(0,80)}; }
       KC.gp[x.k]=v; if(v.st==="ok") LS.set("kcgp2:"+x.k,v); if(KC.data===D) kcRender(); } }
   finally{ kcGpBusy=false; } }
 // ボタン：直す・日報のまま・写真を大きく
+// v62：画面はすぐ変える（保存はうしろで）。保存できなかったら元にもどす
+function kcRowSaveFast(D,eq,i,fn,okMsg){ const sc=D.ins.find(o=>o.eq===eq); if(!sc||!sc.rows[i]) return; const before=sc.rows[i], tmp=Object.assign({},before); fn(tmp); tmp.u=Date.now(); sc.rows[i]=tmp; kcRender(); toastK(okMsg);
+  kcRowSave(D,eq,i,fn).catch(err=>{ if(sc.rows[i]===tmp||sc.rows[i]){ sc.rows[i]=before; } kcRender(); toastK("保存できませんでした（元にもどしました）："+(err.message||err)); }); }
 async function kcRowSave(D,eq,i,fn){ const full=kcRows(await kcLoad1(P.kensa,D.date,eq))[i]; if(!full) throw new Error("日報の行が見つかりません"); const raw=Object.assign({},full); fn(raw); raw.u=Date.now();
   await postTo(P.kensa,{ops:[{type:"row",date:D.date,equip:eq,ref:String(i),u:raw.u,raw}]}); const sc=D.ins.find(o=>o.eq===eq); if(sc) sc.rows[i]=raw; kcRender(); }
 const kcNowS=()=>{ const d=new Date(); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
@@ -1866,9 +1886,9 @@ $("kcBody").addEventListener("click",async e=>{ const D=KC.data; if(!D) return; 
   if((b=e.target.closest("[data-gpfix]"))){ const [what,...rest]=b.dataset.gpfix.split("|"), to=rest.pop(), k=rest.join("|"), [d,eq,i]=k.split("|"); const r=D.ins.find(o=>o.eq===eq).rows[+i];
     const M=await gpMaster().catch(()=>[]), m=M.find(x=>x.hin===to);
     if(!confirm(what==="hin"?`${kcMD(d)} ${eq} 検査${+i+1} の品番を\n${r.hin} → ${to}${m&&m.name?`（${m.name}）`:""}\nに直します。よろしいですか？`:`${kcMD(d)} ${eq} 検査${+i+1} のロットを\n${r.lot1||r.lot} → ${to}\nに直します。よろしいですか？`)) return;
-    b.disabled=true; try{ await kcRowSave(D,eq,+i,raw=>{ if(what==="hin"){ raw.gpFix=`品番を直しました ${raw.hin} → ${to}（${kcNowS()} 管理者）`; raw.hin=to; if(m&&m.name) raw.name=m.name; } else { raw.gpFix=`ロットを直しました ${raw.lot1||raw.lot} → ${to}（${kcNowS()} 管理者）`; raw.lot=to; if(raw.lot1!=null) raw.lot1=to; } }); toastK("直しました"); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } return; }
+    const at=kcNowS(); kcRowSaveFast(D,eq,+i,raw=>{ if(what==="hin"){ raw.gpFix=`品番を直しました ${raw.hin} → ${to}（${at} 管理者）`; raw.hin=to; if(m&&m.name) raw.name=m.name; } else { raw.gpFix=`ロットを直しました ${raw.lot1||raw.lot} → ${to}（${at} 管理者）`; raw.lot=to; if(raw.lot1!=null) raw.lot1=to; } },"直しました"); return; }
   if((b=e.target.closest("[data-gpkeep]"))){ const k=b.dataset.gpkeep, [d,eq,i]=k.split("|"); b.disabled=true;
-    try{ await kcRowSave(D,eq,+i,raw=>{ raw.gpChk={ts:raw.gp&&raw.gp.ts,at:kcNowS(),by:"管理者"}; }); toastK("確認ずみにしました"); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } return; }
+    const at=kcNowS(); kcRowSaveFast(D,eq,+i,raw=>{ raw.gpChk={ts:raw.gp&&raw.gp.ts,at,by:"管理者"}; },"✓ 確認ずみにしました"); return; }
   if((b=e.target.closest("[data-gpre]"))){ const k=b.dataset.gpre; delete KC.gp[k]; try{ localStorage.removeItem("kcgp2:"+k); }catch(_e){} kcRender(); return; }
   if((b=e.target.closest("[data-gpcfg]"))){ await gpPushCfg(); kcLoad(); return; } });
 // スマホの写真の送り先（検査日報の共有設定 _global / gpcfg）に、文字認識の Apps Script を入れる
@@ -2218,6 +2238,32 @@ $("odBody").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-o
 $("odDlg").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-oshsave]"))){ odShipSave(b.dataset.oshsave); return; } if((b=e.target.closest("[data-oshdel]"))){ odShipDel(b.dataset.oshdel); return; }
   if(e.target.closest("[data-obsave]")){ odBaseSave(); return; } });
 setInterval(()=>{ if(st.tab==="od"&&document.visibilityState==="visible"&&OD.data&&!OD.busy&&!OP.busy&&$("odDlg").hidden){ KC_LC&&Object.keys(KC_LC).filter(k=>k.startsWith("kensa|")).forEach(k=>delete KC_LC[k]); odProgLoad(OD.pm||odMonths(OD.from,OD.to)).then(()=>odRender()).catch(()=>{}); } },120000);
+// ==== v61：前の日の検査日報が、次の日の7時より後に変更されたら知らせる（Excel と合わなくなるため）====
+const LT={L:[],at:0,busy:false,known:LS.get("kanri:lateKnown",{})};
+async function lateLoad(){ if(LT.busy) return; LT.busy=true; try{ const m=ymd(new Date()).slice(0,7), pm=kcAdd(ymd(new Date()).slice(0,8)+"01",-1).slice(0,7);
+    const parts=await Promise.all([m,pm].map(x=>kcLoad1(P.kensa,"_late",x).then(L=>L.map(it=>Object.assign({ref:it.ref,mon:x},it.raw||{}))).catch(()=>[])));
+    LT.L=parts.flat().filter(x=>x.date&&x.ch&&x.ch.length).sort((a,b)=>b.at-a.at); LT.at=Date.now(); lateBadge();
+    const fresh=LT.L.filter(x=>!x.seen&&LT.known[x.ref]!==x.at); if(fresh.length){ fresh.forEach(x=>LT.known[x.ref]=x.at); LS.set("kanri:lateKnown",LT.known);
+      toastK(`🔔 前日分の検査日報が変更されました（${fresh.length} 件）`); try{ if(window.Notification&&Notification.permission==="granted") new Notification("検査日報：前日分の変更",{body:fresh.slice(0,3).map(x=>`${kcMD(x.date)} ${x.equip} ${x.no?"検査"+x.no:""} ${x.hin||""}`).join("\n")}); }catch(e){} } }
+  finally{ LT.busy=false; } }
+function lateBadge(){ const n=LT.L.filter(x=>!x.seen).length; $("lateBtn").hidden=!n; $("lateN").textContent=n; }
+const lateTm=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+function lateShow(all){ const L=all?LT.L:LT.L.filter(x=>!x.seen); $("lateDlg").hidden=false;
+  $("lateBox").innerHTML=`<div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0">🔔 前日分の検査日報の変更（次の日の7時より後）</h3><button data-lx="1" style="margin-left:auto">閉じる</button></div>
+    <div class="subt" style="margin:4px 0 8px">Excel は次の日の7時に出力ずみなので、ここに出た日報は Excel と合っていません。Excel を直したら「確認した」を押してください。　<label><input type="checkbox" id="lateAll" ${all?"checked":""}> 確認ずみも出す</label>${window.Notification&&Notification.permission!=="granted"?` <button data-lnot="1">パソコンの通知を出す</button>`:""}</div>
+    ${L.length?`<table class="mrt kct"><thead><tr><th>日報の日</th><th>検査員</th><th>No</th><th>品番</th><th>変わったところ</th><th>変更した時刻</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.seen?"":"kcng"}"><td>${kcMD(x.date)}</td><td>${esc(x.equip)}</td><td>${x.no||""}</td><td><b>${esc(x.hin||"")}</b></td>
+      <td class="latech">${x.ch.map(c=>`${esc(c.l)}：${c.f?esc(c.f):"（空）"} → <b>${c.t?esc(c.t):"（空）"}</b>`).join("<br>")}</td><td style="white-space:nowrap">${esc(lateTm(x.at))}${x.first&&x.first!==x.at?`<div class="subt">はじめ ${esc(lateTm(x.first))}</div>`:""}</td>
+      <td style="white-space:nowrap"><button class="kcj" data-lopen="${esc(x.date)}|${esc(x.equip)}|${x.no||""}">日報を開く</button> ${x.seen?'<span class="subt">確認ずみ</span>':`<button class="kcj2" data-lseen="${esc(x.ref)}|${esc(x.mon)}" style="background:#2e7d32;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-weight:bold">確認した</button>`}</td></tr>`).join("")}</tbody></table>`:'<div class="mrready">変更はありません ✓</div>'}`; }
+$("lateBtn").onclick=()=>lateShow(false);
+$("lateDlg").addEventListener("click",async e=>{ let b;
+  if(e.target.id==="lateDlg"||e.target.closest("[data-lx]")){ $("lateDlg").hidden=true; return; }
+  if(e.target.id==="lateAll"){ lateShow(e.target.checked); return; }
+  if(e.target.closest("[data-lnot]")){ try{ await Notification.requestPermission(); }catch(err){} lateShow($("lateAll").checked); return; }
+  if((b=e.target.closest("[data-lopen]"))){ const [d,eq,n]=b.dataset.lopen.split("|"); $("lateDlg").hidden=true; st.date=d; $("date").value=d; JUMP={k:"kensa",d,e:eq,n:n||""}; open("kensa"); return; }
+  if((b=e.target.closest("[data-lseen]"))){ const v=b.dataset.lseen, i=v.lastIndexOf("|"), ref=v.slice(0,i), mon=v.slice(i+1), x=LT.L.find(y=>y.ref===ref); if(!x) return; b.disabled=true;
+    const raw=Object.assign({},x); delete raw.ref; delete raw.mon; raw.seen=true; raw.seenAt=Date.now(); raw.u=Math.max(Date.now(),(x.u||0)+1);
+    try{ await postTo(P.kensa,{ops:[{type:"late",date:"_late",equip:mon,ref,u:raw.u,raw}]}); x.seen=true; lateBadge(); lateShow($("lateAll").checked); }catch(err){ b.disabled=false; toastK("保存できませんでした："+(err.message||err)); } } });
+setTimeout(lateLoad,2500); setInterval(()=>{ if(document.visibilityState==="visible") lateLoad(); },120000);
 // 品番検索：各日報の「品番履歴」と同じ画面（工程ごとのタブ・絞り込み・候補・4M）
 function hsNew(){ const ov=$("hsOv"); if(!ov||!window.__hs){ setTimeout(()=>{ if(st.tab==="hs") hsNew(); },200); return; } if(ov.parentNode!==$("hsNewBox")) $("hsNewBox").appendChild(ov); ov.classList.add("inline"); window.__hs.open(); }
 window.__hsJump=(p,d,e,n)=>{ const k={z:"zokei",c:"chuto",s:"shot",k:"kensa"}[p]; if(!k) return; st.date=d; $("date").value=d; const pp=P[k]; if(pp.eq&&e&&pp.eq.includes(e)) st.eq[k]=e; JUMP={k,d,e:e||"",n:n||""}; open(k); };
