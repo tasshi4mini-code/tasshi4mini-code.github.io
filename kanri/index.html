@@ -449,7 +449,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v83</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v85</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2122,6 +2122,7 @@ function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.
     :`<div class="subt" style="margin:4px 0">📦 在庫：${kcMD(B.date)} の検査までの初期値（${Object.keys(B.rows||{}).length} 品番）＋ ${kcMD(kcAdd(B.date,1))} からの検査日報 ＋ 出荷済みの記録で計算${OP.excl?`・<b style="color:#c62828">現品票の品番ちがいで数えていない ${OP.excl.toLocaleString()} 個</b>`:""}・${OP.at?new Date(OP.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" 更新（2分ごと）":""}</div>`;
   if(B){ const today2=ymd(new Date()), lim=kcAdd(today2,2), sh=D.lines.filter(l=>l.pg&&l.st!=="内示"&&l.d>=today2&&l.d<=lim&&(l.pg.st==="part"||l.pg.st==="none")&&(!OD.co||l.co===OD.co));
     if(sh.length) h+=`<div class="kcsec odshort"><h3>⚠ 明後日までの出荷で足りないもの（確定）</h3>${sh.map(l=>`<div class="odl"><b>${odMD(l.d)}</b>　${esc(l.co)}　<b>${esc(l.hin)}</b>　注文 ${esc(odQ(l.qty))}　→ <b style="color:#c62828">あと ${(l.pg.need-l.pg.give).toLocaleString()} 個</b></div>`).join("")}</div>`; }
+  { const nb=L.filter(l=>l.daily&&!l.bin); if(nb.length){ const ds=[...new Set(nb.map(l=>l.d))].sort(); h+=`<div class="gpv gpq" style="font-size:15px">⚠ ${esc(nb[0].co)} の ${odMD(ds[0])}${ds.length>1?` 〜 ${odMD(ds[ds.length-1])}`:""} の注文は、便（朝便・昼便）が入る前の版で読み込んだものです。その日の「出荷予定確認」をもう一度読み込むと、便が出ます。</div>`; } }
   let side=""; if(D.lines.length){ if(sjWide()) side=sjPanel(); else h+=sjPanel(); }
   h+=D.lines.length?`<div class="odsum"><b>${odMD(OD.from)}${OD.to!==OD.from?` 〜 ${odMD(OD.to)}`:""}</b> の出荷予定　${L.length} 件${D.hidden?`<span class="subt">（読み方の設定で出さない ${D.hidden} 件）</span>`:""}・<b style="color:#c62828">確定 ${kq.toLocaleString()} 個</b>${nq?`・<b style="color:#1565c0">内示 ${nq.toLocaleString()} 個</b>`:""}</div>
     <div class="odflt"><label><input type="checkbox" id="odFu" ${OD.fu?"checked":""}> まだ指示していない注文だけ</label><input id="odQ" type="search" placeholder="🔍 品番で探す" value="${esc(OD.q||"")}" autocomplete="off"><span class="odlg"><b style="color:#1d2330">黒</b>＝準備OK　<b style="color:#c62828">赤</b>＝まだ　<i class="s-urg"></i>今日・明日で足りない <i class="s-ins"></i>指示ずみ <i class="s-ok"></i>準備OK <i class="s-done"></i>出荷済み</span></div>`:"";
@@ -2305,7 +2306,7 @@ async function odInspLoad(){ const B=OP.base; if(!B){ OP.insp={}; return; } cons
 async function odShipLoad(months){ const L=[]; await Promise.all(months.map(async m=>{ try{ (await kcLoad1(P.kensa,"_order_ship",m)).filter(x=>x.type==="ship"&&x.raw&&!x.raw.del).forEach(x=>L.push(Object.assign({ref:x.ref,m},x.raw))); }catch(e){} })); OP.ships=L; }
 async function odProgLoad(months){ if(OP.busy) return; OP.busy=true; try{ await odBaseLoad(); await Promise.all([odInspLoad(),odShipLoad(months)]); OP.at=Date.now(); }finally{ OP.busy=false; } }
 // 割り当て：lines に pg を付ける
-function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B) return;
+function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B){ sjAllocIns(lines); return; }
   const sh={}, shT={}; OP.ships.forEach(s=>{ const id=`${s.co}|${OD_K(s.hin)}|${s.d}|${s.alt||""}`; sh[id]=(sh[id]||0)+(+s.qty||0); const k=OD_K(s.hin); shT[k]=(shT[k]||0)+(+s.qty||0); });
   const pool={}; const keyOf=l=>OD_K(l.hin);
   const tgt=lines.filter(l=>l.qty!=null&&l.d>B.date).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin));
@@ -2321,7 +2322,13 @@ function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B) 
   tgt.forEach(l=>{ const k=keyOf(l); const s=sh[odLid(l)]||0, need=Math.max(0,l.qty-s); const T=need>0?take(k,need):{pal:[],got:0}; const give=Math.min(need,T.got);
     pool[k]=qOf(k).reduce((a,p)=>a+p.n,0);
     l.pg={ship:s,give,need,over:Math.max(0,T.got-need),st:s>=l.qty?"done":give>=need?"ok":give>0?"part":"none",lots:T.pal}; });
-  OP.left=pool; }
+  OP.left=pool; sjAllocIns(lines); }
+// v85：今日の検査指示を、品番ごとに出荷日の早い注文から順に割り当てる（どの注文の画面で入れた指示でも、早い出荷から使う）
+function sjAllocIns(lines){ const d=sjDay(), pool={}; lines.forEach(l=>{ l.sjA=[]; });
+  SJ.L.filter(x=>x.day===d).sort((a,b)=>(a.at||0)-(b.at||0)).forEach(x=>{ delete x.aod; const k=OD_K(x.hin); (pool[k]=pool[k]||[]).push({x,left:+x.qty||0}); });
+  lines.filter(l=>l.qty!=null&&!(l.pg&&l.pg.st==="done")).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin))
+    .forEach(l=>{ const Q=pool[OD_K(l.hin)]; if(!Q) return; let need=l.pg?Math.max(0,l.pg.need-l.pg.give):l.qty;
+      while(need>0&&Q.length){ const q=Q[0], t=Math.min(need,q.left); l.sjA.push(Object.assign({},q.x,{n:t})); if(!q.x.aod) q.x.aod=l.d; q.left-=t; need-=t; if(q.left<=0) Q.shift(); } }); }
 function odPgHtml(l){ const g=l.pg; if(!g) return ""; const q=l.qty||0, pct=q?Math.min(100,Math.round((g.ship+g.give)/q*100)):0;
   const lab=g.st==="done"?`🚚 出荷済み`:g.st==="ok"?(g.ship?`準備OK（出荷済み ${g.ship.toLocaleString()}）`:"✓ 準備OK"):g.st==="part"?`あと ${(g.need-g.give).toLocaleString()} 個`:"未";
   return `<span class="odpgw"><span class="odpg ${g.st}"><i style="width:${pct}%"></i></span><span class="odps ${g.st}">${lab}</span></span>${odLotsHtml(l)}`; }
@@ -2452,12 +2459,12 @@ function sjMinInfo(hin,name,per){ const T=sjCfg().time, t=(T.tbl||[]).find(x=>OD
 function sjMin(hin,name,per){ return sjMinInfo(hin,name,per).m; }
 // 手入力した時間を覚える（品番・分・その時の1杯の個数）
 async function sjLearn(hin,min,per){ const T=sjCfg().time; T.tbl=(T.tbl||[]).filter(x=>OD_K(x[0])!==OD_K(hin)); T.tbl.push([hin,min,per]); try{ await odCfgSave(); }catch(e){ toastK("時間を覚えられませんでした："+(e.message||e)); } }
-const sjToday=l=>SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l));
-const sjYest=l=>SJ.L.filter(x=>x.day===kcAdd(sjDay(),-1)&&x.lid===odLid(l));
+const sjToday=l=>l.sjA||SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l));
+const sjYest=l=>SJ.L.filter(x=>x.day===kcAdd(sjDay(),-1)&&OD_K(x.hin)===OD_K(l.hin));   // v85：注文書を読み直しても使えるよう、品番で探す
 // まだ検査が必要な数（在庫で足りない分）と、今日の指示で足りない数
-function sjNeed(l){ if(l.qty==null) return null; const g=l.pg; const need=g?Math.max(0,g.need-g.give):l.qty; const ins=sjToday(l).reduce((a,x)=>a+(+x.qty||0),0); return {need,ins,rest:Math.max(0,need-ins)}; }
+function sjNeed(l){ if(l.qty==null) return null; const g=l.pg; const need=g?Math.max(0,g.need-g.give):l.qty; const ins=sjToday(l).reduce((a,x)=>a+(x.n!=null?x.n:(+x.qty||0)),0); return {need,ins,rest:Math.max(0,need-ins)}; }
 function sjLineHtml(l){ if(l.qty==null||(l.pg&&l.pg.st==="done")) return ""; const n=sjNeed(l); if(!n) return ""; const T=sjToday(l), Y=sjYest(l);
-  let h=T.map(x=>`<span class="sjchip" data-sjx="${esc(x.ref)}" title="今日の検査指示（押すと取り消し）">📋${esc(x.insp)}${SJ_PRI[(x.pri||1)-1]||""} ${(+x.per).toLocaleString()}×${x.cups}</span>`).join("");
+  let h=T.map(x=>`<span class="sjchip" data-sjx="${esc(x.ref)}" title="今日の検査指示（押すと取り消し）">📋${esc(x.insp)}${SJ_PRI[(x.pri||1)-1]||""} ${(+x.per).toLocaleString()}×${x.cups}${x.n!=null&&x.n<(+x.qty||0)?`<small>（うち ${x.n.toLocaleString()}）</small>`:""}</span>`).join("");
   if(n.need>0&&n.rest>0){ h+=`<button class="sjb" data-sj="${esc(odLid(l))}">📋 指示 <b>あと ${n.rest.toLocaleString()} 個</b></button>`;
     if(Y.length&&!T.length) h+=`<button class="sjb y" data-sjre="${esc(odLid(l))}" title="昨日の指示の人・順番で入れる">昨日 ${esc(Y.map(x=>x.insp+(SJ_PRI[(x.pri||1)-1]||"")).join("・"))} の残り → 今日も同じ人に</button>`; }
   else if(n.need>0) h+=`<span class="sjok">📋 指示ずみ</span>`;
@@ -2681,7 +2688,7 @@ async function sjCfgSave(){ const C=sjCfg(); if($("sjOdPin")) OD.cfg.odPin=$("sj
   try{ await odCfgSave(); toastK("保存しました"); odDlgClose(); odRender(); }catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
 function sjTplBuf(){ const b64=LS.get("kanri:sjTpl",null)||SJ_TPL; const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
 async function sjExcel(){ const d=sjDay(), T=SJ.L.filter(x=>x.day===d); if(!T.length){ toastK("今日の検査指示がまだありません"); return; } await hzLib(HZ_XLSX);
-  const by={}; T.sort((a,b)=>(a.pri||0)-(b.pri||0)||a.at-b.at).forEach(x=>(by[x.insp]=by[x.insp]||[]).push({hin:x.hin,name:x.name,per:+x.per,cups:+x.cups,min:x.min,haiki:x.haiki,red:x.od===kcAdd(d,1),od:`${+x.od.slice(5,7)}/${+x.od.slice(8)}`}));
+  const by={}; T.sort((a,b)=>(a.pri||0)-(b.pri||0)||a.at-b.at).forEach(x=>(by[x.insp]=by[x.insp]||[]).push({hin:x.hin,name:x.name,per:+x.per,cups:+x.cups,min:x.min,haiki:x.haiki,red:(x.aod||x.od)===kcAdd(d,1),od:`${+(x.aod||x.od).slice(5,7)}/${+(x.aod||x.od).slice(8)}`}));
   try{ const r=sjBuild(sjTplBuf(),by,d); const blob=new Blob([r.data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`検査指示書_${d.replace(/-/g,"")}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     toastK(r.miss.length?`Excel を出しました（ひな形にシートがない人：${r.miss.join("・")}）`:"Excel を出しました"); }catch(e){ toastK("Excel を作れませんでした："+(e.message||e)); } }
 $("odBody").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-sj]"))){ sjDlg(b.dataset.sj); return; } if((b=e.target.closest("[data-sjre]"))){ sjDlg(b.dataset.sjre,true); return; }
