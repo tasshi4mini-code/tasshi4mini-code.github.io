@@ -238,7 +238,9 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 #odPage{flex:1 1 auto;overflow-y:auto}#odPage[hidden]{display:none}#odPage.oddrag{outline:4px dashed #00838f;outline-offset:-8px}
 .odcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:8px}.odcard{background:#fff;border:1px solid #cfd8dc;border-radius:12px;padding:8px 10px}.odcard.today{border:3px solid #00838f}.odcard.tmr{border:2px solid #4db6ac}
 .odcard h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:18px}.odtag{background:#00838f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px}.odtag.t{background:#4db6ac}.odtag.d{background:#90a4ae}
-.odco{border-top:1px dashed #cfd8dc;padding:4px 0}.odcon{font-weight:bold;color:#37474f;font-size:13px}.odl{font-size:15px;line-height:1.6;padding-left:6px}.odl.kak b,.odl.kak .odq{color:#c62828}.odl.nai b,.odl.nai .odq{color:#1565c0}.odl.nai{opacity:.85}
+.odco{border-top:1px dashed #cfd8dc;padding:4px 0}.odcon{font-weight:bold;color:#37474f;font-size:13px}.odl{font-size:15px;line-height:1.6;padding-left:6px}.odl.kak>b,.odl.kak>.odq{color:#c62828}.odl.nai>b,.odl.nai>.odq{color:#1565c0}
+/* v80：準備ができたもの（準備OK・出荷済み）は品番と個数を黒。まだのもの（検査が終わっていない・準備ができていない）は赤 */
+.odl.s-ok>b,.odl.s-ok>.odq,.odl.s-done>b,.odl.s-done>.odq{color:#1d2330!important}.odl.nai{opacity:.85}
 .odq{font-weight:bold;margin-left:4px}.odst{font-size:11px;background:#e3f2fd;color:#1565c0;border-radius:4px;padding:0 4px;margin-left:4px}.odsub{font-size:11px;background:#eceff1;border-radius:4px;padding:0 4px;margin-left:4px}.odalt{color:#6d4c41;font-size:13px}
 .odt td.kak{color:#c62828;font-weight:bold}.odt td.nai{color:#1565c0}.odt th.today{background:#b2ebf2}.odt th.tmr{background:#e0f2f1}.odt td:first-child,.odt th:first-child{position:sticky;left:0;background:#fff;z-index:1}
 #odDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:center;justify-content:center;padding:10px}#odDlg[hidden]{display:none}#odDlgBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1200px,96vw);max-height:94vh;overflow:auto}
@@ -445,7 +447,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v79</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v80</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2120,7 +2122,7 @@ function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.
     if(sh.length) h+=`<div class="kcsec odshort"><h3>⚠ 明後日までの出荷で足りないもの（確定）</h3>${sh.map(l=>`<div class="odl"><b>${odMD(l.d)}</b>　${esc(l.co)}　<b>${esc(l.hin)}</b>　注文 ${esc(odQ(l.qty))}　→ <b style="color:#c62828">あと ${(l.pg.need-l.pg.give).toLocaleString()} 個</b></div>`).join("")}</div>`; }
   let side=""; if(D.lines.length){ if(sjWide()) side=sjPanel(); else h+=sjPanel(); }
   h+=D.lines.length?`<div class="odsum"><b>${odMD(OD.from)}${OD.to!==OD.from?` 〜 ${odMD(OD.to)}`:""}</b> の出荷予定　${L.length} 件${D.hidden?`<span class="subt">（読み方の設定で出さない ${D.hidden} 件）</span>`:""}・<b style="color:#c62828">確定 ${kq.toLocaleString()} 個</b>${nq?`・<b style="color:#1565c0">内示 ${nq.toLocaleString()} 個</b>`:""}</div>
-    <div class="odflt"><label><input type="checkbox" id="odFu" ${OD.fu?"checked":""}> まだ指示していない注文だけ</label><input id="odQ" type="search" placeholder="🔍 品番で探す" value="${esc(OD.q||"")}" autocomplete="off"><span class="odlg"><i class="s-urg"></i>今日・明日で足りない <i class="s-ins"></i>指示ずみ <i class="s-ok"></i>準備OK <i class="s-done"></i>出荷済み</span></div>`:"";
+    <div class="odflt"><label><input type="checkbox" id="odFu" ${OD.fu?"checked":""}> まだ指示していない注文だけ</label><input id="odQ" type="search" placeholder="🔍 品番で探す" value="${esc(OD.q||"")}" autocomplete="off"><span class="odlg"><b style="color:#1d2330">黒</b>＝準備OK　<b style="color:#c62828">赤</b>＝まだ　<i class="s-urg"></i>今日・明日で足りない <i class="s-ins"></i>指示ずみ <i class="s-ok"></i>準備OK <i class="s-done"></i>出荷済み</span></div>`:"";
   if(!D.lines.length) h+=`<div class="mrready"><b>まだ注文表がありません</b><br>注文表（Excel）をこの画面にドラッグするか、「📄 注文表を読み込む」を押してください。</div>`;
   else if(!days.length) h+=`<div class="mrready"><b>この期間の出荷予定はありません</b></div>`;
   else if(OD.view==="day"){
