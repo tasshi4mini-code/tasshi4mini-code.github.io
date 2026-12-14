@@ -250,6 +250,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .sjfold{border:1px solid #b39ddb;background:#fff;color:#4527a0;border-radius:6px;padding:0 8px;min-height:28px;font-size:14px;cursor:pointer}.sjsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}.sjsm b{color:#4527a0}.sjsm.over b{color:#c62828}
 .sji small{display:block;font-size:12px;color:#7e57c2;font-weight:normal}.sji.on small{color:#e8eaf6}.sji small.over{color:#c62828;font-weight:bold}.sji.on small.over{color:#ffcdd2}
 .sjcum{margin:4px 0 2px;padding:8px 12px;border-radius:8px;background:#ede7f6;color:#311b92;font-size:16px}.sjcum.over{background:#ffebee;color:#b71c1c}
+.sjperi{font-size:13px;color:#2e7d32;margin:-4px 0 4px}.sjperi .ask{color:#c62828;font-size:15px}.sjrw select.sjC{font-size:17px;min-width:64px}
 .odlotb{margin-left:6px;font-size:12px;padding:1px 8px;min-height:24px;border-radius:999px;border:1px solid #a5d6a7;background:#f1f8e9;color:#2e7d32;cursor:pointer;vertical-align:2px;font-weight:bold}.odlotb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}.odlots[hidden]{display:none!important}
 .odlots{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 2px 4px;font-size:13px;align-items:center}.odlots span{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px;white-space:nowrap}.odlots span.unk{background:#f5f5f5;border-color:#ccc;color:#777}.odlots span.two{background:#e3f2fd;border-color:#90caf9}.odlots span.ov{background:#fff3e0;border-color:#ffb74d;color:#e65100;font-weight:bold}.odlots span.sh{background:#ffebee;border-color:#ef9a9a;color:#c62828;font-weight:bold}
 .odbin{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:bold;vertical-align:1px;white-space:nowrap}.odbin.ba{background:#fff3e0;color:#e65100;border:1px solid #ffb74d}.odbin.bh{background:#e3f2fd;color:#1565c0;border:1px solid #64b5f6}
@@ -301,7 +302,7 @@ body:has(#odDlg:not([hidden])) #eewDot{display:none}
 .sjpanel{border:2px solid #7e57c2}.sjpanel h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sjp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 0;border-top:1px dashed #d1c4e9}.sjp>b{min-width:64px}.sjh{font-weight:bold;min-width:52px;color:#4527a0}.sjh.over{color:#c62828}
 .sjnext{margin-top:6px;font-size:14px;color:#c62828}.sjf{margin:10px 0;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sjf input,.sjf select{font-size:17px}.sji{font-size:16px;padding:8px 12px;border:2px solid #b39ddb;background:#fff;border-radius:10px}.sji.on{background:#5e35b1;color:#fff;border-color:#5e35b1}.lateb{background:#c62828!important;color:#fff!important;border-color:#c62828!important;font-weight:bold;animation:latep 2s infinite}@keyframes latep{50%{box-shadow:0 0 0 5px rgba(198,40,40,.35)}}.lateb[hidden]{display:none}
 #lateDlg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:950;display:flex;align-items:center;justify-content:center;padding:10px}#lateDlg[hidden]{display:none}#lateBox{background:#fff;border-radius:12px;padding:12px 14px;width:min(1100px,96vw);max-height:92vh;overflow:auto}.latech{font-size:13px}.latech b{color:#c62828}.odpg{display:inline-block;width:70px;height:9px;border-radius:5px;background:#eceff1;margin:0 4px 0 8px;vertical-align:middle;overflow:hidden}.odpg i{display:block;height:100%;background:#9e9e9e}.odpg.ok i{background:#43a047}.odpg.part i{background:#fb8c00}.odpg.done i{background:#1e88e5}
-.odps{font-size:12px;font-weight:bold;margin-right:4px}.odps.ok{color:#2e7d32}.odps.part{color:#e65100}.odps.none{color:#9e9e9e}.odps.done{color:#1565c0}.odshipb{font-size:13px;padding:1px 6px;min-height:0;margin-left:2px}.odshipb.x{padding:1px 4px}
+.odps{font-size:12px;font-weight:bold;margin-right:4px;white-space:nowrap}.odpgw{display:inline-block;white-space:nowrap}.odps.ok{color:#2e7d32}.odps.part{color:#e65100}.odps.none{color:#9e9e9e}.odps.done{color:#1565c0}.odshipb{font-size:13px;padding:1px 6px;min-height:0;margin-left:2px}.odshipb.x{padding:1px 4px}
 .odl:has(.odps.done) b,.odl:has(.odps.done) .odq{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}.odshort{border:2px solid #c62828}.odshort h3{color:#c62828;margin:0 0 4px}
 .odt td.pg-ok{background:#e8f5e9}.odt td.pg-part{background:#fff3e0}.odt td.pg-done{background:#e3f2fd}.odtm{font-size:11px;font-weight:bold;color:#555}.odsum{margin:6px 0;font-size:16px}
 #gpPage{flex:1 1 auto;overflow-y:auto}#gpPage[hidden]{display:none}#gpPage.gpdrag{outline:4px dashed #3d3a8c;outline-offset:-8px}
@@ -448,7 +449,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v81</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v83</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2323,7 +2324,7 @@ function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B) 
   OP.left=pool; }
 function odPgHtml(l){ const g=l.pg; if(!g) return ""; const q=l.qty||0, pct=q?Math.min(100,Math.round((g.ship+g.give)/q*100)):0;
   const lab=g.st==="done"?`🚚 出荷済み`:g.st==="ok"?(g.ship?`準備OK（出荷済み ${g.ship.toLocaleString()}）`:"✓ 準備OK"):g.st==="part"?`あと ${(g.need-g.give).toLocaleString()} 個`:"未";
-  return `<span class="odpg ${g.st}"><i style="width:${pct}%"></i></span><span class="odps ${g.st}">${lab}</span>${odLotsHtml(l)}`; }
+  return `<span class="odpgw"><span class="odpg ${g.st}"><i style="width:${pct}%"></i></span><span class="odps ${g.st}">${lab}</span></span>${odLotsHtml(l)}`; }
 // v78：この注文に出すロット（検査した順に割り当て）
 // v81：ロットは「📦 ロット」ボタンを押したときだけ出す（開いた行は覚えておく）
 const OD_LOTO=new Set();
@@ -2396,9 +2397,9 @@ const SJ_TPL="UEsDBBQABgAIAAAAIQAgmUyZsQEAANEJAAATAAgCW0NvbnRlbnRfVHlwZXNdLnhtbC
 function sjCol(c){ let n=0; for(const ch of c) n=n*26+ch.charCodeAt(0)-64; return n; }
 function sjEsc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 // シートの XML のセル1つを書きかえる（v：数字・文字・""＝空にする。式は消す）
-function sjSet(xml,ref,v){ const m=/^([A-Z]+)(\d+)$/.exec(ref), col=m[1], row=+m[2];
+function sjSet(xml,ref,v,sty){ const m=/^([A-Z]+)(\d+)$/.exec(ref), col=m[1], row=+m[2];
   const re=new RegExp(`<c r="${ref}"(?=[\\s>/])([^>]*?)(?:/>|>([\\s\\S]*?)</c>)`); let attrs="";
-  const mk=(a)=>{ a=a.replace(/\s+t="[^"]*"/,""); if(v===""||v==null) return `<c r="${ref}"${a}/>`; if(typeof v==="number") return `<c r="${ref}"${a}><v>${v}</v></c>`; return `<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${sjEsc(v)}</t></is></c>`; };
+  const mk=(a)=>{ a=a.replace(/\s+t="[^"]*"/,""); if(sty!=null) a=a.replace(/\s+s="[^"]*"/,"")+` s="${sty}"`; if(v===""||v==null) return `<c r="${ref}"${a}/>`; if(typeof v==="number") return `<c r="${ref}"${a}><v>${v}</v></c>`; return `<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${sjEsc(v)}</t></is></c>`; };
   if(re.test(xml)) return xml.replace(re,(all,a)=>mk(a.replace(/\s*r="[^"]*"/,"")));
   // セルがない：行の中の正しい位置に入れる
   const rre=new RegExp(`<row r="${row}"([^>]*?)(/>|>([\\s\\S]*?)</row>)`); const rm=rre.exec(xml);
@@ -2408,6 +2409,14 @@ function sjSet(xml,ref,v){ const m=/^([A-Z]+)(\d+)$/.exec(ref), col=m[1], row=+m
   return xml.replace(rre,()=>`<row r="${row}"${rm[1]}>${out}</row>`); }
 // tpl：ひな形（xlsx の ArrayBuffer）、by：{検査員名:[{hin,name,per,cups,min,od,haiki}]}、day：YYYY-MM-DD
 function sjBuild(tpl,by,day){ const XL=XLSX.CFB, z=XL.read(new Uint8Array(tpl),{type:"array"});
+  // v83：翌日出荷の日付は赤字（もとのセルの書式をまねて、文字の色だけ赤にした書式を足す）
+  let sty=null; const redMap={}; const sjRed=(xml,ref)=>{ const m=new RegExp(`<c r="${ref}"(?=[\\s>/])[^>]*?\\ss="(\\d+)"`).exec(xml), s0=m?+m[1]:0; if(redMap[s0]!=null) return redMap[s0];
+    if(sty==null) sty=get("xl/styles.xml"); const fx=/<fonts([^>]*)>([\s\S]*?)<\/fonts>/.exec(sty), cx=/<cellXfs([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(sty); if(!fx||!cx) return s0;
+    const fonts=fx[2].match(/<font\b[\s\S]*?<\/font>|<font\b[^>]*\/>/g)||[], xfs=cx[2].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g)||[]; const xf=xfs[s0]||xfs[0]; const fid=+((/fontId="(\d+)"/.exec(xf)||[])[1]||0);
+    let f=fonts[fid]||"<font></font>"; if(/\/>$/.test(f)&&!/<\/font>/.test(f)) f=f.replace(/\/>$/,"></font>"); f=f.replace(/<color\b[^>]*\/>/g,"").replace(/<b\/>/g,"").replace(/^<font\b([^>]*)>/,'<font$1><b/>').replace(/(<sz\b[^>]*\/>)/,'$1<color rgb="FFFF0000"/>'); if(!/<color /.test(f)) f=f.replace(/<\/font>$/,'<color rgb="FFFF0000"/></font>');
+    const nf=fonts.length, nx=xfs.length; const xf2=xf.replace(/fontId="\d+"/,`fontId="${nf}"`).replace(/<xf\b/,'<xf applyFont="1"').replace(/applyFont="1"([^>]*)applyFont="[01]"/,'applyFont="1"$1');
+    sty=sty.replace(fx[0],`<fonts${fx[1].replace(/count="\d+"/,`count="${nf+1}"`)}>${fx[2]}${f}</fonts>`); const cx2=/<cellXfs([^>]*)>([\s\S]*?)<\/cellXfs>/.exec(sty);
+    sty=sty.replace(cx2[0],`<cellXfs${cx2[1].replace(/count="\d+"/,`count="${nx+1}"`)}>${cx2[2]}${xf2}</cellXfs>`); return redMap[s0]=nx; };
   const fi=nm=>z.FullPaths.findIndex(p=>p.toLowerCase().endsWith("/"+nm.toLowerCase())), get=nm=>{ const i=fi(nm); if(i<0) return ""; const c=z.FileIndex[i].content; return new TextDecoder("utf-8").decode(c instanceof Uint8Array?c:Uint8Array.from(c)); };
   const put=(nm,txt)=>{ const i=fi(nm); z.FileIndex[i].content=new TextEncoder().encode(txt); z.FileIndex[i].size=z.FileIndex[i].content.length; };
   let wbx=get("xl/workbook.xml"); const rel=get("xl/_rels/workbook.xml.rels"), rid={}; (rel.match(/<Relationship [^>]*>/g)||[]).forEach(x=>{ const i=/Id="([^"]+)"/.exec(x), t=/Target="([^"]+)"/.exec(x); if(i&&t) rid[i[1]]=t[1].replace(/^\/?(xl\/)?/,""); });
@@ -2417,8 +2426,9 @@ function sjBuild(tpl,by,day){ const XL=XLSX.CFB, z=XL.read(new Uint8Array(tpl),{
     const L=(by[nm]||[]).slice(0,30); xml=sjSet(xml,"A5",L.length?serial:"");
     for(let k=0;k<30;k++){ const r=5+k, x=L[k]||null;
       xml=sjSet(xml,"D"+r,x?x.hin:""); xml=sjSet(xml,"I"+r,x?(x.name||""):""); xml=sjSet(xml,"K"+r,x&&x.per?x.per:""); xml=sjSet(xml,"O"+r,x&&x.cups?x.cups:"");
-      xml=sjSet(xml,"Q"+r,x&&x.haiki?"○":""); xml=sjSet(xml,"W"+r,x&&x.min?x.min:""); xml=sjSet(xml,"AC"+r,x?(x.od||""):""); }
+      xml=sjSet(xml,"Q"+r,x&&x.haiki?"○":""); xml=sjSet(xml,"W"+r,x&&x.min?x.min:""); xml=sjSet(xml,"AC"+r,x?(x.od||""):"",x&&x.red?sjRed(xml,"AC"+r):null); }
     put(path,xml); });
+  if(sty!=null) put("xl/styles.xml",sty);
   Object.keys(by).forEach(nm=>{ if(!sheets[nm]) miss.push(nm); });
   if(!/fullCalcOnLoad/.test(wbx)){ wbx=/<calcPr\b/.test(wbx)?wbx.replace(/<calcPr\b/,'<calcPr fullCalcOnLoad="1"'):wbx.replace(/<\/workbook>/,'<calcPr fullCalcOnLoad="1"/></workbook>'); put("xl/workbook.xml",wbx); }
   // 計算結果の保存（calcChain）は古いので消す
@@ -2591,13 +2601,22 @@ function sjActHtml(hin,per){ const A=sjAct(hin); if(!A) return SJA.S?`<span clas
   return `<span class="sjact">📊 実績 <b>${v}分</b>（直近${A.n}回）<button class="sjadd" data-sjuse="${v}">実績の時間にする</button>${Object.keys(A.byW).length>1?`<span class="subt">　人ごと：${W}</span>`:""}</span>`; }
 // v74：1つの注文を「入り数×杯」の複数の行で指示（例 300×2・200×1）
 function sjNoteSplit(l){ const out=[]; String(l.note||"").replace(/(\d[\d,]*)\s*[x×X＊*]\s*(\d+)/g,(_,a,b)=>{ const p=+a.replace(/,/g,""), c=+b; if(p&&c) out.push([p,c]); }); return out; }
-function sjPerOf(hin){ const C=sjCfg(); return sjPer(hin)||(C.per||{})[OD_K(hin)]||null; }
+// v82：入り数 … 入り数マスター → 覚えた入り数 → 決まっている品番 → 過去の検査実績（1回の検査＝1パレットの個数でいちばん多いもの）
+const SJ_PER_DEF=[["FP20-0646-FJP",250]];
+function sjPerInfo(hin){ const C=sjCfg(), k=OD_K(hin); let n=sjPer(hin); if(n) return {n,src:"pack"}; n=(C.per||{})[k]; if(n) return {n:+n,src:"learn"};
+  const d=SJ_PER_DEF.find(x=>k.startsWith(OD_K(x[0]))); if(d) return {n:d[1],src:"def"};
+  const cnt={}; ((SJA.S||{})[k]||[]).forEach(x=>{ if(x.t>0) cnt[x.t]=(cnt[x.t]||0)+1; }); ((OP.lotQ||{})[k]||[]).forEach(x=>{ if(x.n>0&&!cnt[x.n]) cnt[x.n]=1; });
+  const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||(+b[0])-(+a[0]))[0]; if(best) return {n:+best[0],src:"jisseki",c:best[1],all:Object.values(cnt).reduce((a,b)=>a+b,0)};
+  return {n:null,src:null}; }
+function sjPerOf(hin){ return sjPerInfo(hin).n; }
 function sjSplit(l,rest,Y){ if(rest<=0) rest=0; if(Y&&+Y.per) return [[+Y.per,Math.max(1,Math.ceil(rest/+Y.per))]];
   const N=sjNoteSplit(l); if(N.length){ const sum=N.reduce((a,x)=>a+x[0]*x[1],0); if(sum<=rest||!rest) return N; let r=rest; const o=[]; for(const [p,c] of N){ if(r<=0) break; const k=Math.min(c,Math.ceil(r/p)); o.push([p,k]); r-=p*k; } return o.length?o:N; }
-  const per=sjPerOf(l.hin)||600; if(!rest) return [[per,1]]; const f=Math.floor(rest/per), m=rest%per; const o=[]; if(f) o.push([per,f]); if(m) o.push([m,1]); return o; }
-const sjRowHtml=(p,c)=>`<span class="sjrw"><input class="sjP" inputmode="numeric" value="${p}" style="width:90px"> 個 × <input class="sjC" inputmode="numeric" value="${c}" style="width:60px"> 杯 <button class="sjrm" data-sjrm="1" title="この行を消す">✕</button></span>`;
+  const per=sjPerOf(l.hin); if(!per) return [["",1]]; if(!rest) return [[per,1]]; const f=Math.floor(rest/per), m=rest%per; const o=[]; if(f) o.push([per,f]); if(m) o.push([m,1]); return o; }
+const sjRowHtml=(p,c)=>`<span class="sjrw"><input class="sjP" inputmode="numeric" value="${p}" style="width:90px"> 個 × <select class="sjC">${Array.from({length:Math.max(20,+c||1)},(_,i)=>`<option value="${i+1}" ${i+1===(+c||1)?"selected":""}>${i+1}</option>`).join("")}</select> 杯 <button class="sjrm" data-sjrm="1" title="この行を消す">✕</button></span>`;
 function sjRowsGet(){ return [...document.querySelectorAll("#sjRows .sjrw")].map(r=>[+String(r.querySelector(".sjP").value).replace(/[^\d]/g,""),+String(r.querySelector(".sjC").value).replace(/[^\d]/g,"")]).filter(x=>x[0]&&x[1]); }
 async function sjDlg(lid,re){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l) return; const n=sjNeed(l), C=sjCfg(), Y=re?sjYest(l)[0]:null;
+  if(!sjPerOf(l.hin)&&!sjNoteSplit(l).length&&!SJA.S){ odDlg(`<div class="mrwait">入り数を過去の検査実績から探しています…</div>`); try{ await sjActLoad(); }catch(e){} }
+  const PI=sjPerInfo(l.hin);
   const rows=sjSplit(l,n.rest,Y), insp=Y?Y.insp:(LS.get("kanri:sjLast","")||C.insp[0]), fromNote=!Y&&sjNoteSplit(l).length;
   const nextPri=nm=>SJ.L.filter(x=>x.day===sjDay()&&x.insp===nm).reduce((a,x)=>Math.max(a,x.pri||0),0)+1;
   odDlg(`<h3 style="margin:0 0 6px">📋 検査指示（${odMD(sjDay())}）</h3><div style="font-size:16px"><b>${esc(l.co)}</b>　出荷 ${odMD(l.d)}　<b>${esc(l.hin)}</b> ${esc(l.name||"")}　注文 ${esc(odQ(l.qty))}${odNote(l)?` <span class="subt">（${esc(odNote(l))}）</span>`:""}　→ 検査が必要 <b>${n.need.toLocaleString()} 個</b>${n.ins?`（今日の指示ずみ ${n.ins.toLocaleString()}）`:""}</div>
@@ -2605,6 +2624,7 @@ async function sjDlg(lid,re){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(
     <div class="sjcum" id="sjCum"></div>
     <div class="sjf"><b>優先</b> <select id="sjPri">${Array.from({length:10},(_,i)=>`<option value="${i+1}">${SJ_PRI[i]}</option>`).join("")}</select>
       　<b>入り数</b> <span id="sjRows">${rows.map(r=>sjRowHtml(r[0],r[1])).join("")}</span> <button id="sjAdd" class="sjadd">＋ 入り数のちがう杯</button> ＝ <b id="sjQty"></b>${fromNote?` <span class="subt" style="color:#2e7d32">✔ 注文表の入り数から</span>`:""}</div>
+    <div class="sjperi">${fromNote||Y?"":PI.src==="pack"?"✔ 入り数：入り数マスターから":PI.src==="learn"?"✔ 入り数：前に入れた入り数":PI.src==="def"?"✔ 入り数：決まっている入り数":PI.src==="jisseki"?`✔ 入り数：過去の検査実績から（${PI.all}回のうち ${PI.c}回が ${PI.n}個）`:`<b class="ask">❓ この品番の入り数がわかりません（入り数マスターにも、過去の検査実績にもありません）。1杯の個数を入れてください → 次から覚えます</b>`}</div>
     <div class="sjf"><b>時間/1杯</b> <input id="sjMin" inputmode="decimal" value="" style="width:70px"> 分 <span class="subt" id="sjMinP"></span> <span id="sjTot" class="subt"></span>　<label class="odchk"><input type="checkbox" id="sjHai"> 廃棄</label></div>
     <div class="sjf" id="sjAct" style="margin-top:-4px"></div>
     <div class="oddbt sticky"><span class="subt kbh">Enter：指示に入れる　Esc：やめる　1〜${C.insp.length}：検査員</span><button data-odx="1">やめる</button><button class="pri" data-sjsave="${esc(lid)}">指示に入れる</button></div>`);
@@ -2617,7 +2637,11 @@ async function sjDlg(lid,re){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(
   const setMin=()=>{ const m=sjMin(l.hin,l.name,p0()); $("sjMin").value=m==null?"":m; upd(); };
   const setIns=nm=>{ document.querySelectorAll("#sjIns .sji").forEach(b=>b.classList.toggle("on",b.dataset.sjins===nm)); $("sjPri").value=String(Math.min(10,Y&&Y.insp===nm?Y.pri:nextPri(nm))); if($("sjCum")) upd(); };
   setIns(insp); setMin();
-  $("sjRows").oninput=e=>{ const first=e.target.closest(".sjrw")===document.querySelector("#sjRows .sjrw"); if(first&&e.target.classList.contains("sjP")) setMin(); else upd(); };
+  const unk=!PI.n&&!fromNote&&!Y; let at=null;
+  $("sjRows").oninput=e=>{ const first=e.target.closest(".sjrw")===document.querySelector("#sjRows .sjrw"); if(first&&e.target.classList.contains("sjP")){
+      if(unk&&document.querySelectorAll("#sjRows .sjrw").length<=2){ clearTimeout(at); at=setTimeout(()=>{ const p=+String(e.target.value).replace(/[^\d]/g,""); if(!p||!n.rest) return; const f=Math.floor(n.rest/p), m=n.rest%p, o=[]; if(f) o.push([p,f]); if(m) o.push([m,1]); $("sjRows").innerHTML=o.map(r=>sjRowHtml(r[0],r[1])).join(""); const i0=document.querySelector("#sjRows .sjP"); if(i0){ i0.focus(); i0.setSelectionRange(99,99); } setMin(); },600); }
+      setMin(); } else upd(); };
+  $("sjRows").onchange=e=>{ if(e.target.classList.contains("sjC")) upd(); };
   $("sjRows").onclick=e=>{ if(e.target.closest("[data-sjrm]")&&document.querySelectorAll("#sjRows .sjrw").length>1){ e.target.closest(".sjrw").remove(); setMin(); } };
   $("sjAdd").onclick=()=>{ const R=sjRowsGet(), q=R.reduce((a,x)=>a+x[0]*x[1],0), r=Math.max(0,n.rest-q); $("sjRows").insertAdjacentHTML("beforeend",sjRowHtml(r||"",1)); upd(); };
   $("sjMin").oninput=upd; $("sjAct").onclick=e=>{ const b=e.target.closest("[data-sjuse]"); if(b){ $("sjMin").value=b.dataset.sjuse; upd(); } };
@@ -2625,7 +2649,7 @@ async function sjDlg(lid,re){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(
 async function sjSave(lid){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l) return; const insp=(document.querySelector("#sjIns .sji.on")||{}).dataset?.sjins; const R=sjRowsGet(), min=parseFloat($("sjMin").value)||null;
   if(!insp||!R.length){ toastK("検査員・入り数・杯数を入れてください"); return; } LS.set("kanri:sjLast",insp);
   const per0=R[0][0], C=sjCfg(), mi=sjMinInfo(l.hin,l.name,per0), learn=min&&min!==mi.m; let learnP=false;
-  if(!sjPer(l.hin)&&!sjNoteSplit(l).length&&(C.per||{})[OD_K(l.hin)]!==per0&&per0!==600){ C.per=C.per||{}; C.per[OD_K(l.hin)]=per0; learnP=true; }
+  { const pi=sjPerInfo(l.hin); if(pi.src!=="pack"&&!sjNoteSplit(l).length&&pi.n!==per0&&(C.per||{})[OD_K(l.hin)]!==per0&&!(pi.n&&R.length===1&&R[0][1]===1&&per0<pi.n)){ C.per=C.per||{}; C.per[OD_K(l.hin)]=per0; learnP=true; } }
   if(learn) sjLearn(l.hin,min,per0); else if(learnP) odCfgSave().catch(()=>{});
   const day=sjDay(), at0=Date.now(), pri=+$("sjPri").value, hai=$("sjHai").checked, ops=[], recs=[];
   R.forEach(([per,cups],i)=>{ const at=at0+i, m=min?Math.round(min*per/per0*10)/10:null, raw={day,insp,pri,hin:l.hin,name:l.name||"",per,cups,qty:per*cups,min:m,haiki:hai,co:l.co,od:l.d,lid,at,u:at}, ref=`${day}|${insp}|${at}`; recs.push(Object.assign({ref},raw)); ops.push({type:"sj",date:"_shiji",equip:day.slice(0,7),ref,u:at,raw}); });
@@ -2657,7 +2681,7 @@ async function sjCfgSave(){ const C=sjCfg(); if($("sjOdPin")) OD.cfg.odPin=$("sj
   try{ await odCfgSave(); toastK("保存しました"); odDlgClose(); odRender(); }catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
 function sjTplBuf(){ const b64=LS.get("kanri:sjTpl",null)||SJ_TPL; const bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
 async function sjExcel(){ const d=sjDay(), T=SJ.L.filter(x=>x.day===d); if(!T.length){ toastK("今日の検査指示がまだありません"); return; } await hzLib(HZ_XLSX);
-  const by={}; T.sort((a,b)=>(a.pri||0)-(b.pri||0)||a.at-b.at).forEach(x=>(by[x.insp]=by[x.insp]||[]).push({hin:x.hin,name:x.name,per:+x.per,cups:+x.cups,min:x.min,haiki:x.haiki,od:`${+x.od.slice(5,7)}/${+x.od.slice(8)}`}));
+  const by={}; T.sort((a,b)=>(a.pri||0)-(b.pri||0)||a.at-b.at).forEach(x=>(by[x.insp]=by[x.insp]||[]).push({hin:x.hin,name:x.name,per:+x.per,cups:+x.cups,min:x.min,haiki:x.haiki,red:x.od===kcAdd(d,1),od:`${+x.od.slice(5,7)}/${+x.od.slice(8)}`}));
   try{ const r=sjBuild(sjTplBuf(),by,d); const blob=new Blob([r.data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`検査指示書_${d.replace(/-/g,"")}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     toastK(r.miss.length?`Excel を出しました（ひな形にシートがない人：${r.miss.join("・")}）`:"Excel を出しました"); }catch(e){ toastK("Excel を作れませんでした："+(e.message||e)); } }
 $("odBody").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-sj]"))){ sjDlg(b.dataset.sj); return; } if((b=e.target.closest("[data-sjre]"))){ sjDlg(b.dataset.sjre,true); return; }
