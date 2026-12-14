@@ -250,6 +250,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .sjfold{border:1px solid #b39ddb;background:#fff;color:#4527a0;border-radius:6px;padding:0 8px;min-height:28px;font-size:14px;cursor:pointer}.sjsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}.sjsm b{color:#4527a0}.sjsm.over b{color:#c62828}
 .sji small{display:block;font-size:12px;color:#7e57c2;font-weight:normal}.sji.on small{color:#e8eaf6}.sji small.over{color:#c62828;font-weight:bold}.sji.on small.over{color:#ffcdd2}
 .sjcum{margin:4px 0 2px;padding:8px 12px;border-radius:8px;background:#ede7f6;color:#311b92;font-size:16px}.sjcum.over{background:#ffebee;color:#b71c1c}
+.odlotb{margin-left:6px;font-size:12px;padding:1px 8px;min-height:24px;border-radius:999px;border:1px solid #a5d6a7;background:#f1f8e9;color:#2e7d32;cursor:pointer;vertical-align:2px;font-weight:bold}.odlotb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}.odlots[hidden]{display:none!important}
 .odlots{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 2px 4px;font-size:13px;align-items:center}.odlots span{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px;white-space:nowrap}.odlots span.unk{background:#f5f5f5;border-color:#ccc;color:#777}.odlots span.two{background:#e3f2fd;border-color:#90caf9}.odlots span.ov{background:#fff3e0;border-color:#ffb74d;color:#e65100;font-weight:bold}.odlots span.sh{background:#ffebee;border-color:#ef9a9a;color:#c62828;font-weight:bold}
 .odbin{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:bold;vertical-align:1px;white-space:nowrap}.odbin.ba{background:#fff3e0;color:#e65100;border:1px solid #ffb74d}.odbin.bh{background:#e3f2fd;color:#1565c0;border:1px solid #64b5f6}
 .odhin{cursor:pointer;text-decoration:underline dotted #90a4ae;text-underline-offset:3px}.odhin:hover{color:#00838f}
@@ -447,7 +448,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v80</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v81</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2108,7 +2109,7 @@ function odApplyCfg(L){ const C=OD.cfg||{}, idx={}; (OD.M||[]).forEach(m=>idx[OD
 function odNote(l){ const n=String(l.note||"").trim(); if(!n) return ""; if(sjNoteSplit(l).length) return n; return n.split(/[、,\s／/]+/).filter(w=>w&&!/^[A-Z0-9][A-Z0-9-]{4,}$/i.test(w)).join("、"); }
 function odLineSt(l){ if(l.qty==null) return ""; if(l.pg&&l.pg.st==="done") return "s-done"; const n=sjNeed(l); if(l.pg&&l.pg.st==="ok"||(n&&n.need===0)) return "s-ok"; if(n&&n.rest===0&&n.ins>0) return "s-ins";
   const t=ymd(new Date()); if(l.st!=="内示"&&l.d<=kcAdd(t,1)) return "s-urg"; return n&&n.ins>0?"s-ins":""; }
-function odLineHtml(l){ const sc=odLineSt(l), dr=sc!=="s-done"&&sc!=="s-ok"&&l.qty!=null; return `<div class="odl ${l.st==="内示"?"nai":"kak"} ${sc}"${dr?` draggable="true" data-odlid="${esc(odLid(l))}"`:""}><b class="odhin" data-odhin="${esc(l.hin)}" title="押すと、この製品のロットと現品票の写真">${esc(l.hin)}</b> <span class="odq">${esc(odQ(l.qty,l.qtyText))}</span>${l.bin?`<span class="odbin b${OD_BINO(l.bin)>=20?"h":"a"}">${esc(l.bin)}</span>`:""}${l.st==="内示"?'<span class="odst">内示</span>':""}${l.sub&&!/^(出荷|注文)$/.test(l.sub)?`<span class="odsub">${esc(l.sub)}</span>`:""}${l.name?` <span class="subt">${esc(l.name)}</span>`:""}${odNote(l)?` <span class="subt">（${esc(odNote(l))}）</span>`:""}${odPgHtml(l)}${sjLineHtml(l)}</div>`; }
+function odLineHtml(l){ const sc=odLineSt(l), dr=sc!=="s-done"&&sc!=="s-ok"&&l.qty!=null; return `<div class="odl ${l.st==="内示"?"nai":"kak"} ${sc}"${dr?` draggable="true" data-odlid="${esc(odLid(l))}"`:""}><b class="odhin" data-odhin="${esc(l.hin)}" title="押すと、この製品のロットと現品票の写真">${esc(l.hin)}</b>${odLotBtn(l)} <span class="odq">${esc(odQ(l.qty,l.qtyText))}</span>${l.bin?`<span class="odbin b${OD_BINO(l.bin)>=20?"h":"a"}">${esc(l.bin)}</span>`:""}${l.st==="内示"?'<span class="odst">内示</span>':""}${l.sub&&!/^(出荷|注文)$/.test(l.sub)?`<span class="odsub">${esc(l.sub)}</span>`:""}${l.name?` <span class="subt">${esc(l.name)}</span>`:""}${odNote(l)?` <span class="subt">（${esc(odNote(l))}）</span>`:""}${odPgHtml(l)}${sjLineHtml(l)}</div>`; }
 function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.lines); const today=ymd(new Date()), tmr=kcAdd(today,1), dat=kcAdd(today,2);
   const cos=[...new Set(D.lines.map(l=>l.co))].sort((a,b)=>a.localeCompare(b,"ja")); const sel=$("odCo"); const cur=OD.co; sel.innerHTML=`<option value="">全社</option>`+cos.map(c=>`<option ${c===cur?"selected":""}>${esc(c)}</option>`).join("");
   const qk=String(OD.q||"").trim().toUpperCase().replace(/[\s-]/g,"");
@@ -2324,8 +2325,11 @@ function odPgHtml(l){ const g=l.pg; if(!g) return ""; const q=l.qty||0, pct=q?Ma
   const lab=g.st==="done"?`🚚 出荷済み`:g.st==="ok"?(g.ship?`準備OK（出荷済み ${g.ship.toLocaleString()}）`:"✓ 準備OK"):g.st==="part"?`あと ${(g.need-g.give).toLocaleString()} 個`:"未";
   return `<span class="odpg ${g.st}"><i style="width:${pct}%"></i></span><span class="odps ${g.st}">${lab}</span>${odLotsHtml(l)}`; }
 // v78：この注文に出すロット（検査した順に割り当て）
+// v81：ロットは「📦 ロット」ボタンを押したときだけ出す（開いた行は覚えておく）
+const OD_LOTO=new Set();
+const odLotBtn=l=>l.pg&&l.pg.lots&&l.pg.lots.length?`<button class="odlotb${OD_LOTO.has(odLid(l))?" on":""}" data-odlot="${esc(odLid(l))}" title="この注文に出すロット（検査した順・パレット単位）">📦 ロット${OD_LOTO.has(odLid(l))?" ▲":""}</button>`:"";
 function odLotsHtml(l){ const L=l.pg&&l.pg.lots; if(!L||!L.length) return ""; const short=l.pg.need-l.pg.give, over=l.pg.over||0;
-  return `<div class="odlots" title="検査した順（古い検査から）に、出荷日の早い注文へパレット単位で割り当てたロット（1パレット＝検査1回）">📦 ${L.map(p=>p.unk?`<span class="unk">${esc(p.lots[0].lot)} ${p.n.toLocaleString()}</span>`
+  return `<div class="odlots"${OD_LOTO.has(odLid(l))?"":" hidden"} title="検査した順（古い検査から）に、出荷日の早い注文へパレット単位で割り当てたロット（1パレット＝検査1回）">📦 ${L.map(p=>p.unk?`<span class="unk">${esc(p.lots[0].lot)} ${p.n.toLocaleString()}</span>`
       :`<span class="${p.lots.length>1?"two":""}" title="${esc(odMD(p.date))} ${esc(p.eq)} 検査${p.j+1} のパレット">${p.lots.map(z=>`<b>${esc(z.lot)}</b> ${z.n.toLocaleString()}`).join("＋")}${p.lots.length>1?" <small>(1パレット)</small>":""}</span>`).join("")}${over>0?`<span class="ov">パレットまるごとで +${over.toLocaleString()}</span>`:""}${short>0?`<span class="sh">あと ${short.toLocaleString()} 個足りない</span>`:""}</div>`; }   // v77：出荷ボタン（🚚）はなくした
 // 出荷した（数を変えれば一部だけ）
 async function odShipDlg(id){ const l=OD.data.lines.find(x=>odLid(x)===id); if(!l) return; const mine=OP.ships.filter(s=>`${s.co}|${OD_K(s.hin)}|${s.d}|${s.alt||""}`===id); const done=mine.reduce((a,s)=>a+(+s.qty||0),0);
@@ -2556,7 +2560,9 @@ async function odHinDlg(hin){ const k=OD_K(hin), d1=ymd(new Date()), d0=kcAdd(d1
 function dateFromLotK(l){ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`20${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`:""; }
 async function odPhLoad(j){ const x=OH.cur&&OH.cur[j]; if(!x) return; const el=()=>document.querySelector(`#odDlgBox [data-ohph="${j}"]`); if(el()) el().innerHTML='<span class="subt">📷 読み込み中…</span>';
   let src=null; try{ src=await odPhoto(x); }catch(e){} const e2=el(); if(!e2) return; e2.innerHTML=src?`<img src="${src}" alt="現品票" data-ohbig="${j}">`:`<span class="subt">${(await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定"}</span>`; }
-$("odBody").addEventListener("click",e=>{ const b=e.target.closest("[data-odhin]"); if(b){ e.stopPropagation(); odHinDlg(b.dataset.odhin); } });
+$("odBody").addEventListener("click",e=>{ const lb=e.target.closest("[data-odlot]"); if(lb){ e.stopPropagation(); const id=lb.dataset.odlot, row=lb.closest(".odl"), box=row&&row.querySelector(".odlots");
+    if(OD_LOTO.has(id)) OD_LOTO.delete(id); else OD_LOTO.add(id); const on=OD_LOTO.has(id); if(box) box.hidden=!on; lb.classList.toggle("on",on); lb.textContent="📦 ロット"+(on?" ▲":""); return; }
+  const b=e.target.closest("[data-odhin]"); if(b){ e.stopPropagation(); odHinDlg(b.dataset.odhin); } });
 $("odDlg").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-ohld]"))){ odPhLoad(+b.dataset.ohld); return; }
   if((b=e.target.closest("[data-ohbig]"))){ const x=OH.cur[+b.dataset.ohbig]; const ov=$("kcGpOv"); ov.style.zIndex=1000; ov.hidden=false; $("kcGpOvImg").src=b.src; $("kcGpOvT").textContent=`${odMD(x.date)} ${x.eq} 検査${x.i+1}　${x.r.hin}`; } });
 const SJ_BRK=[[600,610],[720,765],[900,910],[1020,1030]];   // 休憩 10:00〜10:10・12:00〜12:45・15:00〜15:10・17:00〜17:10
