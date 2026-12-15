@@ -450,7 +450,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v88</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v89</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2309,12 +2309,15 @@ async function odInspLoad(){ const B=OP.base; if(!B){ OP.insp={}; return; } cons
 async function odShipLoad(months){ const L=[]; await Promise.all(months.map(async m=>{ try{ (await kcLoad1(P.kensa,"_order_ship",m)).filter(x=>x.type==="ship"&&x.raw&&!x.raw.del).forEach(x=>L.push(Object.assign({ref:x.ref,m},x.raw))); }catch(e){} })); OP.ships=L; }
 async function odProgLoad(months){ if(OP.busy) return; OP.busy=true; try{ await odBaseLoad(); await Promise.all([odInspLoad(),odShipLoad(months)]); OP.at=Date.now(); }finally{ OP.busy=false; } }
 // v88：品番の互換（マスターが変わって末尾が変わった品番を、注文の品番につなぐ）
+//  ④注文が短い品番（16G02）なら、検査の品番の区切りの1つ（121-16G02-00B の 16G02）と同じ
 //  ①同じ品番 ②片方がもう片方＋末尾3文字まで（33118-60071=SG → 33118-60071）③最後の「-xx」と「=xx」をのぞいて同じ（121-16G65-00 → 121-16G65-01B）。注文の品番で1つに決まるときだけ
 const odHBase=h=>String(h||"").normalize("NFKC").replace(/[=＝].*$/,"").trim().replace(/-[0-9A-Z]{1,3}$/i,"");
 function odKeyRes(lines){ const ks={}; lines.forEach(l=>{ if(l.qty!=null&&l.hin) ks[OD_K(l.hin)]=l.hin; }); const keys=Object.keys(ks), cache={};
   return (ik,h)=>{ if(!ik||ks[ik]) return ik; if(cache[ik]) return cache[ik];
     let c=keys.filter(k=>(ik.startsWith(k)&&ik.length-k.length<=3)||(k.startsWith(ik)&&k.length-ik.length<=3));
     if(c.length!==1&&h){ const b=OD_K(odHBase(h)); if(b.length>=5){ const c2=keys.filter(k=>OD_K(odHBase(ks[k]))===b); if(c2.length===1) c=c2; } }
+    // v89：④注文が短い品番のとき（16G02 ← 121-16G02-00B）：検査の品番を「-」「=」で区切った1つが、注文の品番と同じ
+    if(c.length!==1&&h){ const seg=String(h).normalize("NFKC").toUpperCase().split(/[-=＝\s]+/).map(OD_N).filter(x=>x.length>=4); const c3=keys.filter(k=>k.length>=4&&seg.includes(k)); if(c3.length===1) c=c3; }
     return cache[ik]=c.length===1?c[0]:ik; }; }
 // 割り当て：lines に pg を付ける
 function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B){ sjAllocIns(lines); return; }
