@@ -450,7 +450,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v90</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v91</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2573,9 +2573,21 @@ async function odKsRows(d0,d1){ const out=[]; for(const m of odMonths(d0,d1)){ l
   return out; }
 async function odPhotoCfg(){ const c=hzOcrCfg(); if(c) return {url:c.url,token:c.token||HZ_OCR_TOKEN}; if(OH.gpc!==undefined) return OH.gpc;
   try{ const it=(await kcLoad1(P.kensa,"_global","gpcfg")).find(x=>x.type==="gpcfg"); OH.gpc=it&&it.raw&&it.raw.url?{url:it.raw.url,token:it.raw.token||HZ_OCR_TOKEN}:null; }catch(e){ OH.gpc=null; } return OH.gpc; }
-async function odPhoto(x){ const k=`${x.date}|${x.eq}|${x.i}|${x.ts}`; if(OH.img[k]) return OH.img[k]; const c=await odPhotoCfg(); if(!c) return null;
-  const j=await (await fetch(c.url,{method:"POST",body:JSON.stringify({token:c.token,action:"getPhoto",date:x.date,equip:x.eq,no:x.i+1,ts:x.ts}),redirect:"follow"})).json();
-  if(!j.ok||!j.found) return null; return OH.img[k]="data:"+(j.mime||"image/jpeg")+";base64,"+j.data; }
+// v91：写真を速く出す　①一度見た写真は、この端末に小さくして保存（次からはすぐ出る）②同じ写真を2回読まない ③ロットを開いたら先に読んでおく
+const PHDB={db:null,p:null};
+function phDb(){ if(PHDB.p) return PHDB.p; PHDB.p=new Promise(res=>{ try{ const r=indexedDB.open("kanriPh",1); r.onupgradeneeded=()=>{ r.result.createObjectStore("ph"); }; r.onsuccess=()=>{ PHDB.db=r.result; res(r.result); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); return PHDB.p; }
+async function phGet(k){ const db=await phDb(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction("ph").objectStore("ph").get(k); q.onsuccess=()=>res(q.result&&q.result.s||null); q.onerror=()=>res(null); }catch(e){ res(null); } }); }
+async function phPut(k,src){ const db=await phDb(); if(!db) return; try{ const st=db.transaction("ph","readwrite").objectStore("ph"); st.put({s:src,t:Date.now()},k);
+  const c=st.count(); c.onsuccess=()=>{ if(c.result>400){ const cur=st.openCursor(); let n=c.result-300; cur.onsuccess=()=>{ const r=cur.result; if(r&&n-->0){ r.delete(); r.continue(); } }; } }; }catch(e){} }
+function phSmall(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const m=1400, sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)); const cv=document.createElement("canvas"); cv.width=Math.round(im.naturalWidth*sc); cv.height=Math.round(im.naturalHeight*sc); cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL("image/jpeg",0.82)); }catch(e){ res(src); } }; im.onerror=()=>res(src); im.src=src; }); }
+OH.inf={};
+async function odPhoto(x){ const k=`${x.date}|${x.eq}|${x.i}|${x.ts}`; if(OH.img[k]) return OH.img[k]; if(OH.inf[k]) return OH.inf[k];
+  return OH.inf[k]=(async()=>{ try{ const sv=await phGet(k); if(sv) return OH.img[k]=sv; const c=await odPhotoCfg(); if(!c) return null;
+    const j=await (await fetch(c.url,{method:"POST",body:JSON.stringify({token:c.token,action:"getPhoto",date:x.date,equip:x.eq,no:x.i+1,ts:x.ts}),redirect:"follow"})).json();
+    if(!j.ok||!j.found) return null; const src=await phSmall("data:"+(j.mime||"image/jpeg")+";base64,"+j.data); phPut(k,src); return OH.img[k]=src; } finally{ delete OH.inf[k]; } })(); }
+// ロットを開いたら、その行の写真を先に読んでおく（2枚ずつ）
+function odPhPre(root){ const L=[...(root||document).querySelectorAll(".odlots:not([hidden]) [data-odlph]")].map(e=>e.dataset.odlph).filter((v,i,a)=>a.indexOf(v)===i).slice(0,12); let i=0;
+  const go=async()=>{ while(i<L.length){ const [date,eq,j,ts]=L[i++].split("|"); try{ await odPhoto({date,eq,i:+j,ts:+ts}); }catch(e){} } }; go(); go(); }
 const odLotMD=l=>{ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`${+m[2]}/${+m[3]}`:String(l||""); };
 async function odHinDlg(hin){ const k=OD_K(hin), d1=ymd(new Date()), d0=kcAdd(d1,-45);
   odDlg(`<h3 style="margin:0 0 6px">🔍 ${esc(hin)}　検査したロットと現品票の写真</h3><div class="mrwait">検査日報を読んでいます（直近45日）…</div>`);
@@ -2601,12 +2613,17 @@ function dateFromLotK(l){ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); ret
 async function odPhLoad(j){ const x=OH.cur&&OH.cur[j]; if(!x) return; const el=()=>document.querySelector(`#odDlgBox [data-ohph="${j}"]`); if(el()) el().innerHTML='<span class="subt">📷 読み込み中…</span>';
   let src=null; try{ src=await odPhoto(x); }catch(e){} const e2=el(); if(!e2) return; e2.innerHTML=src?`<img src="${src}" alt="現品票" data-ohbig="${j}">`:`<span class="subt">${(await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定"}</span>`; }
 // v90：ロットを押すと、その検査の現品票の写真を出す
-async function odLotPh(v){ const [date,eq,j,ts,h]=v.split("|"), x={date,eq,i:+j,ts:+ts}; toastK("📷 写真を読み込んでいます…");
-  let src=null; try{ src=await odPhoto(x); }catch(e){}
-  if(!src){ toastK((await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定です"); return; }
-  const ov=$("kcGpOv"); ov.style.zIndex=1000; ov.hidden=false; $("kcGpOvImg").src=src; $("kcGpOvT").textContent=`${odMD(date)} ${eq} 検査${+j+1}　${h}`; }
+{ const r0=odRender; odRender=function(){ const v=r0.apply(this,arguments); clearTimeout(OH.preT); OH.preT=setTimeout(()=>odPhPre($("odBody")),800); return v; }; }
+async function odLotPh(v){ const [date,eq,j,ts,h]=v.split("|"), x={date,eq,i:+j,ts:+ts}, T=`${odMD(date)} ${eq} 検査${+j+1}　${h}`;
+  const k=`${date}|${eq}|${+j}|${+ts}`, ov=$("kcGpOv"), im=$("kcGpOvImg"); ov.style.zIndex=1000; ov.hidden=false; ov.dataset.k=k;
+  if(OH.img[k]){ im.src=OH.img[k]; $("kcGpOvT").textContent=T; return; }
+  im.removeAttribute("src"); $("kcGpOvT").textContent=T+"　📷 読み込み中…";
+  let src=null; try{ src=await odPhoto(x); }catch(e){} if(ov.dataset.k!==k) return;
+  if(!src){ $("kcGpOvT").textContent=T+"　"+((await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定です"); return; }
+  im.src=src; $("kcGpOvT").textContent=T; }
+$("odBody").addEventListener("pointerdown",e=>{ const ph=e.target.closest&&e.target.closest("[data-odlph]"); if(ph){ const [date,eq,j,ts]=ph.dataset.odlph.split("|"); odPhoto({date,eq,i:+j,ts:+ts}).catch(()=>{}); } });
 $("odBody").addEventListener("click",e=>{ const ph=e.target.closest("[data-odlph]"); if(ph){ e.stopPropagation(); odLotPh(ph.dataset.odlph); return; } const lb=e.target.closest("[data-odlot]"); if(lb){ e.stopPropagation(); const id=lb.dataset.odlot, row=lb.closest(".odl"), box=row&&row.querySelector(".odlots");
-    if(OD_LOTO.has(id)) OD_LOTO.delete(id); else OD_LOTO.add(id); const on=OD_LOTO.has(id); if(box) box.hidden=!on; lb.classList.toggle("on",on); lb.textContent="📦 ロット"+(on?" ▲":""); return; }
+    if(OD_LOTO.has(id)) OD_LOTO.delete(id); else OD_LOTO.add(id); const on=OD_LOTO.has(id); if(box) box.hidden=!on; lb.classList.toggle("on",on); lb.textContent="📦 ロット"+(on?" ▲":""); if(on&&row) odPhPre(row); return; }
   const b=e.target.closest("[data-odhin]"); if(b){ e.stopPropagation(); odHinDlg(b.dataset.odhin); } });
 $("odDlg").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-ohld]"))){ odPhLoad(+b.dataset.ohld); return; }
   if((b=e.target.closest("[data-ohbig]"))){ const x=OH.cur[+b.dataset.ohbig]; const ov=$("kcGpOv"); ov.style.zIndex=1000; ov.hidden=false; $("kcGpOvImg").src=b.src; $("kcGpOvT").textContent=`${odMD(x.date)} ${x.eq} 検査${x.i+1}　${x.r.hin}`; } });
