@@ -450,7 +450,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v91</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v92</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1695,6 +1695,12 @@ async function kcZokei(lds){ const zk={}, need=[], lim=kcAdd(ymd(new Date()),-3)
     arr.forEach(items=>kcRows(items).forEach(r=>{ if(!r) return; (r.items||[]).forEach(v=>{ if(v&&v.hin) set[kcNorm(v.hin)]=1; }); if(r.hin) set[kcNorm(r.hin)]=1; }));
     zk[ld]=set; if(ld<lim) LS.set("kczk:"+ld,{v:set}); });
   return zk; }
+// v92：ロットの造型チェックで、マスターが変わって名前が少しちがう品番も同じとみなす（=SG・RD0→RD・末尾1〜3文字・末尾の0）
+function kcHinEq(a,b){ const s=x=>String(x||"").replace(/[=＝].*$/,""), hk=x=>x.replace(/^RD0+(?=\d)/,"RD"); a=s(a); b=s(b); if(!a||!b) return false; if(a===b) return true;
+  const ka=hk(a), kb=hk(b); if(ka===kb) return true; if(ka.length<6||kb.length<6) return false;
+  if((ka.startsWith(kb)&&ka.length-kb.length<=3)||(kb.startsWith(ka)&&kb.length-ka.length<=3)) return true; const za=ka.replace(/0+$/,""), zb=kb.replace(/0+$/,""); return za.length>=6&&za===zb; }
+function kcZHas(z,hin){ const n=kcNorm(hin); return !!(z&&(z[n]||Object.keys(z).some(k=>kcHinEq(k,n)))); }
+function kcPackOf(P0,hin){ const R=P0||{}, n=kcNorm(hin); if(R[n]) return R[n]; const c=Object.keys(R).filter(k=>kcHinEq(k,n)); return c.length===1?R[c[0]]:null; }
 function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const has=["hin","total","lot","lot1","st","en","pal"].some(k=>String(r[k]||"").trim())||Object.values(r.d||{}).some(v=>kcNum(v)); if(!has) return null;
   if(!String(r.hin||"").trim()){ P_.push("品番が空"); return {P:P_,W,S}; }
   if(r.bari){ S.push("バリ取りのみ"); if(!String(r.lot1||r.lot||"").trim()) W.push("ロットが空"); return {P:P_,W,S}; }
@@ -1702,9 +1708,9 @@ function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const
   const lots=[r.lot1||r.lot,r.lot2].filter(x=>String(x||"").trim());
   if(!lots.length) P_.push("ロットが空");
   lots.forEach(l=>{ const ld=kcLotD(l); if(!ld){ P_.push(`ロット「${l}」の形がちがう`); return; } if(ld>D.date){ P_.push(`ロット ${l} が検査日より後`); return; }
-    const z=D.zk[ld]; if(z===undefined) return; if(z===null) W.push(`ロット ${l}（${kcMD(ld)}）の日の造型日報がない`); else if(z&&!z[kcNorm(r.hin)]&&!r.lotChk) P_.push(`ロット ${l}（${kcMD(ld)}）にこの品番の造型なし（ロット間違い？）`); else if(z&&!z[kcNorm(r.hin)]&&r.lotChk) W.push(`ロット ${l}：造型の記録なし（現品票どおりと確認ずみ）`); });
+    const z=D.zk[ld]; if(z===undefined) return; if(z===null) W.push(`ロット ${l}（${kcMD(ld)}）の日の造型日報がない`); else if(z&&!kcZHas(z,r.hin)&&!r.lotChk) P_.push(`ロット ${l}（${kcMD(ld)}）にこの品番の造型なし（ロット間違い？）`); else if(z&&!kcZHas(z,r.hin)&&r.lotChk) W.push(`ロット ${l}：造型の記録なし（現品票どおりと確認ずみ）`); });
   const t=kcNum(r.total); if(t==null&&!r.contFrom) P_.push("総数が空");
-  const pk=D.pack[kcNorm(r.hin)], n=pk?kcNum(pk.n):null;
+  const pk=kcPackOf(D.pack,r.hin), n=pk?kcNum(pk.n):null;
   if(!pk) W.push("入り数マスターにない品番");
   else if(n&&t!=null&&!r.contFrom){ const tt=t+(r.contOf?(kcNum(r.prevTot)||0):0); if(tt>n) P_.push(`総数 ${tt} が入り数 ${n} より多い`); else if(tt<n&&!r.mid&&!r.short&&r.pal!=="NG") P_.push(`総数 ${tt} が入り数 ${n} に届かない（検査途中・製品不足・端数の記録なし）`); }
   if(!String(r.st||"").trim()) P_.push("検査開始が空");
@@ -1724,7 +1730,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; D.gpOn=D.i
   // v45：続きの登録がない前日の検査途中 → この日の同じ品番の最初の行を「続きでは？」として出す（同じ検査員を優先）
   const sug={}; miss.forEach(x=>{ const h=kcNorm(x.r.hin), pv=(kcNum(x.r.prevTot)||0)+(kcNum(x.r.total)||0); let hit=null;
     [...secs.filter(s=>s.eq===x.eq),...secs.filter(s=>s.eq!==x.eq)].some(sc=>sc.R.some(o=>{ const r=o.r; if(r.contOf||r.contFrom||r.bari||kcNorm(r.hin)!==h||sug[sc.eq+"|"+o.i]) return false; hit={sc,o}; return true; }));
-    if(!hit) return; const t=kcNum(hit.o.r.total)||0, pk=D.pack[h], n=pk?kcNum(pk.n):null; x.to=`${hit.sc.eq} 検査${hit.o.i+1}（${t}個）`;
+    if(!hit) return; const t=kcNum(hit.o.r.total)||0, pk=kcPackOf(D.pack,h), n=pk?kcNum(pk.n):null; x.to=`${hit.sc.eq} 検査${hit.o.i+1}（${t}個）`;
     sug[hit.sc.eq+"|"+hit.o.i]={x,pv,t,fit:!!(n&&pv+t===n)};
     if(n&&pv+t===n) hit.o.c.P=hit.o.c.P.filter(m=>!/届かない/.test(m)); });
   D.sug=sug;
@@ -1740,7 +1746,7 @@ function kcRender(){ const D=KC.data, box=$("kcBody"); if(!D) return; D.gpOn=D.i
   secs.forEach(sc=>{ const R=KC.only?sc.R.filter(x=>x.c.P.length||x.c.W.length):sc.R; const bad=sc.R.filter(x=>x.c.P.length).length;
     h+=`<div class="kcsec"><h3>👤 ${esc(sc.eq)} <span class="subt">${sc.R.length} 件${bad?`・<b style="color:#c62828">要確認 ${bad} 件</b>`:"・問題なし ✓"}</span><button class="kcj" data-kj="${D.date}|${esc(sc.eq)}|">日報を開く</button></h3>`+
       (R.length?`<div class="mrscroll"><table class="mrt kct"><thead><tr><th>No</th><th>時刻</th><th>品番・品名</th><th>ロット（造型日）</th><th>総数</th><th>入り数</th><th>不良</th><th>残品</th><th>状態</th><th>確認</th><th></th></tr></thead><tbody>`+
-        R.map(({r,i,c,ng,dd})=>{ const pk=D.pack[kcNorm(r.hin)], lots=[[r.lot1||r.lot,r.lot2?r.t1:""],[r.lot2,r.t2]].filter(x=>String(x[0]||"").trim());
+        R.map(({r,i,c,ng,dd})=>{ const pk=kcPackOf(D.pack,r.hin), lots=[[r.lot1||r.lot,r.lot2?r.t1:""],[r.lot2,r.t2]].filter(x=>String(x[0]||"").trim());
           const det=Object.entries(dd).filter(([k,v])=>kcNum(v)).map(([k,v])=>`${DL[k]||k}${kcNum(v)}`).join("・");
           const sg=D.sug&&D.sug[sc.eq+"|"+i], cpv=r.contOf?(kcNum(r.prevTot)||0):0, ct=kcNum(r.total)||0;
           return `<tr class="${c.P.length?"kcng":(c.W.length||sg)?"kcw":r.contOf?"kcc":""}"><td>${i+1}${r.contOf?'<br><span class="kctag">↪続き</span>':""}</td><td style="white-space:nowrap">${esc(r.st||"")}〜${esc(r.en||"")}</td><td><b>${esc(r.hin||"")}</b><div class="subt">${esc(r.name||"")}</div></td>
