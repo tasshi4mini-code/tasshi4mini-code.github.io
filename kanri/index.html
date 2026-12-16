@@ -252,7 +252,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .sjcum{margin:4px 0 2px;padding:8px 12px;border-radius:8px;background:#ede7f6;color:#311b92;font-size:16px}.sjcum.over{background:#ffebee;color:#b71c1c}
 .sjperi{font-size:13px;color:#2e7d32;margin:-4px 0 4px}.sjperi .ask{color:#c62828;font-size:15px}.sjrw select.sjC{font-size:17px;min-width:64px}
 .odlotb{margin-left:6px;font-size:12px;padding:1px 8px;min-height:24px;border-radius:999px;border:1px solid #a5d6a7;background:#f1f8e9;color:#2e7d32;cursor:pointer;vertical-align:2px;font-weight:bold}.odlotb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}.odlots[hidden]{display:none!important}
-.odlots{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 2px 4px;font-size:13px;align-items:center}.odlots span{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px;white-space:nowrap}.odlots span.unk{background:#f5f5f5;border-color:#ccc;color:#777}.odlots span.two{background:#e3f2fd;border-color:#90caf9}.odlots span.ov{background:#fff3e0;border-color:#ffb74d;color:#e65100;font-weight:bold}.odlots span.sh{background:#ffebee;border-color:#ef9a9a;color:#c62828;font-weight:bold}
+.odlots{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 2px 4px;font-size:13px;align-items:center}.odlots span{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:0 6px;white-space:nowrap}.odlots span.ph{cursor:pointer;border-color:#66bb6a}.odlots span.ph:hover{background:#c8e6c9}.odlots span.unk{background:#f5f5f5;border-color:#ccc;color:#777}.odlots span.two{background:#e3f2fd;border-color:#90caf9}.odlots span.ov{background:#fff3e0;border-color:#ffb74d;color:#e65100;font-weight:bold}.odlots span.sh{background:#ffebee;border-color:#ef9a9a;color:#c62828;font-weight:bold}
 .odbin{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:bold;vertical-align:1px;white-space:nowrap}.odbin.ba{background:#fff3e0;color:#e65100;border:1px solid #ffb74d}.odbin.bh{background:#e3f2fd;color:#1565c0;border:1px solid #64b5f6}
 .odhin{cursor:pointer;text-decoration:underline dotted #90a4ae;text-underline-offset:3px}.odhin:hover{color:#00838f}
 .ohsum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.ohlot{background:#e0f2f1;border:1px solid #80cbc4;border-radius:8px;padding:3px 10px;font-size:14px}.ohlot small{color:#5d6778}
@@ -450,7 +450,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v89</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v90</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2302,7 +2302,7 @@ async function odInspLoad(){ const B=OP.base; if(!B){ OP.insp={}; return; } cons
   const M=await gpMaster().catch(()=>[]), idx={}; M.forEach(m=>idx[OD_K(m.hin)]=m); const insp={}, lotQ={}; let excl=0;
   sums.forEach(s=>s.r.forEach(r=>{ if(r.gp&&!r.ok){ const v=LS.get("kcgp2:"+`${s.date}|${s.eq}|${r.j}|${r.gp}`,null); if(v&&v.st==="ok"&&v.hin&&v.hin.sure&&v.hin.k!==gpN(r.hin)){ excl+=r.t; return; } }
     const mp=odMapped(OD.cfg||{},r.hin), k=OD_K(mp||r.hin); insp[k]=(insp[k]||0)+r.t;
-    const ls=(r.lots||[["",r.t]]).filter(z=>z[1]>0).map(([lot,n])=>({lot:lot||"（ロット空欄）",n})); if(ls.length) (lotQ[k]=lotQ[k]||[]).push({h:mp||r.hin,lots:ls,n:ls.reduce((a,z)=>a+z.n,0),date:s.date,st:r.st||"",eq:s.eq,j:r.j}); }));
+    const ls=(r.lots||[["",r.t]]).filter(z=>z[1]>0).map(([lot,n])=>({lot:lot||"（ロット空欄）",n})); if(ls.length) (lotQ[k]=lotQ[k]||[]).push({h:mp||r.hin,gp:r.gp||0,lots:ls,n:ls.reduce((a,z)=>a+z.n,0),date:s.date,st:r.st||"",eq:s.eq,j:r.j}); }));
   // v78：ロットの順番＝検査した順（検査日 → 開始時刻 → 検査員 → 行）
   Object.values(lotQ).forEach(a=>a.sort((x,y)=>x.date.localeCompare(y.date)||String(x.st).localeCompare(String(y.st))||x.eq.localeCompare(y.eq,"ja")||x.j-y.j));
   OP.insp=insp; OP.excl=excl; OP.lotQ=lotQ; }
@@ -2328,7 +2328,7 @@ function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B){
   const tgt=lines.filter(l=>l.qty!=null&&l.d>B.date).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin));
   // v79：パレット単位で割り当てる（1パレット＝検査1回。ロットが2つのパレットも一緒に出す）。初期在庫（ロット不明）は個数で使う
   const Q={}, qOf=k=>{ if(Q[k]) return Q[k]; const a=[]; const b0=(B.rows[k]&&+B.rows[k].qty)||0; if(b0>0) a.push({unk:true,n:b0,lots:[{lot:"初期在庫（ロット不明）",n:b0}]});
-    (LQ[k]||[]).forEach(x=>a.push({n:x.n,lots:x.lots.map(z=>Object.assign({},z)),date:x.date,eq:x.eq,j:x.j}));
+    (LQ[k]||[]).forEach(x=>a.push({n:x.n,lots:x.lots.map(z=>Object.assign({},z)),date:x.date,eq:x.eq,j:x.j,gp:x.gp||0,h:x.h}));
     let sd=shT[k]||0; while(sd>0&&a.length){ const t=Math.min(sd,a[0].n); a[0].n-=t; sd-=t; let r=t; a[0].lots.forEach(z=>{ const u=Math.min(r,z.n); z.n-=u; r-=u; }); a[0].lots=a[0].lots.filter(z=>z.n>0); if(a[0].n<=0) a.shift(); } return Q[k]=a; };
   const take=(k,need)=>{ const a=qOf(k), out=[]; let got=0;
     while(got<need&&a.length){ const p=a[0];
@@ -2359,7 +2359,7 @@ const OD_LOTO=new Set();
 const odLotBtn=l=>l.pg&&l.pg.lots&&l.pg.lots.length?`<button class="odlotb${OD_LOTO.has(odLid(l))?" on":""}" data-odlot="${esc(odLid(l))}" title="この注文に出すロット（検査した順・パレット単位）">📦 ロット${OD_LOTO.has(odLid(l))?" ▲":""}</button>`:"";
 function odLotsHtml(l){ const L=l.pg&&l.pg.lots; if(!L||!L.length) return ""; const short=l.pg.need-l.pg.give, over=l.pg.over||0;
   return `<div class="odlots"${OD_LOTO.has(odLid(l))?"":" hidden"} title="検査した順（古い検査から）に、出荷日の早い注文へパレット単位で割り当てたロット（1パレット＝検査1回）">📦 ${L.map(p=>p.unk?`<span class="unk">${esc(p.lots[0].lot)} ${p.n.toLocaleString()}</span>`
-      :`<span class="${p.lots.length>1?"two":""}" title="${esc(odMD(p.date))} ${esc(p.eq)} 検査${p.j+1} のパレット">${p.lots.map(z=>`<b>${esc(z.lot)}</b> ${z.n.toLocaleString()}`).join("＋")}${p.lots.length>1?" <small>(1パレット)</small>":""}</span>`).join("")}${over>0?`<span class="ov">パレットまるごとで +${over.toLocaleString()}</span>`:""}${short>0?`<span class="sh">あと ${short.toLocaleString()} 個足りない</span>`:""}</div>`; }   // v77：出荷ボタン（🚚）はなくした
+      :`<span class="${p.lots.length>1?"two":""}${p.gp?" ph":""}"${p.gp?` data-odlph="${esc(p.date)}|${esc(p.eq)}|${p.j}|${p.gp}|${esc(p.h||"")}"`:""} title="${esc(odMD(p.date))} ${esc(p.eq)} 検査${p.j+1} のパレット${p.gp?"（押すと現品票の写真）":""}">${p.gp?"📷 ":""}${p.lots.map(z=>`<b>${esc(z.lot)}</b> ${z.n.toLocaleString()}`).join("＋")}${p.lots.length>1?" <small>(1パレット)</small>":""}</span>`).join("")}${over>0?`<span class="ov">パレットまるごとで +${over.toLocaleString()}</span>`:""}${short>0?`<span class="sh">あと ${short.toLocaleString()} 個足りない</span>`:""}</div>`; }   // v77：出荷ボタン（🚚）はなくした
 // 出荷した（数を変えれば一部だけ）
 async function odShipDlg(id){ const l=OD.data.lines.find(x=>odLid(x)===id); if(!l) return; const mine=OP.ships.filter(s=>`${s.co}|${OD_K(s.hin)}|${s.d}|${s.alt||""}`===id); const done=mine.reduce((a,s)=>a+(+s.qty||0),0);
   odDlg(`<h3 style="margin:0 0 6px">🚚 出荷の記録</h3><div style="font-size:17px"><b>${esc(l.co)}</b>　${odMD(l.d)}　<b>${esc(l.hin)}</b>${l.alt?`（${esc(l.alt)}）`:""}　注文 <b>${esc(odQ(l.qty))}</b>${l.st==="内示"?"（内示）":""}</div>
@@ -2600,7 +2600,12 @@ async function odHinDlg(hin){ const k=OD_K(hin), d1=ymd(new Date()), d0=kcAdd(d1
 function dateFromLotK(l){ const m=/(\d{2})-(\d{1,2})-(\d{1,2})/.exec(l||""); return m?`20${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`:""; }
 async function odPhLoad(j){ const x=OH.cur&&OH.cur[j]; if(!x) return; const el=()=>document.querySelector(`#odDlgBox [data-ohph="${j}"]`); if(el()) el().innerHTML='<span class="subt">📷 読み込み中…</span>';
   let src=null; try{ src=await odPhoto(x); }catch(e){} const e2=el(); if(!e2) return; e2.innerHTML=src?`<img src="${src}" alt="現品票" data-ohbig="${j}">`:`<span class="subt">${(await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定"}</span>`; }
-$("odBody").addEventListener("click",e=>{ const lb=e.target.closest("[data-odlot]"); if(lb){ e.stopPropagation(); const id=lb.dataset.odlot, row=lb.closest(".odl"), box=row&&row.querySelector(".odlots");
+// v90：ロットを押すと、その検査の現品票の写真を出す
+async function odLotPh(v){ const [date,eq,j,ts,h]=v.split("|"), x={date,eq,i:+j,ts:+ts}; toastK("📷 写真を読み込んでいます…");
+  let src=null; try{ src=await odPhoto(x); }catch(e){}
+  if(!src){ toastK((await odPhotoCfg())?"写真が見つかりません":"写真の送り先が未設定です"); return; }
+  const ov=$("kcGpOv"); ov.style.zIndex=1000; ov.hidden=false; $("kcGpOvImg").src=src; $("kcGpOvT").textContent=`${odMD(date)} ${eq} 検査${+j+1}　${h}`; }
+$("odBody").addEventListener("click",e=>{ const ph=e.target.closest("[data-odlph]"); if(ph){ e.stopPropagation(); odLotPh(ph.dataset.odlph); return; } const lb=e.target.closest("[data-odlot]"); if(lb){ e.stopPropagation(); const id=lb.dataset.odlot, row=lb.closest(".odl"), box=row&&row.querySelector(".odlots");
     if(OD_LOTO.has(id)) OD_LOTO.delete(id); else OD_LOTO.add(id); const on=OD_LOTO.has(id); if(box) box.hidden=!on; lb.classList.toggle("on",on); lb.textContent="📦 ロット"+(on?" ▲":""); return; }
   const b=e.target.closest("[data-odhin]"); if(b){ e.stopPropagation(); odHinDlg(b.dataset.odhin); } });
 $("odDlg").addEventListener("click",e=>{ let b; if((b=e.target.closest("[data-ohld]"))){ odPhLoad(+b.dataset.ohld); return; }
