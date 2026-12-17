@@ -451,7 +451,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v97</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v98</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1865,11 +1865,23 @@ function gpLotsWide(text){ const T=gpFix(text), cnt={}; const re=/(?:^|[^0-9A-Z]
 function gpHinNear(text,hin){ const h=gpN(hin); if(h.length<4) return false; const L=String(text||"").split(/\n/).map(x=>gpN(gpFix(x).replace(/0/g,"0"))).filter(x=>x.length>=3), h2=gpN(gpFix(hin)); return L.some(s=>gpDist(h2,s)<=0.5)||gpDist(h2,gpN(gpFix(text)))<=0.5; }
 const gpLotK=l=>{ const m=/(\d{2})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(l||"").normalize("NFKC")); return m?`C${+m[1]}-${+m[2]}-${+m[3]}`:gpN(l); };
 function gpDiff(a,b){ const x=String(a), y=String(b); let o=""; for(let i=0;i<x.length;i++){ const ch=x[i]; o+=(y[i]!==undefined&&y[i]!==ch&&/[A-Z0-9]/i.test(ch))?`<span class="gpd">${esc(ch)}</span>`:esc(ch); } return o; }
+// v98：現品票は「品番＝左上」「ロット＝右上」だけを読む（処理日・検査日・出荷日などの日付をロットとまちがえない）
+function gpCrop(img,x0,y0,x1,y1){ const W=img.naturalWidth||img.width, H=img.naturalHeight||img.height, sx=W*x0, sy=H*y0, sw=W*(x1-x0), sh=H*(y1-y0), f=Math.min(2.5,1600/Math.max(sw,sh));
+  const cv=document.createElement("canvas"); cv.width=Math.round(sw*f); cv.height=Math.round(sh*f); const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,sx,sy,sw,sh,0,0,cv.width,cv.height); return cv; }
+// 文字の並びから「ロット」「造型日」の欄の文字だけをとり出す（ほかの欄の名前が出たらそこまで）
+function gpSecLots(lines){ const LOT=/ロット|ﾛｯﾄ|造型日/, STOP=/処理日|検査|ショット|出荷|数量|作業者|パレット|工程|品名|品番|員数|担当|重量/; const out=[]; let on=false;
+  lines.forEach(l=>{ let t=String(l||""); const m=LOT.exec(t); if(m){ on=true; t=t.slice(m.index+m[0].length); } else if(STOP.test(t)) { on=false; return; }
+    if(on){ const st=STOP.exec(t); if(st){ out.push(t.slice(0,st.index)); on=false; } else out.push(t); } }); return gpLots(out); }
+async function gpRegion(img,M,full){ const [LT,LR]=await Promise.all([gpGoogle(gpCrop(img,0,0,0.62,0.55),()=>{}).catch(()=>null),gpGoogle(gpCrop(img,0.38,0,1,0.55),()=>{}).catch(()=>null)]);
+  let C=gpMatch(full,M), hinFrom="all"; if(LT&&LT.length){ const C2=gpMatch(LT,M); if(C2[0]&&C2[0].d<=0.5){ C=C2; hinFrom="tl"; } }
+  let lots=LR?gpLots(LR):[], lotFrom="tr", lotLines=LR||[]; if(!lots.length){ lots=gpSecLots(full); lotFrom="sec"; lotLines=[]; } if(!lots.length){ lots=gpLots(full); lotFrom="all"; lotLines=full; }
+  const text=(hinFrom==="tl"?LT:full).concat(lotFrom==="tr"?lotLines:lotFrom==="sec"?lots:[]).join("\n");
+  return {C,lots,text,hinFrom,lotFrom}; }
 // 写真1枚を読む（品番の候補 C・読んだ文字 lines）。文字認識は1つずつ順番に
 let GP_LOCK=Promise.resolve();
 function gpRead(src,M,eng,prog){ const run=async()=>{ GPSRC=src; try{
   let lines=[], C=[];
-    if(eng==="g"&&hzOcrCfg()){ lines=await gpGoogle(gpPrep(false),prog); C=gpMatch(lines,M); }
+    if(eng==="g"&&hzOcrCfg()){ lines=await gpGoogle(gpPrep(false),prog); C=gpMatch(lines,M); if(!src&&!GP.sel&&GP.img){ try{ prog("品番（左上）・ロット（右上）を読んでいます…"); const RG=await gpRegion(GP.img,M,lines); C=RG.C; lines=String(RG.text).split("\n").concat(RG.lots); }catch(e){} } }
     else { eng="t"; // この端末：読み方を変えて何回か読む。はっきり読めたらそこでやめる
       const PASS=(!src&&GP.sel)?[["6",true,1400,0,1],["6",false],["7",false],["11",true,1400,0,1]]:[["11",true,1600,0,1],["6",true,1600,0,1],["11",false,1300],["11",true,2200,0,1],["3",true,1300,0,1],["11",false,2200],["11",true,1600,-4,1],["11",true,1600,4,1],["11",true,1600,-8,1],["11",true,1600,8,1]];
       for(let k=0;k<PASS.length;k++){ const [psm,bin,side,rot,nl]=PASS[k]; const L2=await gpTess(gpPrep(bin,side,rot,nl),t=>prog(`${t}（${k+1}/${PASS.length}回目）`),psm); lines=lines.concat(L2);
@@ -1905,7 +1917,7 @@ async function gpRun(){ if(GP.busy||!GP.img) return; GP.busy=true; $("gpGo").dis
 // ==== v50：検査の確認で、スマホの現品票の写真を読み取って品番・ロットを照合する ====
 KC.gp={}; KC.img={}; let kcGpBusy=false;
 const kcGpKey=(d,eq,i,r)=>`${d}|${eq}|${i}|${r.gp.ts}`;
-function kcGpCache(k){ if(KC.gp[k]) return KC.gp[k]; const v=LS.get("kcgp2:"+k,null); if(v&&v.st==="ok"&&v.text==null) return null; if(v) KC.gp[k]=v; return v; }   // v63：読んだ文字を持っていない古い結果は読み直す
+function kcGpCache(k){ if(KC.gp[k]) return KC.gp[k]; const v=LS.get("kcgp2:"+k,null); if(v&&v.st==="ok"&&(v.text==null||(!v.rg&&v.eng==="g"))) return null; if(v) KC.gp[k]=v; return v; }   // v63：読んだ文字を持っていない古い結果は読み直す
 function kcGpNeed(r){ return r&&!r.bari&&!r.contFrom&&String(r.hin||"").trim(); }
 // 読んだ結果と今の日報をくらべる → 表示と ⚠
 function kcGp(r,i,eq,D,c){ if(!kcGpNeed(r)) return "";
@@ -1943,8 +1955,9 @@ async function kcGpRun(){ if(kcGpBusy) return; const D=KC.data; if(!D) return; c
         else { const src="data:"+(j.mime||"image/jpeg")+";base64,"+j.data; KC.img[x.k]=src; let lines, eng="g";
           if(j.text&&!j.ocrError) lines=String(j.text).split(/\r?\n/);
           else { eng="t"; const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("写真を開けません")); im.src=src; }); lines=(await gpRead({img,sel:null,k:1},M,"t",()=>{})).lines; }
-          const C=gpMatch(lines,M), b=C[0], sec=C[1], sure=b&&b.d===0&&(!sec||sec.d>=1), likely=b&&b.d<=0.5&&(!sec||sec.d-b.d>=0.6);
-          v={st:"ok",t:Date.now(),eng,hin:b?{hin:b.hin,name:b.name,k:b.k,sure:!!(sure||likely)}:null,lots:gpLots(lines),text:lines.join("\n").slice(0,4000),cands:C.slice(0,4).map(c=>({hin:c.hin,k:c.k,d:c.d}))}; } }
+          let RG=null; if(eng==="g"){ try{ const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error("写真を開けません")); im.src=src; }); RG=await gpRegion(img,M,lines); }catch(e2){} }
+          const C=RG?RG.C:gpMatch(lines,M), b=C[0], sec=C[1], sure=b&&b.d===0&&(!sec||sec.d>=1), likely=b&&b.d<=0.5&&(!sec||sec.d-b.d>=0.6);
+          v={st:"ok",t:Date.now(),eng,rg:1,hin:b?{hin:b.hin,name:b.name,k:b.k,sure:!!(sure||likely)}:null,lots:RG?RG.lots:gpLots(lines),text:(RG?RG.text:lines.join("\n")).slice(0,4000),cands:C.slice(0,4).map(c=>({hin:c.hin,k:c.k,d:c.d}))}; } }
       catch(e){ v={st:"err",t:Date.now(),msg:String(e.message||e).slice(0,80)}; }
       KC.gp[x.k]=v; if(v.st==="ok") LS.set("kcgp2:"+x.k,v); if(KC.data===D) kcRender(); } }
   finally{ kcGpBusy=false; } }
