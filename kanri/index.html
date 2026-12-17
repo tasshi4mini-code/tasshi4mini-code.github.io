@@ -451,7 +451,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v100</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v101</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1670,6 +1670,7 @@ async function kcLoad(force){ if(KC.busy) return; KC.busy=true; const d=KC.date,
   try{ const m=d.slice(0,7), pm=kcAdd(d.slice(0,8)+"01",-1).slice(0,7);
     const [L1,L0]=await Promise.all([kcList(P.kensa,m),kcList(P.kensa,pm).catch(()=>[])]); const all=[...L1,...L0].filter(x=>x.equip&&x.equip!=="未設定");
     const days=all.filter(x=>x.date===d), prev=all.filter(x=>x.date<d).map(x=>x.date).sort().pop()||"";
+    await odCfgLoad().catch(()=>{});
     const [ins,pv,pack,gpc0,sj]=await Promise.all([
       Promise.all(days.map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,d,x.equip))}))),
       prev?Promise.all(all.filter(x=>x.date===prev).map(async x=>({eq:x.equip,rows:kcRows(await kcLoad1(P.kensa,prev,x.equip).catch(()=>[]))}))):Promise.resolve([]),
@@ -1725,10 +1726,11 @@ function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const
 // 検査員の名前（ディナン＝デイナン のように小さい字のちがいは同じ人）
 const kcEqK=s=>String(s||"").normalize("NFKC").replace(/\s/g,"").replace(/[ァィゥェォャュョッヮ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1));
 function kcSjProg(D,eq){ const S=(D.sj||[]).filter(x=>kcEqK(x.insp)===kcEqK(eq)); if(!S.length) return null; const G={};
-  S.forEach(x=>{ const k=kcNorm(x.hin), g=G[k]||(G[k]={hin:x.hin,name:x.name||"",qty:0,cups:0,plan:0,per:x.per||0,pri:x.pri||99,co:new Set()}); g.qty+=+x.qty||0; g.cups+=+x.cups||0; g.plan+=(+x.min||0)*(+x.cups||0); if(x.co) g.co.add(x.co); g.pri=Math.min(g.pri,x.pri||99); });
+  const MP=h=>kcNorm(odMapped(OD.cfg||{},h)||h);
+  S.forEach(x=>{ const k=MP(x.hin), g=G[k]||(G[k]={hin:x.hin,name:x.name||"",qty:0,cups:0,plan:0,per:x.per||0,pri:x.pri||99,co:new Set()}); g.qty+=+x.qty||0; g.cups+=+x.cups||0; g.plan+=(+x.min||0)*(+x.cups||0); if(x.co) g.co.add(x.co); g.pri=Math.min(g.pri,x.pri||99); });
   const sc=(D.ins||[]).find(o=>kcEqK(o.eq)===kcEqK(eq)), rows=sc?sc.rows:[];
   const L=Object.entries(G).map(([k,g])=>{ let done=0, act=0, open=0, actN=0;
-    rows.forEach(r=>{ if(!r||r.bari||!String(r.hin||"").trim()) return; const rk=kcNorm(r.hin); if(rk!==k&&!kcHinEq(rk,k)) return;
+    rows.forEach(r=>{ if(!r||r.bari||!String(r.hin||"").trim()) return; const rk=MP(r.hin); if(rk!==k&&!kcHinEq(rk,k)) return;
       const ng=(r.lot2?[r.d1||r.d||{},r.d2||{}]:[r.d||{}]).reduce((a,o)=>a+Object.values(o).reduce((b,v)=>b+(kcNum(v)||0),0),0), n=(kcNum(r.total)||0)+ng; done+=n;
       const m=sjWorkMin(r.st,r.en); if(m!=null){ act+=m; actN+=n; } else if(r.st&&!r.en) open++; });
     const rate=g.qty?g.plan/g.qty:0, planDone=rate*actN, over=act&&rate?act-planDone:null;
@@ -2416,6 +2418,7 @@ function odDistinct(ik,h,k,kh){ const Z=SJNM.zm||{}; if(Z[ik]!==undefined&&Z[k]!
   const a=sjNm(h||ik,""), b=sjNm(kh||k,""); return !!(a&&b&&a!==b); }
 function odKeyRes(lines){ const ks={}; lines.forEach(l=>{ if(l.qty!=null&&l.hin) ks[OD_K(l.hin)]=l.hin; }); const keys=Object.keys(ks), cache={};
   return (ik,h)=>{ if(!ik||ks[ik]) return ik; if(cache[ik]) return cache[ik]; const ok=k=>!odDistinct(ik,h,k,ks[k]);
+    { const mp=odMapped(OD.cfg||{},h||ik); if(mp&&ks[OD_K(mp)]) return cache[ik]=OD_K(mp); }   // v101：「品番の置き換え」で同じとした品番（RD4075A-010 → RD04075A-011 など）
     let c=keys.filter(k=>(ik.startsWith(k)&&ik.length-k.length<=3)||(k.startsWith(ik)&&k.length-ik.length<=3)).filter(ok);
     if(c.length!==1&&h){ const b=OD_K(odHBase(h)); if(b.length>=5){ const c2=keys.filter(k=>OD_K(odHBase(ks[k]))===b).filter(ok); if(c2.length===1) c=c2; } }
     // v89：④注文が短い品番のとき（16G02 ← 121-16G02-00B）：検査の品番を「-」「=」で区切った1つが、注文の品番と同じ
@@ -2619,7 +2622,7 @@ function sjNm(hin,name){ let v=sjNmF(name); if(v) return v; const k=OD_K(hin), M
   const h=(SJ.L||[]).filter(x=>x.name&&kcHinEq(OD_K(x.hin),k)).sort((a,b)=>(b.at||0)-(a.at||0))[0]; return h?sjNmF(h.name):""; }
 function sjPer(hin){ const P0=SJ.pack||{}; const k1=OD_N(hin), k2=OD_K(hin); const r=P0[k1]||P0[k2]||Object.entries(P0).find(([k])=>OD_K(k)===k2)?.[1]; const n=r?kcNum(r.n):null; return n||null; }
 // v74：時間/1杯 … 覚えた（表の）時間 → なければ H/R の目安。表に個数があれば、1杯の個数に合わせて換算
-function sjMinInfo(hin,name,per){ const T=sjCfg().time, t=(T.tbl||[]).find(x=>OD_K(x[0])===OD_K(hin)), r1=v=>Math.round(v*10)/10;
+function sjMinInfo(hin,name,per){ const T=sjCfg().time, MK=h=>OD_K(odMapped(OD.cfg||{},h)||h), t=(T.tbl||[]).find(x=>OD_K(x[0])===OD_K(hin))||(T.tbl||[]).find(x=>MK(x[0])===MK(hin)), r1=v=>Math.round(v*10)/10;
   if(t){ const m=+t[1], p0=+t[2]||0; return {m:(p0&&per&&per!==p0)?r1(m*per/p0):m, src:"tbl", p0}; } const nm=String(name||"").trim().toUpperCase();
   if(per&&/^H/.test(nm)&&T.H) return {m:r1(per*T.H[1]/T.H[0]),src:"H"}; if(per&&/^R/.test(nm)&&T.R) return {m:r1(per*T.R[1]/T.R[0]),src:"R"}; return {m:null,src:null}; }
 function sjMin(hin,name,per){ return sjMinInfo(hin,name,per).m; }
