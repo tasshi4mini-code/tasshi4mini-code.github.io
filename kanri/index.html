@@ -451,7 +451,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v102</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v104</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2137,7 +2137,7 @@ async function odCfgSave(){ const raw=Object.assign({},OD.cfg,{u:Date.now()}); a
 function odOpen(){ odSetPer(OD.from||ymd(new Date())); $("odNai").checked=OD.nai; $("odView").value=OD.view; odRange(); }
 $("odGo").onclick=()=>odLoad(true);
 async function odLoad(force){ if(OD.busy) return; OD.busy=true; const box=$("odBody"); box.innerHTML=`<div class="mrwait">注文を読み込んでいます…</div>`;
-  try{ await odCfgLoad(force); await odBaseLoad(); const st0=OP.base?kcAdd(OP.base.date,1):OD.from; const ms=odMonths(st0<OD.from?st0:OD.from,OD.to); OD.ms=odMonths(OD.from,OD.to).join(",");
+  try{ await odCfgLoad(force); await odBaseLoad(); const st0=OP.base?kcAdd(odBMin(),1):OD.from; const ms=odMonths(st0<OD.from?st0:OD.from,OD.to); OD.ms=odMonths(OD.from,OD.to).join(",");
     const parts=await Promise.all(ms.map(m=>kcLoad1(P.kensa,"_order",m).catch(()=>[])));
     let L=[]; const docs=[], cover={}; parts.forEach((items,i)=>items.filter(x=>x.type==="ord"&&x.raw).forEach(x=>{ const r=x.raw, co=r.co||x.ref.split("|")[0]; docs.push({m:ms[i],ref:x.ref,file:r.file,at:r.at,n:(r.lines||[]).length});
       if(r.kind==="daily") (r.days||[]).forEach(d=>(cover[co]=cover[co]||new Set()).add(d)); (r.lines||[]).forEach(l=>L.push(Object.assign({co,doc:x.ref,daily:r.kind==="daily"},l))); }));
@@ -2187,7 +2187,7 @@ function odRender(){ const D=OD.data, box=$("odBody"); if(!D) return; odAlloc(D.
   const days=[...new Set(L.map(l=>l.d))].sort();
   const kq=L.filter(l=>l.st!=="内示").reduce((a,l)=>a+(l.qty||0),0), nq=L.filter(l=>l.st==="内示").reduce((a,l)=>a+(l.qty||0),0);
   const B=OP.base; let h=!D.lines.length?"":!B?`<div class="gpv gpq" style="font-size:15px">📦 「在庫の初期値」を入れると、検査の実績を注文に割り当てて、出荷の進み具合（検査OK・あと○個・出荷済み）を出します。<button data-obopen="1" style="margin-left:8px">在庫の初期値を入れる</button></div>`
-    :`<div class="subt" style="margin:4px 0">📦 在庫：${kcMD(B.date)} の検査までの初期値（${Object.keys(B.rows||{}).length} 品番）＋ ${kcMD(kcAdd(B.date,1))} からの検査日報 ＋ 出荷済みの記録で計算${OP.excl?`・<b style="color:#c62828">現品票の品番ちがいで数えていない ${OP.excl.toLocaleString()} 個</b>`:""}・${OP.at?new Date(OP.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" 更新（2分ごと）":""}</div>`;
+    :`<div class="subt" style="margin:4px 0">📦 在庫：${kcMD(B.date)} の検査までの初期値（${Object.keys(B.rows||{}).length} 品番${Object.values(B.rows||{}).some(r=>r&&r.date)?`・日付を変えた品番 ${Object.values(B.rows||{}).filter(r=>r&&r.date).length}`:""}）＋ ${kcMD(kcAdd(B.date,1))} からの検査日報 ＋ 出荷済みの記録で計算${OP.excl?`・<b style="color:#c62828">現品票の品番ちがいで数えていない ${OP.excl.toLocaleString()} 個</b>`:""}・${OP.at?new Date(OP.at).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" 更新（2分ごと）":""}</div>`;
   if(B){ const today2=ymd(new Date()), lim=kcAdd(today2,2), sh=D.lines.filter(l=>l.pg&&l.st!=="内示"&&l.d>=today2&&l.d<=lim&&(l.pg.st==="part"||l.pg.st==="none")&&(!OD.co||l.co===OD.co));
     if(sh.length) h+=`<div class="kcsec odshort"><h3>⚠ 明後日までの出荷で足りないもの（確定）</h3>${sh.map(l=>`<div class="odl"><b>${odMD(l.d)}</b>　${esc(l.co)}　<b>${esc(l.hin)}</b>　注文 ${esc(odQ(l.qty))}　→ <b style="color:#c62828">あと ${(l.pg.need-l.pg.give).toLocaleString()} 個</b></div>`).join("")}</div>`; }
   { const nb=L.filter(l=>l.daily&&!l.bin); if(nb.length){ const ds=[...new Set(nb.map(l=>l.d))].sort(); h+=`<div class="gpv gpq" style="font-size:15px">⚠ ${esc(nb[0].co)} の ${odMD(ds[0])}${ds.length>1?` 〜 ${odMD(ds[ds.length-1])}`:""} の注文は、便（朝便・昼便）が入る前の版で読み込んだものです。その日の「出荷予定確認」をもう一度読み込むと、便が出ます。</div>`; } }
@@ -2366,7 +2366,10 @@ const OP={base:null,insp:null,ships:[],at:0,busy:false,excl:0};
 const odLid=l=>`${l.co}|${OD_K(l.hin)}|${l.d}|${l.alt||""}`+(l.bin?`|${l.bin}`:"");
 async function odBaseLoad(){ try{ const it=(await kcLoad1(P.kensa,"_global","ordstock")).find(x=>x.type==="stock"); OP.base=it&&it.raw&&it.raw.date?it.raw:null; }catch(e){} return OP.base; }
 // 検査日報（初期値の翌日〜今日）：日報ごとに品番・良品数を覚える（日報が変わったら読み直す）
-async function odInspLoad(){ const B=OP.base; if(!B){ OP.insp={}; return; } const d0=kcAdd(B.date,1), d1=ymd(new Date()); if(d0>d1){ OP.insp={}; OP.excl=0; return; }
+// v104：品番ごとに「何日の検査まで」を入れられる（空なら上の日付）
+const odBD=k=>{ const B=OP.base; if(!B) return ""; const r=B.rows&&B.rows[k]; return (r&&r.date)||B.date; };
+const odBMin=()=>{ const B=OP.base; if(!B) return ""; let m=B.date; Object.values(B.rows||{}).forEach(r=>{ if(r&&r.date&&r.date<m) m=r.date; }); return m; };
+async function odInspLoad(){ const B=OP.base; if(!B){ OP.insp={}; return; } const d0=kcAdd(odBMin(),1), d1=ymd(new Date()); if(d0>d1){ OP.insp={}; OP.excl=0; return; }
   const months=odMonths(d0,d1), days=[]; for(const m of months){ (await kcList(P.kensa,m).catch(()=>[])).forEach(x=>{ if(x.equip&&x.equip!=="未設定"&&x.date>=d0&&x.date<=d1) days.push(x); }); }
   const sums=[]; let i=0;
   await Promise.all(Array.from({length:6},async()=>{ while(i<days.length){ const x=days[i++], ck="odin2:"+x.date+"|"+x.equip, old=LS.get(ck,null);
@@ -2426,14 +2429,14 @@ function odKeyRes(lines){ const ks={}; lines.forEach(l=>{ if(l.qty!=null&&l.hin)
     return cache[ik]=c.length===1?c[0]:ik; }; }
 // 割り当て：lines に pg を付ける
 function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B){ sjAllocIns(lines); return; }
-  const sh={}, shT={}; OP.ships.forEach(s=>{ const id=`${s.co}|${OD_K(s.hin)}|${s.d}|${s.alt||""}`; sh[id]=(sh[id]||0)+(+s.qty||0); const k=OD_K(s.hin); shT[k]=(shT[k]||0)+(+s.qty||0); });
+  const sh={}, shT={}; OP.ships.forEach(s=>{ const id=`${s.co}|${OD_K(s.hin)}|${s.d}|${s.alt||""}`; sh[id]=(sh[id]||0)+(+s.qty||0); const k=OD_K(s.hin); if(!s.sd||s.sd>odBD(k)) shT[k]=(shT[k]||0)+(+s.qty||0); });
   const pool={}; const keyOf=l=>OD_K(l.hin);
   const res=odKeyRes(lines), LQ={}; Object.entries(OP.lotQ||{}).forEach(([ik,a])=>{ const tk=res(ik,a[0]&&a[0].h); (LQ[tk]=LQ[tk]||[]).push(...a); });
   Object.values(LQ).forEach(a=>a.sort((x,y)=>x.date.localeCompare(y.date)||String(x.st).localeCompare(String(y.st))||x.eq.localeCompare(y.eq,"ja")||x.j-y.j)); OP.lotQ2=LQ;
-  const tgt=lines.filter(l=>l.qty!=null&&l.d>B.date).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin));
+  const tgt=lines.filter(l=>l.qty!=null&&l.d>odBD(OD_K(l.hin))).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin));
   // v79：パレット単位で割り当てる（1パレット＝検査1回。ロットが2つのパレットも一緒に出す）。初期在庫（ロット不明）は個数で使う
   const Q={}, qOf=k=>{ if(Q[k]) return Q[k]; const a=[]; const b0=(B.rows[k]&&+B.rows[k].qty)||0; if(b0>0) a.push({unk:true,n:b0,lots:[{lot:"初期在庫（ロット不明）",n:b0}]});
-    (LQ[k]||[]).forEach(x=>a.push({n:x.n,lots:x.lots.map(z=>Object.assign({},z)),date:x.date,eq:x.eq,j:x.j,gp:x.gp||0,h:x.h}));
+    (LQ[k]||[]).filter(x=>x.date>odBD(k)).forEach(x=>a.push({n:x.n,lots:x.lots.map(z=>Object.assign({},z)),date:x.date,eq:x.eq,j:x.j,gp:x.gp||0,h:x.h}));
     let sd=shT[k]||0; while(sd>0&&a.length){ const t=Math.min(sd,a[0].n); a[0].n-=t; sd-=t; let r=t; a[0].lots.forEach(z=>{ const u=Math.min(r,z.n); z.n-=u; r-=u; }); a[0].lots=a[0].lots.filter(z=>z.n>0); if(a[0].n<=0) a.shift(); } return Q[k]=a; };
   const take=(k,need)=>{ const a=qOf(k), out=[]; let got=0;
     while(got<need&&a.length){ const p=a[0];
@@ -2514,17 +2517,21 @@ async function pkAdd(){ const h=$("pkH").value.trim(), n=+String($("pkN").value)
 $("pkBtn").onclick=()=>{ PKV.tab="list"; PKV.cand=null; pkDlg(); };
 async function odBaseDlg(){ await odBaseLoad(); const B=OP.base||{date:kcAdd(ymd(new Date()),-1),rows:{}}; const keys={};
   (OD.data?OD.data.lines:[]).filter(l=>l.d>=kcAdd(ymd(new Date()),-7)).forEach(l=>{ const k=OD_K(l.hin); keys[k]=keys[k]||{hin:l.hin,name:l.name||"",cos:new Set()}; keys[k].cos.add(l.co); });
-  Object.entries(B.rows||{}).forEach(([k,v])=>{ keys[k]=keys[k]||{hin:v.hin,name:"",cos:new Set()}; });
+  // v103：同じ製品は1つにまとめる（121-16G65-00 と 121-16G65-01B など。注文の品番の行にまとめ、在庫は注文の品番の数を使う）
+  const res=odKeyRes(OD.data?OD.data.lines:[]), alt=[];
+  Object.entries(B.rows||{}).forEach(([k,v])=>{ if(keys[k]) return; let ck=res(k,v.hin); if(!keys[ck]&&window.hsysOf){ const s=window.hsysOf(v.hin); if(s&&keys[OD_K(s)]) ck=OD_K(s); }
+    if(ck!==k&&keys[ck]){ alt.push({k,ck,v}); return; } keys[k]={hin:v.hin,name:"",cos:new Set()}; });
+  alt.forEach(({k,ck,v})=>{ const o=keys[ck]; (o.alts=o.alts||[]).push(`${v.hin} ${v.qty}`); if(!(B.rows[ck]&&B.rows[ck].qty!=null&&B.rows[ck].qty!=="")&&o.qv==null) o.qv=v.qty; });
   const L=Object.entries(keys).sort((a,b)=>a[1].hin.localeCompare(b[1].hin));
   odDlg(`<h3 style="margin:0 0 6px">📦 在庫の初期値</h3><div class="subt">この日の検査が終わった時点の在庫（検査済み・まだ出荷していない数）を入れます。次の日からの検査日報の良品数は、自動で足していきます。</div>
-    <div class="odrow2" style="margin:8px 0;font-size:17px"><b>何日の検査まで</b> <input type="date" id="odBD" value="${esc(B.date)}" style="font-size:17px"> <span class="subt">（ふつうは昨日）</span></div>
-    <div class="mrscroll" style="max-height:56vh"><table class="mrt odct"><thead><tr><th>品番</th><th>注文のある会社</th><th>在庫（個）</th></tr></thead><tbody>${L.map(([k,v])=>`<tr><td><b>${esc(v.hin)}</b>${v.name?` <span class="subt">${esc(v.name)}</span>`:""}</td><td class="subt">${esc([...v.cos].join("・"))}</td><td><input data-obk="${esc(k)}" data-obh="${esc(v.hin)}" inputmode="numeric" value="${B.rows&&B.rows[k]?esc(B.rows[k].qty):""}" placeholder="0" style="width:110px;font-size:17px"></td></tr>`).join("")}</tbody></table></div>
-    <div class="odrow2" style="margin-top:6px">ほかの品番を足す <input id="odBAddH" placeholder="品番" list="odBList" style="width:180px"><datalist id="odBList"></datalist> <input id="odBAddQ" inputmode="numeric" placeholder="個" style="width:90px"> <button data-obadd="1">足す</button></div>
+    <div class="odrow2" style="margin:8px 0;font-size:17px"><b>何日の検査まで</b> <input type="date" id="odBD" value="${esc(B.date)}" style="font-size:17px"> <span class="subt">（ふつうは昨日。品番ごとに日付を変えたいときは、表の「何日の検査まで」に入れる）</span></div>
+    <div class="mrscroll" style="max-height:56vh"><table class="mrt odct"><thead><tr><th>品番</th><th>注文のある会社</th><th>何日の検査まで<br><small style="font-weight:normal">空なら上の日付</small></th><th>在庫（個）</th></tr></thead><tbody>${L.map(([k,v])=>`<tr><td><b>${esc(v.hin)}</b>${v.name?` <span class="subt">${esc(v.name)}</span>`:""}</td><td class="subt">${esc([...v.cos].join("・"))}</td><td><input type="date" data-obd="${esc(k)}" value="${B.rows&&B.rows[k]&&B.rows[k].date?esc(B.rows[k].date):""}" style="font-size:15px"></td><td><input data-obk="${esc(k)}" data-obh="${esc(v.hin)}" inputmode="numeric" value="${B.rows&&B.rows[k]?esc(B.rows[k].qty):v.qv!=null?esc(v.qv):""}" placeholder="0" style="width:110px;font-size:17px">${v.alts?`<div class="subt" style="font-size:11px">まとめた：${esc(v.alts.join("・"))}</div>`:""}</td></tr>`).join("")}</tbody></table></div>
+    <div class="odrow2" style="margin-top:6px">ほかの品番を足す <input id="odBAddH" placeholder="品番" list="odBList" style="width:180px"><datalist id="odBList"></datalist> <input type="date" id="odBAddD" title="何日の検査まで（空なら上の日付）"> <input id="odBAddQ" inputmode="numeric" placeholder="個" style="width:90px"> <button data-obadd="1">足す</button></div>
     <div class="oddbt"><button data-odx="1">やめる</button><button class="pri" data-obsave="1">保存する</button></div>`);
   gpMaster().then(M=>{ const dl=$("odBList"); if(dl) dl.innerHTML=M.map(m=>`<option value="${esc(m.hin)}">`).join(""); }).catch(()=>{}); }
-async function odBaseSave(){ const rows={}; document.querySelectorAll("#odDlgBox [data-obk]").forEach(x=>{ const q=String(x.value).replace(/[^\d]/g,""); if(q!=="") rows[x.dataset.obk]={hin:x.dataset.obh,qty:+q}; });
-  const h=$("odBAddH").value.trim(), q=String($("odBAddQ").value).replace(/[^\d]/g,""); if(h&&q!=="") rows[OD_K(h)]={hin:h,qty:+q};
-  const at=Date.now(), raw={date:$("odBD").value||kcAdd(ymd(new Date()),-1),rows,at,u:at};
+async function odBaseSave(){ const rows={}; document.querySelectorAll("#odDlgBox [data-obk]").forEach(x=>{ const q=String(x.value).replace(/[^\d]/g,""); const dd=(document.querySelector(`#odDlgBox [data-obd="${CSS.escape(x.dataset.obk)}"]`)||{}).value||""; if(q!=="") rows[x.dataset.obk]=Object.assign({hin:x.dataset.obh,qty:+q},dd?{date:dd}:{}); });
+  const h=$("odBAddH").value.trim(), q=String($("odBAddQ").value).replace(/[^\d]/g,""); if(h&&q!==""){ const L0=OD.data?OD.data.lines:[], ck=odKeyRes(L0)(OD_K(h),h), hh=(L0.find(l=>OD_K(l.hin)===ck)||{}).hin||h; const ad=$("odBAddD").value; rows[ck]=Object.assign({hin:hh,qty:+q},ad?{date:ad}:{}); }   // v103：同じ製品は注文の品番にまとめる
+  const at=Date.now(), raw={date:$("odBD").value||kcAdd(ymd(new Date()),-1),rows,at,u:at}; Object.values(rows).forEach(r=>{ if(r.date===raw.date) delete r.date; });
   try{ await postTo(P.kensa,{ops:[{type:"stock",date:"_global",equip:"ordstock",ref:"base",u:at,raw}]}); OP.base=raw; odDlgClose(); toastK("在庫の初期値を保存しました"); odLoad(); }
   catch(e){ toastK("保存できませんでした："+(e.message||e)); } }
 $("odBaseBtn").onclick=()=>odBaseDlg();
