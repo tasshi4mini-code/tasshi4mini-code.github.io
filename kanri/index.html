@@ -451,7 +451,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v104</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v105</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2636,7 +2636,10 @@ function sjMin(hin,name,per){ return sjMinInfo(hin,name,per).m; }
 // 手入力した時間を覚える（品番・分・その時の1杯の個数）
 async function sjLearn(hin,min,per){ const T=sjCfg().time; T.tbl=(T.tbl||[]).filter(x=>OD_K(x[0])!==OD_K(hin)); T.tbl.push([hin,min,per]); try{ await odCfgSave(); }catch(e){ toastK("時間を覚えられませんでした："+(e.message||e)); } }
 const sjToday=l=>l.sjA||SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l));
-const sjYest=l=>SJ.L.filter(x=>x.day===kcAdd(sjDay(),-1)&&OD_K(x.hin)===OD_K(l.hin));   // v85：注文書を読み直しても使えるよう、品番で探す
+// v105：昨日の指示は「同じ注文（会社・出荷日・便）に出した指示」だけ。ほかの出荷日の注文に出した指示は出さない
+const sjYest=l=>{ const MK=h=>OD_K(odMapped(OD.cfg||{},h)||h), k=MK(l.hin); return SJ.L.filter(x=>{ if(x.day!==kcAdd(sjDay(),-1)||MK(x.hin)!==k) return false;
+  const p=String(x.lid||"").split("|"), co=x.co||p[0]||"", od=x.od||p[2]||"", bin=p.length>=5?p[4]:null;
+  return co===l.co&&od===l.d&&(bin==null||bin===(l.bin||"")); }); };
 // まだ検査が必要な数（在庫で足りない分）と、今日の指示で足りない数
 // v86：もう出荷が終わったはずの注文（在庫の初期値の日より前・初期値がないときは今日より前）は、検査指示の対象にしない
 const sjLive=l=>l.qty!=null&&!(l.pg&&l.pg.st==="done")&&(OP.base?!!l.pg:l.d>=ymd(new Date()));
