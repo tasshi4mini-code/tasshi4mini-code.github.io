@@ -452,7 +452,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v106</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v107</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -1752,8 +1752,11 @@ async function kcZokei(lds){ const zk={}, need=[], lim=kcAdd(ymd(new Date()),-3)
 function kcHinEq(a,b){ const s=x=>String(x||"").replace(/[=＝].*$/,""), hk=x=>x.replace(/^RD0+(?=\d)/,"RD"); a=s(a); b=s(b); if(!a||!b) return false; if(a===b) return true;
   const ka=hk(a), kb=hk(b); if(ka===kb) return true; if(ka.length<6||kb.length<6) return false;
   if((ka.startsWith(kb)&&ka.length-kb.length<=3)||(kb.startsWith(ka)&&kb.length-ka.length<=3)) return true; const za=ka.replace(/0+$/,""), zb=kb.replace(/0+$/,""); return za.length>=6&&za===zb; }
-function kcZHas(z,hin){ const n=kcNorm(hin); return !!(z&&(z[n]||Object.keys(z).some(k=>kcHinEq(k,n)))); }
-function kcPackOf(P0,hin){ const R=P0||{}, n=kcNorm(hin); if(R[n]) return R[n]; const c=Object.keys(R).filter(k=>kcHinEq(k,n)); return c.length===1?R[c[0]]:null; }
+// v107：正式品番（生産管理システムの対応表・品番の置き換え）で同じなら同じ品番（RD4075A-010 ＝ RD04075A-011 など）
+const kcCanon=h=>{ let s=(window.hsysOf&&window.hsysOf(h))||""; if(!s&&typeof odMapped==="function") s=odMapped(OD.cfg||{},h)||""; return kcNorm(s||h).replace(/^RD0+(?=\d)/,"RD"); };
+const kcSame=(a,b)=>kcHinEq(a,b)||kcCanon(a)===kcCanon(b);
+function kcZHas(z,hin){ const n=kcNorm(hin); return !!(z&&(z[n]||Object.keys(z).some(k=>kcSame(k,n)))); }
+function kcPackOf(P0,hin){ const R=P0||{}, n=kcNorm(hin); if(R[n]) return R[n]; let c=Object.keys(R).filter(k=>kcHinEq(k,n)); if(c.length!==1){ const c2=Object.keys(R).filter(k=>kcSame(k,n)); if(c2.length===1) c=c2; } return c.length===1?R[c[0]]:null; }
 function kcCheck(r,i,rows,D){ const P_=[], W=[], S=[]; if(!r) return null; const has=["hin","total","lot","lot1","st","en","pal"].some(k=>String(r[k]||"").trim())||Object.values(r.d||{}).some(v=>kcNum(v)); if(!has) return null;
   if(!String(r.hin||"").trim()){ P_.push("品番が空"); return {P:P_,W,S}; }
   if(r.bari){ S.push("バリ取りのみ"); if(!String(r.lot1||r.lot||"").trim()) W.push("ロットが空"); return {P:P_,W,S}; }
