@@ -452,7 +452,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v111</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v112</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -653,7 +653,7 @@ function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k)
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ if(ONLY) k="od"; st.tab=k; if(!ONLY) save(); renderProcs();
   $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("odPage").hidden=true; $("zpPage").hidden=true;
-  if(k==="zp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("zpPage").hidden=false; const zf=$("zpFrame"); if(!zf.getAttribute("src")) zf.src="zplan.html?v=111"; return; }
+  if(k==="zp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("zpPage").hidden=false; const zf=$("zpFrame"); if(!zf.getAttribute("src")) zf.src="zplan.html?v=112"; return; }
   if(k==="od"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("odPage").hidden=false; odOpen(); return; }
   if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
@@ -676,7 +676,7 @@ $("eqSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-e]"); i
 $("date").value=st.date;
 $("date").addEventListener("change",()=>{ if(!$("date").value) return; st.date=$("date").value; if(st.tab==="del"){ dl.month=st.date.slice(0,7); loadDel(); return; } if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); });
 $("btnToday").onclick=()=>{ st.date=ymd(new Date()); $("date").value=st.date; if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); };
-$("btnReload").onclick=()=>{ if(st.tab==="zp"){ try{ $("zpFrame").contentWindow.zpStart(true); }catch(e){ $("zpFrame").src="zplan.html?v=111&t="+Date.now(); } return; } if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
+$("btnReload").onclick=()=>{ if(st.tab==="zp"){ try{ $("zpFrame").contentWindow.zpStart(true); }catch(e){ $("zpFrame").src="zplan.html?v=112&t="+Date.now(); } return; } if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
 
 // ---- 入力状況（各工程のスプレッドシートの「日報一覧」を読む） ----
 const fmtT=u=>{ if(!u) return ""; const x=new Date(u); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,"0")}`; };
@@ -2522,7 +2522,8 @@ function odPrepCups(l){ const sp=l.fix&&l.fix.qty!=null?[]:sjNoteSplit(l); if(sp
 function odPrepInfo(l){ const C=odPrepCups(l), p=OP.prep&&OP.prep[odLid(l)]; let n=p?(p.n!=null?+p.n:(p.on?C.N:0)):0; n=Math.max(0,Math.min(C.N,n)); return {N:C.N,n,txt:C.txt,p}; }
 const odPrepOn=l=>{ const x=odPrepInfo(l); return x.n>=x.N; };
 const odPrepPart=l=>{ const x=odPrepInfo(l); return x.n>0&&x.n<x.N; };
-function odPrepBtn(l){ if(l.qty==null||(l.pg&&l.pg.st==="done")) return ""; const x=odPrepInfo(l), id=esc(odLid(l)), on=x.n>=x.N;
+function odPrepBtn(l){ if(l.qty==null||(l.pg&&l.pg.st==="done")||l.co===OD_KAKOU) return "";   // v112：社内加工は出荷準備なし
+  const x=odPrepInfo(l), id=esc(odLid(l)), on=x.n>=x.N;
   const tm=x.p&&x.p.at?`（${esc(new Date(x.p.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}）`:"";
   if(x.N<=1) return `<button class="odprep${on?" on":""}" data-odprep="${id}" title="${on?`出荷準備OK${tm}・押すと取り消し`:"出荷の準備ができたら押す"}">${on?"✅ 出荷準備OK":"出荷準備"}</button>`;
   const seg=Array.from({length:x.N},(_,k)=>`<i class="${k<x.n?"y":""}"></i>`).join("");
