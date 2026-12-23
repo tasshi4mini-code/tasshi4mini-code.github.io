@@ -66,7 +66,7 @@ table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e
 <button id="bPlan">📗 造型生産計画を読み込む</button><input type="file" id="fPlan" accept=".xlsx,.xlsm" hidden><span id="fileList"></span>
 <button id="bReset" class="sm" style="margin-left:auto">覚えた計画を消す</button></div>
 <div class="rules">
-<label>検査実績のない品番の不良率 <span><input id="rDef" type="number" step="0.5" min="0" max="50" value="3" style="width:64px"> %</span></label>
+<label>在庫・造型ずみ <span><input id="useInv" type="checkbox"> 計算に使う（いまは保留）</span></label><label>検査実績のない品番の不良率 <span><input id="rDef" type="number" step="0.5" min="0" max="50" value="3" style="width:64px"> %</span></label>
 <label>不良率に使う実績 <span>検査数 <input id="rMin" type="number" min="0" step="100" value="300" style="width:76px"> 個以上</span></label>
 <label><span><input type="checkbox" id="lotNG" checked> 1ロット（造型1回）につき1個は品質検査でNG</span></label>
 <label>造型ずみ・未検査に入れるロット <span>直近 <input id="wipDays" type="number" min="1" max="60" value="14" style="width:56px"> 日</span></label>
@@ -130,7 +130,8 @@ function rateOf(k){ const o=RATE[k], r=R(); if(o&&o.g+o.n>=r.min&&o.g+o.n>0) ret
 const goodOf=(k,q)=>Math.max(0,Math.floor(q*(1-rateOf(k).r))-(R().lot?1:0));
 // 足りない数 → 造型する数（不良率で増やす・ロットの1個・枠に切り上げ）
 function planQ(k,need,round=true){ const r=rateOf(k).r, q=Math.ceil((need+(R().lot?1:0))/(1-r)); const kk=(M[k]||{koma:1}).koma||1; return round&&$("roundK").checked?Math.ceil(q/kk)*kk:q; }
-let INVK={}; function buildInv(){ INVK={}; const r=R(), from=addD(TODAY,-r.wipDays), y=+TODAY.slice(0,4);
+let INVK={}; function buildInv(){ INVK={}; if(!$("useInv").checked) return;   // 在庫・造型ずみの計算は保留中（チェックを入れると使う）
+  const r=R(), from=addD(TODAY,-r.wipDays), y=+TODAY.slice(0,4);
   INV.stock.forEach(([h,q])=>{ const k=N(toZ(h)); (INVK[k]=INVK[k]||{stock:0,wip:0,wipGood:0,lots:[]}).stock+=q; });
   INV.wip.forEach(([h,s])=>{ const k=N(toZ(h)); const o=INVK[k]||(INVK[k]={stock:0,wip:0,wipGood:0,lots:[]});
     s.split(/\s+/).forEach(t=>{ const m=/^(\d{2})-(\d{2}):(\d+)$/.exec(t); if(!m) return; let d=`${y}-${m[1]}-${m[2]}`; if(d>TODAY) d=`${y-1}-${m[1]}-${m[2]}`; if(d<from) return; const q=Math.max(0,+m[3]-(r.lot?1:0)); if(!q) return; o.wip+=q; o.lots.push(md(d)+" "+fmt(q)); }); });
@@ -478,7 +479,7 @@ $("fPlan").onchange=async()=>{ const f=$("fPlan").files[0]; if(!f) return; const
 // 造型生産計画の Excel は、この端末に覚えておく（次に開いたとき読み込みなおさなくてよい）
 function planKeep(u8,name){ try{ let b=""; for(let i=0;i<u8.length;i+=0x8000) b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); localStorage.setItem("zkplan:planBin",JSON.stringify({name,b:btoa(b),at:Date.now()})); }catch(e){} }
 $("bReset").onclick=()=>{ if(!confirm("ここで入れた計画・下書きを全部消しますか？（ほかの端末からも消えます。Excel に書き込みずみの計画は Excel に残ります）")) return; S.add=[]; save(); refresh(); };
-const RULES=["rDef","rMin","lotNG","wipDays","cap","capLo","lead","grp","p26cut"];
+const RULES=["useInv","rDef","rMin","lotNG","wipDays","cap","capLo","lead","grp","p26cut"];
 RULES.forEach(id=>$(id).addEventListener("change",()=>{ S.add.forEach(a=>{ if(!a.out&&a.need) a.q=qOf(a); }); zpSaveLater(); refresh(); }));
 const rulesGet=()=>Object.fromEntries(RULES.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])), rulesSet=o=>Object.entries(o||{}).forEach(([id,v])=>{ const e=$(id); if(!e) return; if(e.type==="checkbox") e.checked=!!v; else e.value=v; });
 // ---- 保存（管理者のデータ：ほかの端末でも同じ計画） ----
