@@ -235,7 +235,7 @@ nav.procs{display:flex;gap:6px;padding:8px 10px;background:#37474f;overflow-x:au
 .kcgp{border-radius:10px;padding:6px 8px;margin-bottom:4px;font-size:13px;line-height:1.6}.kcgp.ng{border:2px solid #c62828;background:#fff}.kcgp.ok{border:1px solid #a5d6a7;background:#f1f8e9}.kcgp.q,.kcgp.wait{border:1px dashed #f9a825;background:#fffde7}
 .kcgp .ok{color:#2e7d32;font-weight:bold}.kcgp .ng{color:#b71c1c}.kcgp .ng b{font-size:15px}.kcgp .q{color:#6d4c00}.kcgph{display:flex;align-items:center;gap:6px;color:#555}.kcgpth{width:56px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #999;cursor:zoom-in}
 .gpbts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.gpbt{font-weight:bold;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px}.gpbt.fix{background:#c62828;color:#fff;border:0}.gpbt.keep{background:#fff;color:#444;border:1px solid #999}
-#odPage{flex:1 1 auto;overflow-y:auto}#odPage[hidden]{display:none}#odPage.oddrag{outline:4px dashed #00838f;outline-offset:-8px}
+#odPage{flex:1 1 auto;overflow-y:auto}#odPage[hidden]{display:none}#zpPage{flex:1 1 auto;display:flex;min-height:0}#zpPage[hidden]{display:none}#zpPage iframe{flex:1 1 auto;width:100%;border:0;min-height:calc(100vh - 120px);background:#eef1f5}#odPage.oddrag{outline:4px dashed #00838f;outline-offset:-8px}
 .odcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:8px}.odcard{background:#fff;border:1px solid #cfd8dc;border-radius:12px;padding:8px 10px}.odcard.today{border:3px solid #00838f}.odcard.tmr{border:2px solid #4db6ac}
 .odcard h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:18px}.odtag{background:#00838f;color:#fff;border-radius:6px;padding:0 6px;font-size:13px}.odtag.t{background:#4db6ac}.odtag.d{background:#90a4ae}
 .odco{border-top:1px dashed #cfd8dc;padding:4px 0}.odcon{font-weight:bold;color:#37474f;font-size:13px}.odl{font-size:15px;line-height:1.6;padding-left:6px}.odl.kak>b,.odl.kak>.odq{color:#c62828}.odl.nai>b,.odl.nai>.odq{color:#1565c0}
@@ -452,7 +452,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v107</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v108</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -554,6 +554,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
   <div id="kcBody"></div>
 </div></div>
 <div id="kcGpOv" hidden><div class="kcgpbox"><div style="display:flex;align-items:center;gap:8px"><b id="kcGpOvT"></b><button data-x="1" style="margin-left:auto">✕ 閉じる</button></div><img id="kcGpOvImg" alt=""></div></div>
+<div id="zpPage" hidden><iframe id="zpFrame" title="造型計画"></iframe></div>
 <div id="odPage" hidden><div class="hswrap">
   <div class="hsbar"><b style="white-space:nowrap;align-self:center">表示期間</b><select id="odPer" style="flex:0 0 auto"><option value="0">今日だけ</option><option value="1">明日まで</option><option value="2">明後日まで</option><option value="6">1週間</option><option value="13">2週間</option><option value="30">1か月</option><option value="91">3か月</option><option value="c">日付を指定</option></select><button id="odPrev" title="前の期間">◀</button><input type="date" id="odFrom" style="flex:0 0 170px;text-transform:none;font-size:17px"><span style="align-self:center">〜</span><input type="date" id="odTo" style="flex:0 0 170px;text-transform:none;font-size:17px"><button id="odNext" title="次の期間">▶</button><button id="odToday">今日から</button><button class="pri" id="odGo">🔄 読み込む</button>
     <select id="odCo" style="flex:0 0 auto"></select><label style="display:flex;align-items:center;gap:6px;font-weight:bold;white-space:nowrap"><input type="checkbox" id="odNai" style="width:22px;height:22px;min-height:auto">内示も出す</label>
@@ -640,6 +641,7 @@ function renderProcs(){ $("procs").innerHTML=`<button class="pb ${st.tab==="home
   `<button class="pb ${st.tab==="chk"?"on":""}" data-t="chk" style="--c:#2e7d32">整合性チェック<small>毎朝の確認</small></button>`+
   `<button class="pb ${st.tab==="hs"?"on":""}" data-t="hs" style="--c:#00796b">品番検索<small>生産・検査の履歴</small></button>`+
   `<button class="pb ${st.tab==="od"?"on":""}" data-t="od" style="--c:#00838f">注文<small>全社・日付ごと</small></button>`+
+  `<button class="pb ${st.tab==="zp"?"on":""}" data-t="zp" style="--c:#1d4e5c">造型計画<small>週の計画・Excel</small></button>`+
   `<button class="pb ${st.tab==="kc"?"on":""}" data-t="kc" style="--c:#3d3a8c">検査の確認<small>検査員ごと1ページ</small></button>`+
   `<button class="pb ${st.tab==="m4"?"on":""}" data-t="m4" style="--c:#4e342e">4M振り分け<small>異常・変化点から</small></button>`+
   `<button class="pb ${st.tab==="hz"?"on":""}" data-t="hz" style="--c:#00695c">設備保全<small>予定・費用</small></button>`+
@@ -650,7 +652,8 @@ let JUMP=null;   // 整合性チェックからとぶ先 {k,d,e,n}
 function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k){ q.set("jump",[JUMP.d,JUMP.e||"",JUMP.n||""].join("|")); JUMP=null; } if(p.eq){ q.set("equip",eq||st.eq[p.k]||p.eq[0]); if(p.date&&st.date!==ymd(new Date())) q.set("date",st.date); }
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ if(ONLY) k="od"; st.tab=k; if(!ONLY) save(); renderProcs();
-  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("odPage").hidden=true;
+  $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("odPage").hidden=true; $("zpPage").hidden=true;
+  if(k==="zp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("zpPage").hidden=false; const zf=$("zpFrame"); if(!zf.getAttribute("src")) zf.src="zplan.html?v=108"; return; }
   if(k==="od"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("odPage").hidden=false; odOpen(); return; }
   if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
@@ -673,7 +676,7 @@ $("eqSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-e]"); i
 $("date").value=st.date;
 $("date").addEventListener("change",()=>{ if(!$("date").value) return; st.date=$("date").value; if(st.tab==="del"){ dl.month=st.date.slice(0,7); loadDel(); return; } if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); });
 $("btnToday").onclick=()=>{ st.date=ymd(new Date()); $("date").value=st.date; if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); };
-$("btnReload").onclick=()=>{ if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
+$("btnReload").onclick=()=>{ if(st.tab==="zp"){ try{ $("zpFrame").contentWindow.zpStart(true); }catch(e){ $("zpFrame").src="zplan.html?v=108&t="+Date.now(); } return; } if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
 
 // ---- 入力状況（各工程のスプレッドシートの「日報一覧」を読む） ----
 const fmtT=u=>{ if(!u) return ""; const x=new Date(u); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,"0")}`; };
@@ -2417,6 +2420,51 @@ $("odView").onchange=()=>{ OD.view=$("odView").value; odRender(); };
 //  出荷日の早い注文から順に割り当てる（同じ日は 確定 → 内示）。現品票の照合で品番ちがいの行は数えない
 const OP={base:null,insp:null,ships:[],at:0,busy:false,excl:0};
 const odLid=l=>`${l.co}|${OD_K(l.hin)}|${l.d}|${l.alt||""}`+(l.bin?`|${l.bin}`:"");
+// v108：造型計画（zplan.html）へわたすデータ … 注文・内示（注文の画面で読み込んだもの）・検査ずみの在庫・造型ずみ未検査・不良率・造型マスター
+async function zpZkMaster(){ const c=await cfgOf(P.zokei); if(!c||!c.syncUrl) return [];
+  const u=c.syncUrl+(c.syncUrl.includes("?")?"&":"?")+new URLSearchParams({action:"master",token:c.token||""}); const j=await (await fetch(u,{redirect:"follow"})).json(); return j.rows||[]; }
+// 検査日報の行（品番・良品数・ロット）… 注文の画面と同じ控え（odin2:）を使う
+async function zpInspRows(d0,d1){ const months=odMonths(d0,d1), days=[]; for(const m of months){ (await kcList(P.kensa,m).catch(()=>[])).forEach(x=>{ if(x.equip&&x.equip!=="未設定"&&x.date>=d0&&x.date<=d1) days.push(x); }); }
+  const sums=[]; let i=0;
+  await Promise.all(Array.from({length:6},async()=>{ while(i<days.length){ const x=days[i++], ck="odin2:"+x.date+"|"+x.equip, old=LS.get(ck,null);
+    if(old&&x.u&&old.u===x.u&&x.date<d1){ sums.push(old.s); continue; }
+    try{ const rows=kcRows(await kcLoad1(P.kensa,x.date,x.equip)), s={date:x.date,eq:x.equip,r:[]};
+      rows.forEach((r,j)=>{ if(!r||r.bari||!String(r.hin||"").trim()) return; const t=kcNum(r.total); if(!t) return; s.r.push({j,hin:r.hin,nm:r.name||"",t,gp:r.gp?r.gp.ts:0,ok:r.gpChk&&r.gp&&r.gpChk.ts===r.gp.ts?1:0,st:r.st||"",lots:r.lot2?[[r.lot1||"",kcNum(r.t1)||0],[r.lot2,kcNum(r.t2)||0]]:[[r.lot1||r.lot||"",t]]}); });
+      sums.push(s); if(x.u) LS.set(ck,{u:x.u,s}); }catch(e){} } }));
+  return sums; }
+async function zpFeed(o){ o=o||{}; const prog=o.prog||(()=>{}), today=ymd(new Date()), to=kcAdd(today,56), wipDays=+o.wipDays||14, rateDays=+o.rateDays||100;
+  prog("注文・内示を読み込んでいます…"); await odCfgLoad(); await odBaseLoad(); const from=OP.base?kcAdd(odBMin(),1):kcAdd(today,-30);
+  const ms=odMonths(from<today?from:today,to), parts=await Promise.all(ms.map(m=>kcLoad1(P.kensa,"_order",m).catch(()=>[])));
+  let L=[]; const cover={}; parts.forEach(items=>items.filter(x=>x.type==="ord"&&x.raw).forEach(x=>{ const r=x.raw, co=r.co||x.ref.split("|")[0];
+    if(r.kind==="daily") (r.days||[]).forEach(d=>(cover[co]=cover[co]||new Set()).add(d)); (r.lines||[]).forEach(l=>L.push(Object.assign({co,doc:x.ref,daily:r.kind==="daily"},l))); }));
+  L=L.filter(l=>l.daily||!(cover[l.co]&&cover[l.co].has(l.d)));
+  prog("検査ずみの在庫を計算しています…"); await Promise.all([odProgLoad(ms).catch(()=>{}),odFixLoad(ms).catch(()=>{})]);
+  OD.M=await gpMaster().catch(()=>[]); OD.KM=null; const lines=odApplyCfg(L).filter(l=>l.qty!=null&&l.hin); odAlloc(lines);
+  // 在庫（検査ずみ・未出荷）＝ 注文にあてた数 ＋ あまり
+  // 今日より前の出荷日の注文は、出荷ずみとみなす（その分の在庫は使ったことにする）
+  const stock={}, rows=[], prev=[], kd=new Set(); lines.forEach(l=>{ if(l.d<today) return; const k=OD_K(l.hin); const g=l.pg; if(l.daily) kd.add(l.d);
+    const need=g?Math.max(0,g.need):Math.max(0,+l.qty||0); if(g){ stock[k]=stock[k]||{h:l.hin,q:0}; stock[k].q+=g.give||0; } if(need<=0) return;
+    rows.push({h:l.hin,d:l.d,q:need,kind:l.st==="内示"?"内示":"確定",co:l.co}); });
+  Object.entries(OP.left||{}).forEach(([k,q])=>{ if(!q) return; if(stock[k]) stock[k].q+=q; else { const a=(OP.lotQ2&&OP.lotQ2[k])||[]; stock[k]={h:(a[0]&&a[0].h)||k,q}; } });
+  // 造型ずみ・未検査（直近 wipDays 日の造型 − その日のロットの検査数）
+  prog("造型ずみ・未検査を計算しています…"); const z0=kcAdd(today,-wipDays), zd=await mrDays("zokei",d=>d>=z0&&d<=today,mrMonths(z0.slice(0,7),today.slice(0,7)));
+  const prod={}, zh={}; zd.forEach(({d,s})=>Object.entries((s&&s.hin)||{}).forEach(([h,x])=>{ const c=kcCanon(h); zh[c]=zh[c]||h; const o2=prod[c]||(prod[c]={}); o2[d.date]=(o2[d.date]||0)+(+x.q||0); }));
+  const ins=await zpInspRows(z0,today), insp={}; ins.forEach(s=>s.r.forEach(r=>r.lots.forEach(([lot,n])=>{ const ld=kcLotD(lot); if(!ld||ld<z0) return; const c=kcCanon(r.hin); const o2=insp[c]||(insp[c]={}); o2[ld]=(o2[ld]||0)+(+n||0); })));
+  const wip=[]; Object.entries(prod).forEach(([c,D])=>{ const t=Object.entries(D).sort().map(([d,q])=>{ const left=Math.max(0,q-((insp[c]||{})[d]||0)); return left>0?`${d.slice(5)}:${left}`:""; }).filter(Boolean).join(" "); if(t) wip.push([zh[c],t]); });
+  // 不良率（直近 rateDays 日の検査日報：良品・不良）
+  prog("不良率を計算しています…"); const r0=kcAdd(today,-rateDays), kd2=await mrDays("kensa",d=>d>=r0&&d<=today,mrMonths(r0.slice(0,7),today.slice(0,7)));
+  const RT={}; kd2.forEach(({s})=>Object.entries((s&&s.hin)||{}).forEach(([h,x])=>{ const o2=RT[h]||(RT[h]=[h,0,0]); o2[1]+=+x.t||0; o2[2]+=+x.ng||0; }));
+  prog("造型マスターを読み込んでいます…"); const zm=await zpZkMaster().catch(()=>[]);
+  const MASTER=zm.filter(m=>m&&m.hin).map(m=>[String(m.hin).trim(),String(m.name||"").trim(),+m.koma||1,+m.unit||0,{temp:m.temp||m.ondo||"",mat:m.mat||m.zai||"",add:m.add||m.tenka||"",mold:m.mold||"",rack:m.tana||"",cp:m.check||""}]);
+  let ALIAS=[]; try{ const h=JSON.parse(localStorage.getItem("hsys1")||"null"); if(h&&h.m) ALIAS=Object.entries(h.m); }catch(e){}
+  return {at:today,INV:{at:today,stock:Object.values(stock).filter(x=>x.q>0).map(x=>[x.h,x.q]),prev,wip,rate:Object.values(RT)},MASTER,ALIAS,rows,kd:[...kd].sort(),nLines:lines.length,base:OP.base?OP.base.date:""}; }
+// 造型計画の保存（検査日報のスプレッドシート：_global / zplan。長いときは分けて保存）
+async function zpStateLoad(){ const it=(await kcLoad1(P.kensa,"_global","zplan")).filter(x=>x.type==="zplan"&&x.raw); const h=it.find(x=>x.ref==="head"); if(!h) return null;
+  const parts=it.filter(x=>x.ref!=="head"&&x.raw.at===h.raw.at).sort((a,b)=>a.raw.i-b.raw.i); if(parts.length!==h.raw.n) return null; try{ return JSON.parse(parts.map(x=>x.raw.s).join("")); }catch(e){ return null; } }
+async function zpStateSave(state){ const s=JSON.stringify(state), at=Date.now(), n=Math.max(1,Math.ceil(s.length/40000)), ops=[];
+  for(let i=0;i<n;i++) ops.push({type:"zplan",date:"_global",equip:"zplan",ref:"p"+i,u:at,raw:{at,i,s:s.slice(i*40000,(i+1)*40000)}});
+  ops.push({type:"zplan",date:"_global",equip:"zplan",ref:"head",u:at,raw:{at,n}}); await postTo(P.kensa,{ops}); return at; }
+window.zpFeed=zpFeed; window.zpStateLoad=zpStateLoad; window.zpStateSave=zpStateSave;
 async function odBaseLoad(){ try{ const it=(await kcLoad1(P.kensa,"_global","ordstock")).find(x=>x.type==="stock"); OP.base=it&&it.raw&&it.raw.date?it.raw:null; }catch(e){} return OP.base; }
 // 検査日報（初期値の翌日〜今日）：日報ごとに品番・良品数を覚える（日報が変わったら読み直す）
 // v104：品番ごとに「何日の検査まで」を入れられる（空なら上の日付）

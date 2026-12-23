@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>造型計画</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#1d2330;--sub:#5d6778;--line:#d5dbe4;--pri:#1d4e5c;--hi:#e3f2fd;--sel:#1565c0;--ok:#2e7d32;--kak:#c62828;--nai:#1565c0;--warn:#e65100}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Meiryo,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px}
+header{background:#263238;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:18px;margin:0}header .tag{background:#ffb300;color:#263238;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:bold}
+main{padding:12px 16px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card h2 .n{background:var(--pri);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.sub{color:var(--sub);font-size:12px}
+button{font:inherit;min-height:34px;border-radius:8px;border:1px solid #b0bec5;background:#fff;padding:0 12px;cursor:pointer}button.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:bold}button:disabled{opacity:.5;cursor:default}button.sm{min-height:26px;padding:0 8px;font-size:12px}
+select,input{font:inherit;min-height:32px;border:1px solid #b0bec5;border-radius:6px;padding:0 6px}
+.files{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.files .f{background:#f5f7fb;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px}
+.scroll{overflow:auto;max-height:52vh;border:1px solid var(--line);border-radius:8px}
+table.dm{border-collapse:separate;border-spacing:0;font-size:12px}
+table.dm th,table.dm td{border-right:1px solid #eceff1;border-bottom:1px solid #eceff1;padding:3px 5px;white-space:nowrap}
+table.dm thead th{position:sticky;top:0;background:#eceff1;z-index:2;font-weight:normal}
+table.dm .hc{position:sticky;left:0;background:#fff;z-index:1;min-width:160px}table.dm thead .hc{z-index:3;background:#eceff1}
+table.dm td.q{text-align:right;cursor:pointer;min-width:58px;user-select:none;vertical-align:top}table.dm td.q:hover{outline:2px solid #ffb300;outline-offset:-2px}
+table.dm td.q.kak{color:var(--kak);font-weight:bold}table.dm td.q.nai{color:var(--nai)}
+table.dm td.q.cov{background:#e8f5e9;color:#78909c;font-weight:normal}table.dm td.q.part{background:#fff3e0}
+table.dm td.q small{display:block;font-size:10px;font-weight:bold;line-height:1.3}table.dm td.q small.c{color:var(--ok)}table.dm td.q small.r{color:var(--warn)}
+table.dm td.q.on{background:var(--sel)!important;color:#fff!important}table.dm td.q.on small{color:#fff!important}
+table.dm th.we{color:#c62828}table.dm td.sum{text-align:right;font-weight:bold}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:6px 0;align-items:center}.legend b.kak{color:var(--kak)}.legend b.nai{color:var(--nai)}.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px;border:1px solid #ccc}
+.bar{position:sticky;bottom:0;background:#fffde7;border:2px solid #ffb300;border-radius:10px;padding:8px 10px;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .selinfo{font-weight:bold;flex:1 1 320px}.bar .to{font-weight:bold;color:var(--sel)}
+.week{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:8px;overflow:auto}
+.day{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfd}.day h3{margin:0;padding:6px 8px;background:#37474f;color:#fff;font-size:14px;display:flex;justify-content:space-between}
+.shift{padding:6px 8px;border-top:1px solid var(--line);cursor:pointer}.shift:hover{background:#f1f8ff}.shift.tgt{background:var(--hi);outline:3px solid var(--sel);outline-offset:-3px}
+.shift .sh{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:4px}.shift.tgt .sh b::after{content:" ←ここ";color:var(--sel)}
+.it{font-size:12px;padding:3px 6px;border-radius:6px;margin-bottom:3px;background:#eceff1;cursor:default}
+.it .r1{display:flex;align-items:center;gap:6px}.it b{font-size:13px}.it .q{margin-left:auto;font-weight:bold;white-space:nowrap}.it .src{font-size:11px;color:var(--ok)}
+.it.new{background:#e8f5e9;border:1px solid #81c784}.it.old{color:#546e7a}.it.mix{background:#f1f8e9;border:1px dashed #81c784}
+.it button{min-height:22px;padding:0 6px;font-size:11px}
+.drop{border:2px dashed transparent;border-radius:8px;min-height:24px}.drop.over{border-color:var(--sel);background:var(--hi)}
+.msg{padding:8px 10px;border-radius:8px;background:#e8f5e9;color:#1b5e20;margin-top:8px;display:none}
+.how{font-size:13px;line-height:1.7;margin:0;padding-left:20px}
+table.lst{border-collapse:collapse;font-size:13px;width:100%}table.lst th,table.lst td{border-bottom:1px solid #eceff1;padding:4px 6px;text-align:left;vertical-align:top}table.lst th{background:#f5f7fb;font-weight:normal;color:var(--sub)}table.lst td.n{text-align:right;white-space:nowrap}
+.up{color:var(--kak);font-weight:bold}.dn{color:var(--sel);font-weight:bold}.urg{background:#ffebee;color:#c62828;border-radius:4px;padding:0 5px;font-size:11px;font-weight:bold}
+.chg{border:2px solid #ef6c00}.chg h2{color:#e65100}
+dialog{border:0;border-radius:12px;padding:16px;max-width:480px;width:94vw}dialog::backdrop{background:rgba(0,0,0,.4)}dialog label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sub);margin-bottom:8px}
+@media (max-width:760px){main{padding:8px}.week{grid-template-columns:repeat(6,210px)}}
+
+.rules{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;padding:8px 10px;background:#f5f7fb;border-radius:8px}.rules label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}.rules label span{color:var(--ink);font-size:13px}
+table.dm td.r{text-align:right}table.dm td.rdef{color:#e65100;font-weight:bold}
+table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e3f2fd;color:#78909c;font-weight:normal}table.dm td.q small.i{color:#1565c0}table.dm td.q.p26{background:#fffde7;color:#78909c;font-weight:normal}table.dm td.q small.p{display:block;color:#9e7c00;font-size:10px}.lg .p26{background:#fff59d}
+.it.drf{background:#f3e5f5;border:1px dashed #8e24aa}.files .f .fx{border:0;background:none;color:#90a4ae;padding:0 0 0 6px;min-height:0;cursor:pointer;font-size:13px}.files .f .fx:hover{color:#c62828}.day.off h3{background:#78909c}.day h3 select.cal{font-size:12px;padding:1px 2px;border-radius:4px;border:0;margin:0 4px;min-height:0;height:22px}.shift.soff{background:repeating-linear-gradient(45deg,#f5f5f5,#f5f5f5 6px,#eceff1 6px,#eceff1 12px)}.shift.soff .sh b{color:#90a4ae}.day.off{background:#f5f5f5}#dlgM .mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}#dlgM{max-width:640px}.it.delp{opacity:.75;background:#ffebee}.it.delp b{text-decoration:line-through}
+.day .dt{font-weight:normal;font-size:12px}.day.over h3{background:#c62828}.capbar{height:5px;background:#eceff1}.capbar i{display:block;height:100%;background:#43a047}.day.over .capbar i{background:#c62828}
+</style></head><body>
+<header><h1>造型計画</h1><span class="sub" style="color:#cfd8dc" id="zpInfo"></span><span class="sub" style="color:#b2dfdb;margin-left:auto" id="zpSt"></span><button id="bRe" class="sm">🔄 最新にする</button></header>
+<div id="zpLoad" class="card" style="margin:12px 16px;font-weight:bold">読み込んでいます…</div>
+<main>
+<div class="card"><h2>使い方</h2>
+<ol class="how"><li>「🪄 下書きを作る」で、足りない分を自動で③に入れます（紫の点線＝下書き）。直してから「下書きを採用」</li>
+<li>手で入れるとき：③で入れたい日の<b>☀昼勤／🌙夜勤を押して選ぶ</b> → ②で<b>出荷日の数を押して選ぶ</b> →「計画に入れる」</li>
+<li>週の計画を確かめて「<b>造型生産計画に書き込んでダウンロード</b>」。シートがない週は、シートを作って入れます</li>
+<li>注文の画面で新しい内示を読み込むと、前に計画した出荷日の数が変わったものを④に出します</li></ol>
+<div class="sub" style="margin-top:6px">注文・内示は管理者の「注文」画面で読み込んだもの、在庫（検査ずみ）・造型ずみ（未検査）・不良率は日報から、開くたびにいまの数を読みます。入れた計画は管理者のデータに保存され、ほかの端末でも同じです。造型生産計画の Excel は、この端末に覚えておきます。</div></div>
+
+<div class="card"><h2><span class="n">1</span>ファイルと計算の決まり</h2>
+<div class="files"><button id="bOrd" title="3週間内示の「日別明細」で品番が黄色の行＝2026造型生産計画で計画ずみ">🟨 計画ずみ（黄色）の内示を読み込む</button><input type="file" id="fOrd" accept=".xlsx,.xls,.xlsm" multiple hidden>
+<button id="bPlan">📗 造型生産計画を読み込む</button><input type="file" id="fPlan" accept=".xlsx,.xlsm" hidden><span id="fileList"></span>
+<button id="bReset" class="sm" style="margin-left:auto">覚えた計画を消す</button></div>
+<div class="rules">
+<label>検査実績のない品番の不良率 <span><input id="rDef" type="number" step="0.5" min="0" max="50" value="3" style="width:64px"> %</span></label>
+<label>不良率に使う実績 <span>検査数 <input id="rMin" type="number" min="0" step="100" value="300" style="width:76px"> 個以上</span></label>
+<label><span><input type="checkbox" id="lotNG" checked> 1ロット（造型1回）につき1個は品質検査でNG</span></label>
+<label>造型ずみ・未検査に入れるロット <span>直近 <input id="wipDays" type="number" min="1" max="60" value="14" style="width:56px"> 日</span></label>
+<label>1日の t 数 <span><input id="capLo" type="number" min="0" step="0.5" value="26" style="width:58px"> 〜 <input id="cap" type="number" min="1" step="0.5" value="28" style="width:58px"> t</span></label>
+<label>造型日 <span>出荷の <input id="lead" type="number" min="0" max="10" value="3" style="width:52px"> 稼働日前</span></label>
+<label>下書きでまとめる出荷日 <span><input id="grp" type="number" min="1" max="5" value="2" style="width:52px"> 日分</span></label><label>2026造型生産計画で計画ずみの出荷日 <span>〜 <input id="p26cut" type="date" style="width:140px"> まで <small id="p26auto" class="sub"></small></span></label>
+</div></div>
+
+<div class="card chg" id="chgCard" hidden><h2><span class="n">4</span>内示・注文が変わったもの <span class="sub">前に計画した出荷日の数と、いまの注文・内示の数がちがう</span></h2><div id="chg"></div></div>
+
+<div class="card"><h2><span class="n">2</span>注文・内示（出荷日ごとの数） <span class="sub" id="dmInfo"></span></h2>
+<div class="legend"><span><b class="kak">赤</b>＝確定</span><span><b class="nai">青</b>＝内示</span><span><b style="color:#6a1b9a">紫</b>＝12月の注文で足りない分</span><span><span class="sw" style="background:#fff59d"></span>2026造型計画で計画ずみ（内示の黄色）</span><span><span class="sw" style="background:#e3f2fd"></span>在庫・造型ずみでまかなえる</span><span><span class="sw" style="background:#e8f5e9"></span>計画ずみ（↓造型日）</span><span><span class="sw" style="background:#fff3e0"></span>一部だけ（あと○）</span><span><span class="sw" style="background:var(--sel)"></span>選んでいる</span>
+<label style="margin-left:auto"><input type="checkbox" id="onlyLeft" checked> 不足がある品番だけ</label> <input id="q" placeholder="🔍 品番" style="width:140px"></div>
+<div class="scroll" id="dmWrap"></div>
+<div class="bar"><span class="selinfo" id="selInfo">出荷日の数を押して選んでください</span>
+<span>入れる先 <span class="to" id="toInfo">③で昼勤か夜勤を押して選ぶ</span></span>
+<label><input type="checkbox" id="roundK" checked> 枠単位に切り上げ</label>
+<button class="pri" id="bAdd" disabled>計画に入れる</button><button id="bClr">選ぶのをやめる</button><button id="bAuto" class="sm">出荷の○稼働日前を入れる先にする</button></div></div>
+
+<div class="card"><h2><span class="n">3</span>造型計画（週） <select id="wk"></select> <button class="pri" id="bDraft">🪄 下書きを作る</button><button id="bDraftOk" hidden>✓ 下書きを採用</button><button id="bDraftX" hidden>下書きを消す</button></h2>
+<div class="sub" style="margin:-4px 0 6px">灰色＝Excel に入っている計画、緑＝ここで入れた計画、紫の点線＝下書き（✕で取り消し・ドラッグで日を移す）。<b>昼勤・夜勤を押すと、そこに入れます</b>。日の上の t 数が上限をこえると赤</div>
+<div class="week" id="week"></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" id="bOut">📥 造型生産計画に書き込んでダウンロード</button><span class="sub" id="outInfo"></span></div>
+<div class="msg" id="msg"></div></div>
+
+<div class="card"><h2><span class="n">5</span>注文・内示に対して足りないもの <span class="sub">在庫・造型ずみ（未検査）・計画をあてても足りない数</span></h2><div id="short"></div></div>
+</main>
+<dialog id="dlgM"><h3 style="margin:0 0 8px">📝 造型マスターに入れる</h3><div class="sub" id="dmH" style="margin-bottom:8px"></div>
+<label>造型の品番（造型生産計画に入れる品番）<input id="mH" list="mHL"><datalist id="mHL"></datalist></label>
+<label>部品別データの品番から写す（似ている品番を選ぶと、下に全部入ります）<input id="mCp" list="mPL" placeholder="例：RD2331B-000"><datalist id="mPL"></datalist></label>
+<div class="mg"><label>品名（H・R など）<input id="mN"></label><label>駒数（1枠の個数）<input id="mK" type="number" min="1"></label><label>単重（kg）<input id="mU" type="number" step="0.01" min="0"></label>
+<label>注湯温度<input id="mT" list="mTL" placeholder="1370~1400"><datalist id="mTL"></datalist></label><label>材質<input id="mM" list="mML" placeholder="FC250"><datalist id="mML"></datalist></label><label>添加材<input id="mA" list="mAL" placeholder="通常"><datalist id="mAL"></datalist></label>
+<label>モールド圧<input id="mP" type="number" step="1" placeholder="165"></label><label>棚<input id="mR"></label></div>
+<label>確認ポイント<input id="mC" placeholder="例：RD2379B-010 同日生産禁止"></label>
+<div class="sub" style="margin-bottom:8px">すでにマスターにある品番を「造型の品番」に入れると、その品番と同じものとして扱います。<br>部品別データと同じ内容です。造型生産計画に書き込むとき、この内容で品名・温度・材質・添加材などを入れます。</div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button id="mX">やめる</button><button class="pri" id="mS">マスターに入れる</button></div></dialog>
+
+<script>
+let INV={at:"",stock:[],prev:[],wip:[],rate:[]}, MASTER=[], ALIAS=[];
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const N=s=>String(s||"").normalize("NFKC").toUpperCase().replace(/[^A-Z0-9=]/g,""), K=s=>N(s).replace(/=.*$/,"").replace(/^RD0+(?=\d)/,"RD");
+const WD="日月火水木金土", ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const md=s=>{ const [y,m,d]=String(s).split("-"); return `${+m}/${+d}`; }, wd=s=>WD[new Date(s+"T00:00").getDay()], fmt=n=>Math.round(n).toLocaleString();
+const addD=(s,n)=>{ const d=new Date(s+"T00:00"); d.setDate(d.getDate()+n); return ymd(d); };
+const b64=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };
+const LS={get(k,d){ try{ const v=localStorage.getItem("zkplan:"+k); return v?JSON.parse(v):d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem("zkplan:"+k,JSON.stringify(v)); }catch(e){} }};
+let TODAY=ymd(new Date());
+// ---- 造型マスター ----
+let M={}, MK={}, AL={}, MMAN=LS.get("mman",{});
+function buildM(){ M={}; MK={}; AL={}; MASTER.forEach(([h,nm,k,u,x])=>{ M[N(h)]={hin:h,name:nm,koma:+k||1,unit:+u||0,x:x||{}}; });
+  Object.values(MMAN).forEach(x=>{ if(x.hin&&!M[N(x.hin)]) M[N(x.hin)]={hin:x.hin,name:x.name||"",koma:+x.koma||1,unit:+x.unit||0,man:1}; });
+  Object.values(M).forEach(m=>(MK[K(m.hin)]=MK[K(m.hin)]||[]).push(m.hin));
+  ALIAS.forEach(([app,sys])=>{ if(M[N(app)]) (AL[N(sys)]=AL[N(sys)]||[]).push(app); }); Object.entries(MMAN).forEach(([raw,x])=>{ if(x.hin) AL[raw]=[x.hin]; }); }
+function toZ(h){ const n=N(h); if(AL[n]) return AL[n][0]; if(M[n]) return M[n].hin; const c=MK[K(h)]; if(c&&c.length===1) return c[0];
+  const k=K(h), c2=Object.keys(MK).filter(x=>x.length>=6&&((k.startsWith(x)&&k.length-x.length<=3)||(x.startsWith(k)&&x.length-k.length<=3))); if(c2.length===1&&MK[c2[0]].length===1) return MK[c2[0]][0]; return h; }
+// ---- 決まり（不良率・ロットNG・在庫） ----
+const R=()=>({def:(+$("rDef").value||0)/100, min:+$("rMin").value||0, lot:$("lotNG").checked, wipDays:+$("wipDays").value||14, cap:+$("cap").value||28, lo:+$("capLo").value||0, lead:+$("lead").value||0, grp:Math.max(1,+$("grp").value||1)});
+let RATE={}; function buildRate(){ RATE={}; INV.rate.forEach(([h,g,n])=>{ const k=N(toZ(h)); const o=RATE[k]||(RATE[k]={g:0,n:0}); o.g+=g; o.n+=n; }); }
+function rateOf(k){ const o=RATE[k], r=R(); if(o&&o.g+o.n>=r.min&&o.g+o.n>0) return {r:o.n/(o.g+o.n),src:"実績",n:o.g+o.n}; return {r:r.def,src:o?`実績${fmt(o.g+o.n)}個（少ない）→ 決まり`:"実績なし → 決まり",n:o?o.g+o.n:0}; }
+// 造型して計画した数のうち、良品になる見込み（1ロットにつき1個は NG）
+const goodOf=(k,q)=>Math.max(0,Math.floor(q*(1-rateOf(k).r))-(R().lot?1:0));
+// 足りない数 → 造型する数（不良率で増やす・ロットの1個・枠に切り上げ）
+function planQ(k,need,round=true){ const r=rateOf(k).r, q=Math.ceil((need+(R().lot?1:0))/(1-r)); const kk=(M[k]||{koma:1}).koma||1; return round&&$("roundK").checked?Math.ceil(q/kk)*kk:q; }
+let INVK={}; function buildInv(){ INVK={}; const r=R(), from=addD(TODAY,-r.wipDays), y=+TODAY.slice(0,4);
+  INV.stock.forEach(([h,q])=>{ const k=N(toZ(h)); (INVK[k]=INVK[k]||{stock:0,wip:0,wipGood:0,lots:[]}).stock+=q; });
+  INV.wip.forEach(([h,s])=>{ const k=N(toZ(h)); const o=INVK[k]||(INVK[k]={stock:0,wip:0,wipGood:0,lots:[]});
+    s.split(/\s+/).forEach(t=>{ const m=/^(\d{2})-(\d{2}):(\d+)$/.exec(t); if(!m) return; let d=`${y}-${m[1]}-${m[2]}`; if(d>TODAY) d=`${y-1}-${m[1]}-${m[2]}`; if(d<from) return; const q=Math.max(0,+m[3]-(r.lot?1:0)); if(!q) return; o.wip+=q; o.lots.push(md(d)+" "+fmt(q)); }); });
+  Object.entries(INVK).forEach(([k,o])=>{ o.wipGood=Math.floor(o.wip*(1-rateOf(k).r)); }); }
+// ---- 状態 ----
+const S={raw:[], dem:{}, dates:[], files:[], plan:null, planName:"", days:{}, weeks:[], xl:[], add:LS.get("add",[]), sel:new Set(), wk:"", slot:null};
+const save=()=>{ LS.set("add",S.add); zpSaveLater(); };
+// ---- 注文・内示を読む ----
+let OLD=addD(TODAY,-7);
+function xlDate(v){ if(typeof v==="number"&&v>40000&&v<60000){ const d=new Date(Math.round((v-25569)*864e5)); return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())); } return null; }
+const yearOf=(mo)=>{ const now=new Date(TODAY+"T00:00"); let y=now.getFullYear(); if(mo<now.getMonth()+1-6) y++; return y; };
+const isYellow=c=>{ const f=c&&c.s&&c.s.fgColor; return !!(f&&(/^(FF)?FFFF00$/i.test(f.rgb||"")||f.indexed===13)); };
+function readOrders(buf,name){ const wb=XLSX.read(buf,{type:"array",cellStyles:true}); const Rw=[]; Rw.cover={内示:new Set(),確定:new Set()}; Rw.p26=[];
+  wb.SheetNames.forEach(sn=>{ const ws=wb.Sheets[sn], A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    // 日別明細：品番が黄色＝2026造型生産計画で計画ずみ
+    if(/日別明細/.test(sn)){ let d=null; const rng=XLSX.utils.decode_range(ws["!ref"]||"A1");
+      for(let r=rng.s.r;r<=rng.e.r;r++){ const a=ws[XLSX.utils.encode_cell({r,c:0})], dv=ws[XLSX.utils.encode_cell({r,c:3})]; const t=String(a&&a.v||"").trim();
+        const m=/^(\d{1,2})\/(\d{1,2})\s*\(/.exec(t); if(m&&dv&&String(dv.v).includes("合計")){ d=ymd(new Date(yearOf(+m[1]),+m[1]-1,+m[2])); continue; }
+        if(!d||!t||t==="品番"||/^計/.test(t)) continue; if(isYellow(a)){ const q=+(dv&&dv.v)||0; if(q>0) Rw.p26.push({h:t.split(/\s*\/\s*|\n/)[0],d,q}); } }
+      return; }
+    let hr=-1, dc=[]; for(let r=0;r<Math.min(A.length,12);r++){ const row=A[r]||[]; const cs=row.map((v,i)=>xlDate(v)?i:-1).filter(i=>i>=0); if(cs.length>=5){ hr=r; dc=cs; break; } }
+    if(hr>=0){ dc.forEach(c=>Rw.cover.内示.add(xlDate(A[hr][c]))); for(let r=hr+1;r<A.length;r++){ const row=A[r]||[]; const h=String(row[0]||"").split(/\n/)[0].trim(); if(!/[A-Z0-9]{3,}/i.test(h)||/重量|合計/.test(h)) continue; dc.forEach(c=>{ const q=+row[c]||0; if(q>0) Rw.push({h,d:xlDate(A[hr][c]),q,kind:"内示"}); }); } return; }
+    const h0=(A[0]||[]).map(v=>String(v||"")); const ih=h0.findIndex(v=>/品番/.test(v)), iq=h0.findIndex(v=>/個数/.test(v)); if(ih<0||iq<0) return;
+    const m=/^(\d{2})(\d{2})$/.exec(sn); if(!m) return; const date=ymd(new Date(yearOf(+m[1]),+m[1]-1,+m[2])); Rw.cover.確定.add(date);
+    for(let r=1;r<A.length;r++){ const row=A[r]||[]; const h=String(row[ih]||"").split(/\n/)[0].trim(), q=+row[iq]||0; if(h&&q>0&&/[A-Z0-9]{3,}/i.test(h)) Rw.push({h,d:date,q,kind:"確定"}); } });
+  return Rw; }
+function buildDem(){ S.dem={}; const put=x=>{ if(!x.d||x.d<OLD) return; const z=toZ(x.h), k=N(z); const o=S.dem[k]||(S.dem[k]={k,hin:z,raw:new Set(),d:{}}); o.raw.add(x.h);
+    const c=o.d[x.d]; if(c&&x.feed){ c.q+=x.q; if(x.kind==="確定") c.kind="確定"; return; } if(c&&c.kind==="確定"&&x.kind==="内示") return; if(c&&c.kind===x.kind){ c.q+=x.q; return; } o.d[x.d]={q:x.q,kind:x.kind}; };
+  // 内示は、おわりの日付が新しいファイルを優先（0104 より 0111 の内示）
+  S.raw.forEach(f=>{ const ds=[...(f.rows.cover||{}).内示||[]].sort(); f.st=ds[ds.length-1]||""; }); S.raw.sort((a,b)=>(a.st||"").localeCompare(b.st||""));
+  S.p26={}; S.raw.forEach(f=>(f.rows.p26||[]).forEach(x=>{ const k=N(toZ(x.h)); S.p26[k+"|"+x.d]=(S.p26[k+"|"+x.d]||0)+x.q; }));
+  // 黄色のある内示（0104 など）は「どこまで造型計画に入っているか」だけに使い、数は新しい内示（0111）を正とする
+  S.raw.forEach(f=>{ f.planOnly=!!(f.rows.p26&&f.rows.p26.length); });
+  { let au=""; S.raw.forEach(f=>{ if(f.planOnly) return; [...((f.rows.cover||{}).確定||[])].forEach(d=>{ if(d>au) au=d; }); }); S.cutAuto=au; S.cut=$("p26cut").value||au; $("p26auto").textContent=$("p26cut").value?"":au?`（自動：確定のいちばん後 ${md(au)}）`:""; }
+  const last={}; S.raw.forEach((f,fi)=>{ if(f.planOnly) return; const cv=f.rows.cover||{}; Object.entries(cv).forEach(([kind,set])=>set.forEach(d=>{ last[kind+"|"+d]=fi; })); });
+  S.raw.forEach((f,fi)=>!f.planOnly&&f.rows.forEach(x=>{ const l=last[x.kind+"|"+x.d]; if(l==null||l===fi) put(x); }));
+  // 12月の注文で、在庫・検査ずみでは足りない分（管理者の注文画面の計算）
+  INV.prev.forEach(([h,q,d])=>{ const z=toZ(h), k=N(z); const o=S.dem[k]||(S.dem[k]={k,hin:z,raw:new Set(),d:{}}); o.raw.add(h); const c=o.d[d]; if(c) c.q+=q; else o.d[d]={q,kind:"前"}; }); }
+// ---- 造型生産計画（週のシート：B 列の日付、昼勤 C/H、夜勤 V/AA、1日10行） ----
+const BLK=[4,14,24,34,44,54], ROWS=10, COL={d:{hin:"C",q:"H"},n:{hin:"V",q:"AA"}};
+function readPlan(buf,name){ S.PD={}; try{ JSZip.loadAsync(buf).then(z=>partData(z)).then(P=>{ S.PD=P; }).catch(()=>{}); }catch(e){} S.plan=buf; S.planName=name; S.days={}; S.weeks=[]; S.xl=[]; S.year=+(/20(\d{2})/.exec(name)||[0,new Date().getFullYear()%100])[1]+2000;
+  const wb=XLSX.read(buf,{type:"array"});
+  wb.SheetNames.forEach(sn=>{ const ws=wb.Sheets[sn], days=[];
+    BLK.forEach(r=>{ const c=ws["B"+r]; let d=null; if(c&&typeof c.v==="number") d=xlDate(c.v); else { const m=/(\d{1,2})\s*\/\s*(\d{1,2})/.exec(String(c&&(c.w||c.v)||"")); if(m) d=ymd(new Date(S.year,+m[1]-1,+m[2])); }
+      if(!d) return; const o={date:d,sheet:sn,row:r,d:[],n:[]};
+      for(let i=0;i<ROWS;i++) ["d","n"].forEach(sh=>{ const hc=ws[COL[sh].hin+(r+i)], qc=ws[COL[sh].q+(r+i)], h=hc&&String(hc.v||"").trim(); const x=h?{hin:h,q:+(qc&&qc.v)||0,row:r+i,date:d,sh,k:N(toZ(h))}:null; o[sh].push(x); if(x) S.xl.push(x); });
+      S.days[d]=o; days.push(d); });
+    if(days.length) S.weeks.push({sheet:sn,days}); });
+  addVirtualWeeks(); }
+// シートがない週は、月〜土の新しいシートとして用意しておく（書き込むときに作る）
+function addVirtualWeeks(){ S.weeks=S.weeks.filter(w=>!w.virtual); Object.keys(S.days).forEach(d=>{ if(S.days[d].virtual) delete S.days[d]; });
+  const real=Object.keys(S.days).sort(), ds=Object.values(S.dem).flatMap(o=>Object.keys(o.d)).sort(); if(!real.length||!ds.length) return;
+  let mon=real[real.length-1]; while(wd(mon)!=="月") mon=addD(mon,1); const end=ds[ds.length-1];
+  while(mon<=end){ const name=`${+mon.slice(5,7)}.${+mon.slice(8)}`, days=[]; for(let i=0;i<6;i++){ const d=addD(mon,i); if(S.days[d]) continue; S.days[d]={date:d,sheet:name,row:BLK[i],d:Array(ROWS).fill(null),n:Array(ROWS).fill(null),virtual:true}; days.push(d); }
+    if(days.length) S.weeks.push({sheet:name,days,virtual:true}); mon=addD(mon,7); } }
+// ---- どの出荷日の分をまかなうか：①在庫・造型ずみ（未検査）を早い出荷日から ②ここで入れた計画は選んだ出荷日へ ③Excel の計画は造型日より後の早い出荷日から ----
+let COV={};
+function supplies(){ const L=[], used=new Set();
+  S.xl.forEach(x=>{ const ad=S.add.filter(a=>a.out&&a.k===x.k&&a.date===x.date&&a.sh===x.sh); ad.forEach(a=>used.add(a.id)); const rw=S.add.filter(a=>a.rewrite&&a.k===x.k&&a.date===x.date&&a.sh===x.sh).reduce((s,a)=>s+(a.prevQ||0),0);
+    L.push({k:x.k,date:x.date,sh:x.sh,q:Math.max(0,x.q-rw),src:ad.flatMap(a=>a.src),xl:true}); });
+  S.add.forEach(a=>{ if(!used.has(a.id)&&!(a.out&&S.days[a.date]&&!S.days[a.date].virtual)) L.push({k:a.k,date:a.date,sh:a.sh,q:a.q,src:a.src,id:a.id,draft:a.draft}); });
+  return L; }
+function computeCov(){ COV={}; Object.values(S.dem).forEach(o=>{ const C=COV[o.k]={}; Object.keys(o.d).forEach(d=>C[d]={need:o.d[d].q,got:0,inv:0,by:[]}); });
+  Object.entries(COV).forEach(([k,C])=>{ const I=INVK[k]; if(!I) return; let left=I.stock+I.wipGood; Object.keys(C).sort().forEach(d=>{ if(left<=0) return; const t=Math.min(left,C[d].need-C[d].got); C[d].got+=t; C[d].inv+=t; left-=t; }); I.left=left; });
+  // 2026造型生産計画で計画ずみ（内示の黄色）：在庫・造型ずみをあてたあと、残りを 2026 の計画でまかなう
+  // この出荷日までは全部 2026 で計画ずみ（空なら、出荷予定確認＝確定のいちばん後の日）
+  Object.entries(COV).forEach(([k,C])=>Object.entries(C).forEach(([d,c])=>{ const o=S.dem[k]&&S.dem[k].d[d]; if(!o||o.kind==="前"||!S.cut||d>S.cut) return; const t=Math.max(0,c.need-c.got); if(t>0){ c.got+=t; c.p26=t; } c.p26q=o.q; c.cut=1; }));
+  Object.entries(S.p26||{}).forEach(([key,q])=>{ const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1), c=COV[k]&&COV[k][d]; if(!c) return; const t=Math.max(0,Math.min(q-c.inv,c.need-c.got)); if(t>0){ c.got+=t; c.p26=t; } c.p26q=q; });
+  const byK={}; supplies().forEach(s=>(byK[s.k]=byK[s.k]||[]).push(s));
+  Object.entries(byK).forEach(([k,L])=>{ const C=COV[k]; if(!C) return; L.sort((a,b)=>a.date.localeCompare(b.date)||(a.sh>b.sh?1:-1));
+    L.forEach(s=>{ s.left=goodOf(k,s.q); (s.src||[]).slice().sort().forEach(d=>{ const c=C[d]; if(!c||s.left<=0) return; const t=Math.min(s.left,c.need-c.got); if(t>0){ c.got+=t; s.left-=t; c.by.push(s); } }); });
+    L.forEach(s=>{ Object.keys(C).sort().forEach(d=>{ if(s.left<=0||d<=s.date) return; const c=C[d], t=Math.min(s.left,c.need-c.got); if(t>0){ c.got+=t; s.left-=t; c.by.push(s); } }); }); }); }
+const tag=s=>md(s.date)+(s.sh==="d"?"昼":"夜")+(s.draft?"(下書き)":"");
+// ---- ② 注文・内示の表 ----
+function workDays(){ return Object.keys(S.days).sort(); }
+const kindCls={確定:"kak",内示:"nai",前:"prv"};
+function renderDem(){ const ks=Object.keys(S.dem).sort((a,b)=>S.dem[a].hin.localeCompare(S.dem[b].hin)), ds=[...new Set(ks.flatMap(k=>Object.keys(S.dem[k].d)))].sort(); S.dates=ds;
+  const q=K($("q").value), only=$("onlyLeft").checked;
+  const rows=ks.filter(k=>{ const o=S.dem[k]; if(q&&!K(o.hin).includes(q)&&![...o.raw].some(r=>K(r).includes(q))) return false; if(only) return ds.some(d=>COV[k]&&COV[k][d]&&COV[k][d].got<COV[k][d].need)||[...S.sel].some(id=>id.startsWith(k+"|")); return true; });
+  $("dmInfo").textContent=`${ks.length} 品番・${ds.length?md(ds[0])+"〜"+md(ds[ds.length-1]):""}`;
+  let h=`<table class="dm"><thead><tr><th class="hc">品番（造型）</th><th>品名</th><th>駒数</th><th>単重</th><th title="検査ずみ・出荷していない数（12月の注文をあてたあと）">在庫</th><th title="造型ずみで、まだ検査していない数（良品の見込み）">造型ずみ<br>未検査</th><th>不良率</th>${ds.map(d=>`<th class="${/[日土]/.test(wd(d))?"we":""}">${md(d)}<br>${wd(d)}</th>`).join("")}<th>選んだ数</th></tr></thead><tbody>`;
+  rows.forEach(k=>{ const o=S.dem[k], m=M[k], I=INVK[k]||{stock:0,wip:0,wipGood:0,lots:[]}, rt=rateOf(k); const raw=[...o.raw].filter(r=>N(r)!==N(o.hin));
+    let selSum=0; h+=`<tr><td class="hc"><b>${esc(o.hin)}</b>${raw.length?`<div class="sub">${esc(raw.join("・"))}</div>`:""}${m?(m.man?`<div class="sub" style="color:#2e7d32">手で入れたマスター <button class="sm" data-mm="${esc(k)}">直す</button></div>`:""):`<div class="sub" style="color:#c62828">造型マスターにない <button class="sm" data-mm="${esc(k)}">入れる</button></div>`}</td><td>${esc(m&&m.name||"")}</td><td class="r">${m?m.koma:""}</td><td class="r">${m?m.unit:""}</td>
+      <td class="r">${I.stock?fmt(I.stock):""}</td><td class="r" title="${esc(I.lots.join("・"))}${I.wip?`\n造型ずみ ${fmt(I.wip)}個（1ロット1個NG を引いたあと）× 良品率`:""}">${I.wipGood?fmt(I.wipGood):""}</td><td class="r ${rt.src==="実績"?"":"rdef"}" title="${esc(rt.src)}">${(rt.r*100).toFixed(1)}%</td>`;
+    ds.forEach(d=>{ const c=o.d[d]; if(!c){ h+=`<td></td>`; return; } const id=k+"|"+d, on=S.sel.has(id), cv=(COV[k]||{})[d]||{need:c.q,got:0,inv:0,by:[]}, left=cv.need-cv.got; if(on) selSum+=left;
+      const by=[...new Set(cv.by.map(tag))].join(" "), full=cv.got>=cv.need, cls=on?"on":full?(cv.by.length?"cov":cv.p26q?"p26":"inv"):cv.got>0?"part":"";
+      h+=`<td class="q ${kindCls[c.kind]||""} ${cls}" data-c="${esc(id)}" title="${md(d)} 出荷 ${fmt(c.q)}個（${c.kind==="前"?"12月の注文の不足":c.kind}）${cv.inv?`\n在庫・造型ずみ ${fmt(cv.inv)}`:""}${cv.p26q?`\n2026造型生産計画で計画ずみ ${fmt(cv.p26q)}`:""}${by?"\n造型 "+by:""}">${fmt(c.q)}${cv.inv&&!on?`<small class="i">在庫${cv.inv>=cv.need?"":fmt(cv.inv)}</small>`:""}${cv.p26q&&!on?`<small class="p">2026計画${cv.p26q!==c.q?" "+fmt(cv.p26q):""}</small>`:""}${by?`<small class="c">↓${esc(by)}</small>`:""}${cv.got>0&&left>0?`<small class="r">あと${fmt(left)}</small>`:""}</td>`; });
+    h+=`<td class="sum">${selSum?fmt(selSum):""}</td></tr>`; });
+  h+=`</tbody></table>`; if(!rows.length) h=`<div class="sub" style="padding:10px">${ks.length?"不足はありません（上のチェックをはずすと全部出ます）":"注文・内示を読み込んでください"}</div>`;
+  const W=$("dmWrap"), st=W.scrollTop, sl=W.scrollLeft; W.innerHTML=h; W.scrollTop=st; W.scrollLeft=sl; renderSel(); }
+function selGroups(){ const G={}; S.sel.forEach(id=>{ const i=id.lastIndexOf("|"), k=id.slice(0,i), d=id.slice(i+1), c=S.dem[k]&&S.dem[k].d[d]; if(!c) return; const cv=(COV[k]||{})[d]||{need:c.q,got:0}, left=Math.max(0,cv.need-cv.got);
+  const g=G[k]||(G[k]={k,q:0,src:[],srcQ:{}}); g.q+=left; g.src.push(d); g.srcQ[d]=c.q; }); return Object.values(G).filter(g=>g.q>0); }
+function renderSel(){ const G=selGroups(), sl=S.slot; $("bAdd").disabled=!G.length||!sl;
+  $("toInfo").textContent=sl?`${md(sl.date)}（${wd(sl.date)}）${sl.sh==="d"?"☀ 昼勤":"🌙 夜勤"}`:"③で昼勤か夜勤を押して選ぶ";
+  $("selInfo").innerHTML=G.length?G.map(g=>{ const kk=(M[g.k]||{koma:1}).koma||1, rt=rateOf(g.k), q0=planQ(g.k,g.q,false), q2=planQ(g.k,g.q);
+    return `${esc(S.dem[g.k].hin)}　${g.src.sort().map(md).join("・")} 出荷分　足りない <span style="color:var(--sel)">${fmt(g.q)}個</span> → 不良 ${(rt.r*100).toFixed(1)}%${R().lot?"・ロットの1個":""} で ${fmt(q0)}個${q2!==q0?` → 枠で ${fmt(q2)}個`:""}（${Math.ceil(q2/kk)}枠）`; }).join("<br>"):"出荷日の数を押して選んでください"; }
+$("dmWrap").addEventListener("click",e=>{ const mb=e.target.closest("[data-mm]"); if(mb){ openM(mb.dataset.mm); return; } const td=e.target.closest("td.q"); if(!td) return; const id=td.dataset.c; if(S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); renderDem(); });
+$("bClr").onclick=()=>{ S.sel.clear(); renderDem(); }; $("q").oninput=renderDem; $("onlyLeft").onchange=renderDem; $("roundK").onchange=renderSel;
+// 稼働日：日ごとに「昼夜」「昼だけ」「夜だけ」「休み」を選べる（何も選んでいない日曜は休み）
+S.cal=LS.get("cal",{}); const calOf=d=>S.cal[d]!=null?S.cal[d]:(wd(d)==="日"?"":"dn"), shOk=(d,s)=>calOf(d).includes(s);
+const capOf=d=>R().cap*calOf(d).length/2, loOf=d=>R().lo*calOf(d).length/2;
+const pickSh=(d,k)=>{ const ex=k&&S.add.find(a=>a.draft&&a.k===k&&a.date===d&&shOk(d,a.sh)); if(ex) return ex.sh; const L=[...calOf(d)].filter(s=>rowsUsed(d,s)<ROWS).sort((a,b)=>rowsUsed(d,a)-rowsUsed(d,b)); return L[0]||null; };
+const prodDays=()=>workDays().filter(d=>calOf(d)&&d>TODAY);
+function leadDay(first){ const W=prodDays(), n=R().lead, before=W.filter(d=>d<first); return before[before.length-n]||before[0]||W[0]; }
+$("bAuto").onclick=()=>{ const G=selGroups(); if(!G.length) return; const d=leadDay(G.flatMap(g=>g.src).sort()[0]); if(d){ S.slot={date:d,sh:S.slot?S.slot.sh:"d"}; const w=S.weeks.find(w=>w.days.includes(d)); if(w) S.wk=w.sheet; renderWeek(); renderSel(); } };
+const qOf=a=>(a.need?planQ(a.k,a.need):0)+(a.fq||0);
+function addPlan(k,need,src,srcQ,date,sh,draft){ const ex=S.add.find(a=>!a.out&&a.k===k&&a.date===date&&a.sh===sh&&!!a.draft===!!draft);
+  if(ex){ ex.need=(ex.need||0)+need; ex.q=qOf(ex); ex.src=[...new Set(ex.src.concat(src))].sort(); Object.assign(ex.srcQ,srcQ); return ex; }
+  const a={id:Math.random().toString(36).slice(2),k,hin:S.dem[k]?S.dem[k].hin:k,need,q:planQ(k,need),src:src.slice().sort(),srcQ:Object.assign({},srcQ),date,sh,at:Date.now(),draft:!!draft}; S.add.push(a); return a; }
+$("bAdd").onclick=()=>{ const G=selGroups(), sl=S.slot; if(!G.length||!sl) return; G.forEach(g=>addPlan(g.k,g.q,g.src,g.srcQ,sl.date,sl.sh,false)); S.sel.clear(); save(); renderAll(); };
+// ---- 🪄 下書き ----
+function dayT(d,extra){ return ["d","n"].reduce((a,s)=>a+slotItems(d,s).reduce((b,x)=>b+(x.delId?0:tOf(x.k,x.qq)),0),0)+(extra||0); }
+function rowsUsed(d,s){ return slotItems(d,s).length; }
+function makeDraft(){ S.add=S.add.filter(a=>!a.draft); computeCov(); const r=R(), W=prodDays(); if(!W.length){ alert("造型生産計画を読み込んでください"); return; }
+  const need=[], LEFT={}; Object.values(S.dem).forEach(o=>{ const C=COV[o.k]||{}; const L=Object.keys(o.d).sort().map(d=>({d,left:C[d]?C[d].need-C[d].got:o.d[d].q,q:o.d[d].q})).filter(x=>x.left>0); if(!L.length) return; LEFT[o.k]=L;
+    for(let i=0;i<L.length;i+=r.grp){ const B=L.slice(i,i+r.grp); need.push({k:o.k,first:B[0].d,src:B.map(x=>x.d),srcQ:Object.fromEntries(B.map(x=>[x.d,x.q])),q:B.reduce((a,x)=>a+x.left,0)}); } });
+  need.sort((a,b)=>a.first.localeCompare(b.first)||a.k.localeCompare(b.k));
+  const late=[], base=k=>K(S.dem[k]?S.dem[k].hin:k).replace(/[-]?\d{3}[A-Z]?$/,"").replace(/\d{3}$/,""), placed={}, skip=[];
+  need.forEach(n=>{ if(!M[n.k]){ skip.push(n); return; } const q=planQ(n.k,n.q), t=tOf(n.k,q); let tgt=leadDay(n.first); const pk=base(n.k)+"|"+n.first; if(placed[pk]&&placed[pk]<n.first) tgt=placed[pk];
+    // 上限・行がいっぱいなら前の日へ。前がなければ後ろへ（出荷日の前日まで）
+    const cand=[...W.filter(d=>d<=tgt).reverse(),...W.filter(d=>d>tgt&&d<n.first)]; let put=null;
+    for(const d of cand){ if(dayT(d)+t>capOf(d)+1e-9) continue; const sh=pickSh(d,n.k); if(!sh) continue; put={d,sh}; break; }
+    if(!put){ skip.push(n); return; } addPlan(n.k,n.q,n.src,n.srcQ,put.d,put.sh,true); placed[pk]=placed[pk]||put.d; if(put.d>=n.first) late.push({n,d:put.d}); });
+  const mv=levelDraft(W,r); fifoLabel(LEFT); save(); renderAll(); const nd=S.add.filter(a=>a.draft).length;
+  $("msg").style.display="block"; $("msg").style.background=skip.length?"#fff3e0":"#f3e5f5"; $("msg").innerHTML=`🪄 下書きを ${nd} 件作りました（紫の点線）。1日 ${r.lo}〜${r.cap} t になるよう、あとの日の分を前の日へ ${mv} 回動かしました。`+(()=>{ const em=W.filter(d=>dayT(d)<loOf(d)-1e-9); const lw=em.filter(d=>dayT(d)>0), z=em.filter(d=>dayT(d)<=0); return em.length?`<br>${r.lo} t に足りない日：${lw.map(d=>md(d)+" "+dayT(d).toFixed(1)+"t").join("・")}${z.length?`${lw.length?"・":""}${md(z[0])} からあとは 0 t`:""}（作る分がもうない日です。次の内示で入ります）`:""; })()+`直してから「✓ 下書きを採用」を押してください。${skip.length?`<br>⚠ 入れられなかった ${skip.length} 件：${skip.slice(0,12).map(n=>esc(S.dem[n.k].hin)+" "+md(n.first)+(M[n.k]?"":"（マスターにない）")).join("・")}${skip.length>12?" ほか":""}（上限 ${r.cap} t・1勤務10行・出荷日の前日までに入らない）`:""}${late.length?`<br>⚠ 出荷日に間に合わない ${late.length} 件（いちばん早い造型日に入れました）：${late.slice(0,10).map(x=>esc(S.dem[x.n.k].hin)+" "+md(x.n.first)+"出荷→"+md(x.d)+"造型").join("・")}${late.length>10?" ほか":""}`:""}`; }
+// 同じ品番は、早く造型する方に早い出荷日をあてる（各下書きの数はそのまま、出荷日の割りあてだけ直す）
+function fifoLabel(LEFT){ Object.entries(LEFT).forEach(([k,L])=>{ const sl=S.add.filter(a=>a.draft&&a.k===k).sort((a,b)=>a.date.localeCompare(b.date)||(a.sh==="d"?0:1)-(b.sh==="d"?0:1)); if(sl.length<2) return;
+    const Q=L.map(x=>({d:x.d,left:x.left,q:x.q})); let i=0;
+    sl.forEach((a,j)=>{ let cap=a.need||0; a.src=[]; a.srcQ={}; const last=j===sl.length-1;
+      while(i<Q.length&&(cap>0||last)){ const x=Q[i], t=last?x.left:Math.min(cap,x.left); if(!a.src.includes(x.d)) a.src.push(x.d); if(!sl.some(b=>b!==a&&b.srcQ&&x.d in b.srcQ)) a.srcQ[x.d]=x.q; x.left-=t; cap-=t; if(x.left<=0) i++; else if(!last) break; }
+      if(!a.src.length&&Q.length) a.src=[Q[Q.length-1].d]; }); }); }
+// t 数をならす：下限（26 t）に足りない日に、あとの日の下書きを前へ持ってくる（近い日から。早く作る分には出荷に間に合う）
+function levelDraft(W,r){ let mv=0; const slotOf=pickSh;
+  W.forEach(d=>{ let guard=0;
+    while(dayT(d)<loOf(d)-1e-9&&guard++<60){ const room=capOf(d)-dayT(d);
+      const C=S.add.filter(a=>a.draft&&a.date>d&&M[a.k]&&M[a.k].unit).sort((a,b)=>a.date.localeCompare(b.date)||tOf(b.k,b.q)-tOf(a.k,a.q));
+      let done=false;
+      // まず丸ごと入るもの（近い日から）
+      for(const a of C){ const sh=slotOf(d,a.k); if(!sh) continue; if(tOf(a.k,a.q)<=room+1e-9){ S.add=S.add.filter(x=>x!==a); addPlan(a.k,a.need,a.src,a.srcQ,d,sh,true); mv++; done=true; break; } }
+      if(done) continue;
+      // 入らないときは、入るだけ分ける（駒数の枠単位。小さすぎる分け方はしない：動かす分も残る分も 2 t 以上）
+      for(const a of C){ const sh=slotOf(d,a.k); if(!sh) continue;
+        const m=M[a.k], kk=m.koma||1; let qmax=Math.floor(room*1000/m.unit/kk)*kk; if(qmax*m.unit/1000<2) continue;
+        let nd=Math.floor(qmax*(1-rateOf(a.k).r))-1; while(nd>0&&planQ(a.k,nd)>qmax) nd-=kk; if(nd<=0||nd>=a.need||tOf(a.k,planQ(a.k,nd))<2||tOf(a.k,planQ(a.k,a.need-nd))<2) continue;
+        a.need-=nd; a.q=planQ(a.k,a.need); addPlan(a.k,nd,a.src,{},d,sh,true); mv++; done=true; break; }
+      if(!done) break; } });
+  return mv; }
+$("bDraft").onclick=makeDraft;
+$("bDraftOk").onclick=()=>{ S.add.filter(a=>a.draft).forEach(a=>{ const ex=S.add.find(x=>!x.draft&&!x.out&&!x.del&&x!==a&&x.k===a.k&&x.date===a.date&&x.sh===a.sh); if(ex){ ex.need=(ex.need||0)+(a.need||0); ex.q=qOf(ex); ex.src=[...new Set(ex.src.concat(a.src))].sort(); Object.assign(ex.srcQ,a.srcQ); a.gone=1; } else a.draft=false; }); S.add=S.add.filter(a=>!a.gone); save(); renderAll(); };
+$("bDraftX").onclick=()=>{ S.add=S.add.filter(a=>!a.draft); save(); renderAll(); };
+// ---- ③ 週の計画 ----
+function slotItems(date,sh){ const o=S.days[date], out=[]; const real=o&&!o.virtual; const ads=S.add.filter(a=>a.date===date&&a.sh===sh&&!(a.out&&real));
+  (o?o[sh].filter(Boolean):[]).forEach(x=>{ const mine=S.add.filter(a=>a.out&&a.k===x.k&&a.date===date&&a.sh===sh), plus=ads.filter(a=>a.k===x.k);
+    const rw=plus.filter(p=>p.rewrite).reduce((s,p)=>s+(p.prevQ||0),0), q=Math.max(0,x.q-rw); const dl=plus.find(p=>p.del), mt=dl&&S.add.find(a=>a.delRef===dl.id); out.push({mvTo:mt?`${md(mt.date)} ${mt.sh==="d"?"昼勤":"夜勤"}`:"",old:true,hin:x.hin,k:x.k,q:dl?x.q:q,qq:dl?x.q:q+plus.reduce((a,p)=>a+p.q,0),src:mine.filter(a=>!a.rewrite).flatMap(a=>a.src),plus:dl?[]:plus,delId:dl&&dl.id,date,sh}); });
+  ads.forEach(a=>{ if(a.del) return; if(!out.some(x=>x.old&&x.k===a.k)) out.push(Object.assign(Object.create(a),{qq:a.q,id:a.id})); }); return out; }
+function tOf(k,q){ const m=M[k]; return m&&m.unit?q*m.unit/1000:0; }
+const srcTxt=src=>{ const s=[...new Set(src||[])].sort(); return s.length?s.map(md).join("・")+" 出荷分":""; };
+function renderWeek(){ if(!S.wk&&S.weeks[0]) S.wk=(S.weeks.find(w=>w.days[w.days.length-1]>=TODAY)||S.weeks[0]).sheet; $("wk").innerHTML=S.weeks.map(w=>`<option value="${esc(w.sheet)}" ${w.sheet===S.wk?"selected":""}>シート「${esc(w.sheet)}」 ${md(w.days[0])}〜${md(w.days[w.days.length-1])}${w.virtual?"（新しく作る）":""}</option>`).join("");
+  const w=S.weeks.find(x=>x.sheet===S.wk), cap=R().cap; if(!w){ $("week").innerHTML=`<div class="sub">造型生産計画を読み込んでください</div>`; return; }
+  $("week").innerHTML=w.days.map(d=>{ let tt=0; const sh=["d","n"].map(s=>{ const L=slotItems(d,s); let t=0;
+      const html=L.map(x=>{ const m=M[x.k]||{}; t+=tOf(x.k,x.qq); const src=srcTxt((x.src||[]).concat((x.plus||[]).flatMap(p=>p.src)));
+        const cls=x.delId?"old delp":x.old?(x.plus&&x.plus.length?"mix":"old"):(x.draft?"drf":"new"); if(x.delId) t-=tOf(x.k,x.qq);
+        return `<div class="it ${cls}" ${x.delId?"":x.old?`draggable="true" data-oid="${x.date}|${x.sh}|${esc(x.k)}" title="ドラッグでほかの日・勤務へ移せます"`:`draggable="true" data-id="${x.id}"`}><div class="r1"><b>${esc(x.hin)}</b><span class="sub">${esc(m.name||"")}</span><span class="q">${fmt(x.qq)}${m.koma?`<span class="sub">（${Math.ceil(x.qq/m.koma)}枠）</span>`:""}</span>${x.delId?`<button data-del="${x.delId}" class="sm" title="消すのをやめる">戻す</button>`:x.old?`<button data-delx="${x.date}|${x.sh}|${esc(x.k)}" title="Excel のこの行を消す">✕</button>`:`<button data-del="${x.id}" title="取り消す">✕</button>`}</div>
+          ${x.old&&x.plus&&x.plus.length?`<div class="sub">Excel ${fmt(x.q)} ＋ 追加 ${fmt(x.qq-x.q)}（1行に合算）${x.plus.map(p=>`<button data-del="${p.id}" class="sm" style="min-height:20px">追加を✕</button>`).join("")}</div>`:""}
+          ${x.delId?`<div class="sub" style="color:#c62828">${x.mvTo?`→ ${esc(x.mvTo)} へ移す`:"Excel から消す"}（書き込むと、この行が空になります）</div>`:x.from?`<div class="sub" style="color:#1565c0">↪ Excel の ${md(x.from.date)} ${x.from.sh==="d"?"昼勤":"夜勤"} から移す</div>`:src?`<div class="src">📦 ${esc(src)}${x.draft?"（下書き）":""}</div>`:x.old?`<div class="sub">Excel に入っている計画</div>`:""}</div>`; }).join("");
+      tt+=t; const tg=S.slot&&S.slot.date===d&&S.slot.sh===s;
+      return `<div class="shift ${tg?"tgt":""} ${shOk(d,s)?"":"soff"}" data-slot="${d}|${s}"><div class="sh"><b>${s==="d"?"☀ 昼勤":"🌙 夜勤"}${shOk(d,s)?"":"（休み）"}</b><span>${L.length}/${ROWS}行・${t.toFixed(2)} t</span></div><div class="drop" data-drop="${d}|${s}">${html||'<div class="sub" style="padding:2px 4px">なし（押すとここに入れる）</div>'}</div></div>`; }).join("");
+    const cv=calOf(d), cp=capOf(d), over=tt>cp+1e-9, off=!cv; return `<div class="day ${over?"over":""} ${off?"off":""}"><h3><span>${md(d)}（${wd(d)}）</span><select class="cal" data-cal="${d}" title="この日の稼働">${[["dn","昼・夜"],["d","昼だけ"],["n","夜だけ"],["","休み"]].map(([v,l])=>`<option value="${v}" ${v===cv?"selected":""}>${l}</option>`).join("")}</select><span class="dt">${tt.toFixed(2)} / ${cp||0} t${over?" ⚠":""}</span></h3><div class="capbar"><i style="width:${cp?Math.min(100,tt/cp*100):tt?100:0}%"></i></div>${sh}</div>`; }).join("");
+  const n=S.add.filter(a=>!a.out&&!a.draft).length, nd=S.add.filter(a=>a.draft).length; $("outInfo").textContent=(n?`まだ Excel に書き込んでいない計画 ${n} 件（全部の週）`:"Excel に書き込んでいない計画はありません")+(nd?`・下書き ${nd} 件（書き込みません）`:""); $("bOut").disabled=!n;
+  $("bDraftOk").hidden=$("bDraftX").hidden=!nd; }
+$("week").addEventListener("change",e=>{ const c=e.target.closest("[data-cal]"); if(!c) return; const d=c.dataset.cal; S.cal[d]=c.value; LS.set("cal",S.cal); zpSaveLater();
+  const n=S.add.filter(a=>a.draft&&a.date===d&&!shOk(d,a.sh)).length; renderAll(); if(n&&confirm(`${md(d)} の休みにした勤務に下書きが ${n} 件あります。下書きを作り直しますか？`)) makeDraft(); });
+$("wk").onchange=()=>{ S.wk=$("wk").value; renderWeek(); };
+$("week").addEventListener("click",e=>{ const bx=e.target.closest("[data-delx]");
+  if(bx){ e.stopPropagation(); const [d,sh,k]=bx.dataset.delx.split("|"), o=S.days[d], ex=o&&o[sh].find(x=>x&&x.k===k); if(!ex) return;
+    const pend=S.add.filter(a=>!a.out&&!a.draft&&a.k===k&&a.date===d&&a.sh===sh);
+    if(!confirm(`${ex.hin}（${md(d)} ${sh==="d"?"昼勤":"夜勤"} ${fmt(ex.q)}個）を Excel から消しますか？${pend.length?"\nここで追加した分もいっしょに消します。":""}\n「造型生産計画に書き込んでダウンロード」で、その行が空になります。`)) return;
+    S.add=S.add.filter(a=>!pend.includes(a)); S.add.push({id:Math.random().toString(36).slice(2),k,hin:ex.hin,date:d,sh,q:0,need:0,src:[],srcQ:{},rewrite:true,prevQ:ex.q,del:true}); save(); renderAll(); return; }
+  const b=e.target.closest("[data-del]"); if(b){ e.stopPropagation(); const id=b.dataset.del, me=S.add.find(a=>a.id===id); const rid=me&&me.delRef?me.delRef:id; S.add.forEach(a=>{ if(a.delRef===rid&&a.need>0&&a!==me){ a.fq=0; a.q=qOf(a); delete a.delRef; delete a.from; } }); S.add=S.add.filter(a=>a.id!==id&&a.id!==rid&&a.delRef!==rid); save(); renderAll(); return; }
+  const sl=e.target.closest("[data-slot]"); if(sl){ const [d,s]=sl.dataset.slot.split("|"); S.slot=(S.slot&&S.slot.date===d&&S.slot.sh===s)?null:{date:d,sh:s}; renderWeek(); renderSel(); } });
+let dragId=null, dragOld=null; $("week").addEventListener("dragstart",e=>{ const o=e.target.closest("[data-oid]"); if(o){ dragOld=o.dataset.oid; dragId="old"; e.dataTransfer.effectAllowed="move"; return; } const it=e.target.closest("[data-id]"); if(it){ dragId=it.dataset.id; e.dataTransfer.effectAllowed="move"; } });
+// Excel に入っている計画を移す：元の行を消す（del）＋移した先に同じ数を入れる（fq＝決まった数）
+function moveOld(key,d,s){ const [d0,s0,k]=key.split("|"); if(d0===d&&s0===s) return; const o=S.days[d0], ex=o&&o[s0].find(x=>x&&x.k===k); if(!ex) return;
+  const id=()=>Math.random().toString(36).slice(2), dl={id:id(),k,hin:ex.hin,date:d0,sh:s0,q:0,need:0,src:[],srcQ:{},rewrite:true,prevQ:ex.q,del:true};
+  S.add.filter(a=>!a.out&&!a.draft&&!a.del&&a.k===k&&a.date===d0&&a.sh===s0).forEach(a=>{ a.date=d; a.sh=s; });
+  const tg=S.add.find(a=>!a.out&&!a.draft&&!a.del&&a.k===k&&a.date===d&&a.sh===s);
+  if(tg){ tg.fq=(tg.fq||0)+ex.q; tg.q=qOf(tg); tg.delRef=dl.id; tg.from={date:d0,sh:s0}; }
+  else S.add.push({id:id(),k,hin:ex.hin,date:d,sh:s,need:0,fq:ex.q,q:ex.q,src:[],srcQ:{},at:Date.now(),draft:false,from:{date:d0,sh:s0},delRef:dl.id});
+  S.add.push(dl); save(); }
+$("week").addEventListener("dragover",e=>{ const z=e.target.closest("[data-drop]"); if(z&&dragId){ e.preventDefault(); document.querySelectorAll(".drop.over").forEach(x=>x.classList.remove("over")); z.classList.add("over"); } });
+$("week").addEventListener("drop",e=>{ const z=e.target.closest("[data-drop]"); if(!z||!dragId) return; e.preventDefault(); const [d,s]=z.dataset.drop.split("|");
+  if(dragOld){ moveOld(dragOld,d,s); dragOld=null; dragId=null; renderAll(); return; } const a=S.add.find(x=>x.id===dragId);
+  if(a){ const ex=S.add.find(x=>x!==a&&!x.out&&!x.del&&!!x.draft===!!a.draft&&x.k===a.k&&x.date===d&&x.sh===s); if(ex){ ex.need=(ex.need||0)+(a.need||0); ex.fq=(ex.fq||0)+(a.fq||0); ex.q=qOf(ex); ex.src=[...new Set(ex.src.concat(a.src))].sort(); Object.assign(ex.srcQ,a.srcQ); S.add=S.add.filter(x=>x!==a); } else { a.date=d; a.sh=s; } save(); }
+  dragId=null; renderAll(); });
+document.addEventListener("dragend",()=>{ dragId=null; dragOld=null; document.querySelectorAll(".drop.over").forEach(x=>x.classList.remove("over")); });
+// ---- ④ 変わったもの ----
+function changes26(){ const L=[]; Object.entries(S.p26||{}).forEach(([key,q0])=>{ const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1); if(S.cut&&d<=S.cut) return; const o=S.dem[k], c=o&&o.d[d], q1=c?c.q:0; if(q1!==q0) L.push({hin:o?o.hin:k,k,d,q0,q1}); }); return L.sort((a,b)=>a.d.localeCompare(b.d)); }
+function changes(){ const L=[]; S.add.filter(a=>!a.draft).forEach(a=>{ const o=S.dem[a.k]; Object.entries(a.srcQ||{}).forEach(([d,q0])=>{ const c=o&&o.d[d], q1=c?c.q:0; if(q1!==q0) L.push({a,d,q0,q1,kind:c?c.kind:""}); }); }); return L; }
+function p26Sum(){ const by={}; Object.keys(S.p26||{}).forEach(key=>{ const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1); if(!by[k]||by[k]<d) by[k]=d; });
+  const ds=Object.keys(S.p26||{}).map(x=>x.slice(x.lastIndexOf("|")+1)).sort(); if(!ds.length) return "";
+  const L=Object.entries(by).map(([k,d])=>({h:(S.dem[k]&&S.dem[k].hin)||k,d})).sort((a,b)=>a.d.localeCompare(b.d)||a.h.localeCompare(b.h));
+  return `<div class="sub" style="margin:2px 0 8px;line-height:1.7">${S.cut?`<b>${md(S.cut)} までの出荷分は全部 2026 で計画ずみ</b>（①の決まりで変えられます）<br>`:""}<b>内示の黄色で計画ずみ：${md(ds[0])}〜${md(ds[ds.length-1])}</b>（内示 0104 の黄色。数は新しい内示を使います）<br>品番ごとの最後の出荷日：${L.map(x=>`${esc(x.h)} <b>${md(x.d)}</b>`).join("　")}</div>`; }
+function renderChg(){ const L=changes(), L2=changes26(), sm=p26Sum(); $("chgCard").hidden=!L.length&&!L2.length&&!sm; if(!L.length&&!L2.length&&!sm) return;
+  $("chg").innerHTML=sm+(L2.length?`<div class="sub" style="margin:2px 0 4px"><b>2026造型生産計画で計画ずみ（内示の黄色）の数と、いまの内示がちがうもの</b>　多いときは②に「あと○」として出ます。少ないときは 2026 の計画をへらせます</div><table class="lst" style="margin-bottom:10px"><thead><tr><th>品番</th><th>出荷日</th><th>計画ずみ（黄色）</th><th>いまの数</th><th>差</th></tr></thead><tbody>${L2.map(x=>`<tr><td><b>${esc(x.hin)}</b></td><td>${md(x.d)}（${wd(x.d)}）</td><td class="n">${fmt(x.q0)}</td><td class="n">${x.q1?fmt(x.q1):"なし"}</td><td class="n ${x.q1>x.q0?"up":"dn"}">${x.q1>x.q0?"+":""}${fmt(x.q1-x.q0)}</td></tr>`).join("")}</tbody></table>`:"")+(!L.length?"":`<table class="lst"><thead><tr><th>品番</th><th>出荷日</th><th>前の数</th><th>いまの数</th><th>計画（造型日）</th><th></th></tr></thead><tbody>${L.map((x,i)=>{ const df=x.q1-x.q0;
+    return `<tr><td><b>${esc(x.a.hin)}</b></td><td>${md(x.d)}（${wd(x.d)}）${x.kind?`<span class="sub">${x.kind}</span>`:""}</td><td class="n">${fmt(x.q0)}</td><td class="n">${x.q1?fmt(x.q1):"なし"}</td><td>${md(x.a.date)} ${x.a.sh==="d"?"昼勤":"夜勤"}　${fmt(x.a.q)}個${x.a.out?' <span class="sub">（Excel に書き込みずみ）</span>':""}<br><span class="${df>0?"up":"dn"}">${df>0?"+":""}${fmt(df)}個 → 計画 ${fmt(planQ(x.a.k,Math.max(0,(x.a.need||x.a.q)+df)))}個</span></td>
+      <td><button class="sm pri" data-fix="${i}">計画を直す</button> <button class="sm" data-keep="${i}">そのまま</button></td></tr>`; }).join("")}</tbody></table>
+    <div style="margin-top:6px"><button class="pri" data-fixall="1">全部の計画を直す</button> <span class="sub">Excel に書き込みずみの計画を直したときは、もう一度ダウンロードしてください（その行の数を書きかえます）</span></div>`); }
+function fixOne(x){ const a=x.a, df=x.q1-x.q0; a.need=Math.max(0,(a.need||a.q)+df); a.q=qOf(a); a.srcQ[x.d]=x.q1; if(!x.q1){ a.src=a.src.filter(d=>d!==x.d); delete a.srcQ[x.d]; } if(a.out){ a.out=false; a.rewrite=true; } if(a.need<=0) S.add=S.add.filter(y=>y!==a); }
+$("chg").addEventListener("click",e=>{ const L=changes(); let b; if((b=e.target.closest("[data-fix]"))){ fixOne(L[+b.dataset.fix]); } else if((b=e.target.closest("[data-keep]"))){ const x=L[+b.dataset.keep]; x.a.srcQ[x.d]=x.q1; } else if(e.target.closest("[data-fixall]")){ L.forEach(fixOne); } else return; save(); renderAll(); });
+// ---- ⑤ 足りないもの ----
+function renderShort(){ const Rr=[];
+  Object.values(S.dem).forEach(o=>{ const C=COV[o.k]||{}; const L=Object.keys(o.d).sort().map(d=>({d,left:C[d]?C[d].need-C[d].got:o.d[d].q,kind:o.d[d].kind})).filter(x=>x.left>0); if(!L.length) return;
+    Rr.push({o,L,tot:L.reduce((a,x)=>a+x.left,0),first:L[0].d,kak:L.some(x=>x.kind!=="内示")}); });
+  Rr.sort((a,b)=>a.first.localeCompare(b.first)||a.o.hin.localeCompare(b.o.hin)); const soon=addD(TODAY,10);
+  $("short").innerHTML=Rr.length?`<div class="sub" style="margin-bottom:4px">${Rr.length} 品番・合計 ${fmt(Rr.reduce((a,x)=>a+x.tot,0))}個（下書きもあてて計算）。行を押すと②でその品番を出します</div><table class="lst"><thead><tr><th>品番</th><th>足りない数</th><th>いちばん早い出荷日</th><th>出荷日ごと</th></tr></thead><tbody>${Rr.map(x=>`<tr data-go="${esc(x.o.hin)}" style="cursor:pointer"><td><b>${esc(x.o.hin)}</b> <span class="sub">${esc((M[x.o.k]||{}).name||"")}</span>${M[x.o.k]?"":' <span class="urg">マスターにない</span>'}</td><td class="n"><b>${fmt(x.tot)}</b>個</td><td>${md(x.first)}（${wd(x.first)}）${x.kak?' <span class="urg">確定</span>':""}${x.first<=soon?' <span class="urg">急ぎ</span>':""}</td><td class="sub">${x.L.map(y=>`${md(y.d)} ${fmt(y.left)}`).join("・")}</td></tr>`).join("")}</tbody></table>`:`<div class="sub">足りないものはありません</div>`; }
+$("short").addEventListener("click",e=>{ const tr=e.target.closest("[data-go]"); if(!tr) return; $("q").value=tr.dataset.go; $("onlyLeft").checked=false; renderDem(); $("dmWrap").scrollIntoView({behavior:"smooth",block:"center"}); });
+// ---- マスターにない品番 ----
+let MK0=null; function openM(k){ const o=S.dem[k]; if(!o) return; MK0=k; const m=M[k]||{}; $("dmH").textContent=`注文・内示の品番：${[...o.raw].join("・")}`;
+  const rc=Object.values(MMAN).find(x=>x.hin&&N(x.hin)===N(m.hin||o.hin))||{};
+  $("mH").value=m.hin||o.hin; $("mN").value=m.name||""; $("mK").value=m.koma||""; $("mU").value=m.unit||""; $("mCp").value="";
+  [["mT","temp"],["mM","mat"],["mA","add"],["mP","mold"],["mR","rack"],["mC","cp"]].forEach(([id,f])=>{ $(id).value=rc[f]||""; });
+  const PD=Object.values(S.PD||{}), uq=c=>[...new Set(PD.map(x=>x[c]).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join("");
+  $("mPL").innerHTML=PD.map(x=>`<option value="${esc(x.B)}">${esc((x.C||"")+" "+(x.E||"")+" "+(x.F||""))}</option>`).join(""); $("mTL").innerHTML=uq("D"); $("mML").innerHTML=uq("E"); $("mAL").innerHTML=uq("F"); $("mHL").innerHTML=MASTER.map(x=>`<option value="${esc(x[0])}">`).join(""); $("dlgM").showModal(); }
+$("mH").onchange=()=>{ const m=M[N($("mH").value)]; if(m&&!m.man){ $("mN").value=m.name; $("mK").value=m.koma; $("mU").value=m.unit; } };
+$("mCp").onchange=()=>{ const x=(S.PD||{})[$("mCp").value.trim().toUpperCase()]; if(!x) return; $("mN").value=x.C||""; $("mK").value=x.H||""; $("mU").value=x.G||""; $("mT").value=x.D||""; $("mM").value=x.E||""; $("mA").value=x.F||""; $("mP").value=x.I||""; $("mR").value=x.K||""; $("mC").value=""; };
+$("mX").onclick=()=>$("dlgM").close();
+$("mS").onclick=()=>{ const o=S.dem[MK0]; if(!o) return; const hin=$("mH").value.trim(); if(!hin){ alert("造型の品番を入れてください"); return; } const ex=M[N(hin)]&&!M[N(hin)].man;
+  if(!ex&&!(+$("mK").value>0)){ alert("駒数を入れてください"); return; }
+  const rec={hin,name:$("mN").value.trim().toUpperCase(),koma:+$("mK").value||1,unit:+$("mU").value||0,temp:$("mT").value.trim(),mat:$("mM").value.trim(),add:$("mA").value.trim(),mold:$("mP").value.trim(),rack:$("mR").value.trim(),cp:$("mC").value.trim(),at:Date.now()}; [...o.raw].forEach(r=>{ MMAN[N(r)]=rec; }); LS.set("mman",MMAN); zpSaveLater(); $("dlgM").close(); refresh(); };
+// ---- Excel に書き込む ----
+const colN=c=>c.split("").reduce((a,x)=>a*26+x.charCodeAt(0)-64,0), xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function setCell(xml,ref,val){ const isNum=typeof val==="number", row=+ref.replace(/\D/g,""), col=ref.replace(/\d/g,"");
+  const re=new RegExp(`<c r="${ref}"([^>]*?)(/>|>[\\s\\S]*?</c>)`); const m=re.exec(xml); let st=""; if(m){ const s=/\ss="(\d+)"/.exec(m[1]); st=s?` s="${s[1]}"`:""; }
+  const nc=val===null?`<c r="${ref}"${st}/>`:isNum?`<c r="${ref}"${st}><v>${val}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t>${xe(val)}</t></is></c>`;
+  if(m) return xml.slice(0,m.index)+nc+xml.slice(m.index+m[0].length); if(val===null) return xml;
+  const rr=new RegExp(`<row r="${row}"[^>]*?(/>|>[\\s\\S]*?</row>)`), rm=rr.exec(xml); if(!rm) throw new Error("行 "+row+" が見つかりません");
+  let body=rm[0]; if(body.endsWith("/>")) body=body.slice(0,-2)+"></row>"; const cells=[...body.matchAll(/<c r="([A-Z]+)\d+"/g)]; const after=cells.find(c=>colN(c[1])>colN(col));
+  if(after){ const i=body.indexOf(after[0]); body=body.slice(0,i)+nc+body.slice(i); } else body=body.replace(/<\/row>$/,nc+"</row>");
+  return xml.slice(0,rm.index)+body+xml.slice(rm.index+rm[0].length); }
+// ---- 部品別データ（造型生産計画の中にある外部リンクの控え）で、式のセルにも値を入れる ----
+// 列：B 品番, C 品名, D 注湯温度, E 材質, F 添加材, G 単重, H 駒数, I モールド圧, J 確認ポイント, K 棚
+const SIDE={d:{cp:"A",h:"C",q:"H",act:"I",map:{A:"J",D:"C",E:"J#",F:"H#",J:"D",K:"E",L:"F",M:"I"},waku:"G",diff:"N",unit:"O",tot:"P",res:"Q",rate:"R"},
+            n:{cp:"T",h:"V",q:"AA",act:"AB",map:{T:"J",W:"C",X:"J#",Y:"H#",AC:"D",AD:"E",AE:"F",AF:"I"},waku:"Z",diff:"AG",unit:"AH",tot:"AI",res:"AJ",rate:"AK"}};
+function setV(xml,ref,val){ const re=new RegExp(`<c r="${ref}"([^>]*?)(/>|>([\\s\\S]*?)</c>)`), m=re.exec(xml); if(!m) return xml; const inner=m[3]||"", f=/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/.exec(inner);
+  if(!f) return xml; const at=m[1].replace(/\st="[^"]*"/,""), isN=typeof val==="number"&&isFinite(val);
+  const nc=`<c r="${ref}"${at}${isN?"":' t="str"'}>${f[0]}<v>${isN?+val.toFixed(10):xe(String(val))}</v></c>`; return xml.slice(0,m.index)+nc+xml.slice(m.index+m[0].length); }
+// 確認ポイント（A・T 列）：部品別データの確認ポイントのうしろに【○/○ 出荷】を足す式にする（紙に出したときも見える）
+// 長い確認ポイントが見切れないよう、そのセルだけ「縮小して全体を表示」の書式にする（列の幅・印刷はそのまま）
+let STY=null; function shrinkS(i){ if(!STY) return i; if(STY.map[i]!=null) return STY.map[i]; const xf=STY.xfs[+i]; if(!xf) return i;
+  let n=/<alignment\b[^>]*\/>/.test(xf)?xf.replace(/<alignment\b([^>]*?)\/>/,(m,a)=>`<alignment${a.replace(/\s(shrinkToFit|wrapText)="[^"]*"/g,"")} shrinkToFit="1"/>`):xf.endsWith("/>")?xf.replace(/\/>$/,'><alignment shrinkToFit="1"/></xf>'):xf.replace("</xf>",'<alignment shrinkToFit="1"/></xf>');
+  if(!/applyAlignment=/.test(n)) n=n.replace("<xf ",'<xf applyAlignment="1" '); STY.xfs.push(n); return STY.map[i]=String(STY.xfs.length-1); }
+function setF(xml,ref,f,val){ const re=new RegExp(`<c r="${ref}"([^>]*?)(/>|>([\\s\\S]*?)</c>)`), m=re.exec(xml); if(!m) return setCell(xml,ref,val); const at=m[1].replace(/\st="[^"]*"/,"").replace(/\ss="(\d+)"/,(q,i)=>` s="${shrinkS(i)}"`);
+  const nc=`<c r="${ref}"${at} t="str"><f>${xe(f)}</f><v>${xe(String(val))}</v></c>`; return xml.slice(0,m.index)+nc+xml.slice(m.index+m[0].length); }
+function cpF(h,r,ship){ const v=`VLOOKUP(${h}${r},[1]Sheet1!$B$3:$J$306,9,FALSE)`; return ship?`IF(${h}${r}="","",IFERROR(IF(${v}=0,"",${v}&"　"),"")&"【${ship}】")`:`IF(${h}${r}="","",${v})`; }
+function getV(xml,ref){ const m=new RegExp(`<c r="${ref}"[^>]*?>[\\s\\S]*?<v>([^<]*)</v>`).exec(xml); return m?m[1]:""; }
+async function partData(z){ const P={}; const fs=Object.keys(z.files).filter(f=>/externalLinks\/externalLink\d+\.xml$/.test(f));
+  for(const f of fs){ const x=await z.file(f).async("string"); for(const r of x.matchAll(/<row r="\d+">([\s\S]*?)<\/row>/g)){ const o={}; for(const c of r[1].matchAll(/<cell r="([A-Z]+)\d+"[^>]*?(?:\/>|>(?:<v>([^<]*)<\/v>)?<\/cell>)/g)){ o[c[1]]=c[2]==null?"":c[2].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"); }
+    if(o.B) P[String(o.B).trim().toUpperCase()]=o; } }
+  return P; }
+// 部品別データにない品番：造型マスターに入れた内容（品名・温度・材質・添加材など）を使う
+function manPD(hin){ const m=M[N(toZ(hin))]||{}, rc=Object.values(MMAN).find(x=>x.hin&&N(x.hin)===N(hin))||{};
+  const x=m.x||{}; return {C:rc.name||m.name||"",D:rc.temp||x.temp||"",E:rc.mat||x.mat||"",F:rc.add||x.add||"",G:rc.unit||m.unit||0,H:rc.koma||m.koma||0,I:rc.mold||x.mold||"",J:rc.cp||x.cp||"",K:rc.rack||x.rack||""}; }
+async function fillPartInfo(z,X,path,FIN,made){ const stx=await z.file("xl/styles.xml").async("string"), cx=/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(stx);
+  STY=cx?{xfs:cx[1].match(/<xf\b[^>]*\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g)||[],map:{}}:null; const n0=STY?STY.xfs.length:0;
+  const P=await partData(z), miss=new Set(), num=v=>v===""||v==null?0:(isNaN(+v)?v:+v);
+  const sheets=[...new Set(Object.keys(FIN).map(k=>k.split("|")[0]))];
+  for(const sn of sheets){ const p=path[sn]; if(!p) continue; if(X[p]==null) X[p]=await z.file(p).async("string"); let x=X[p];
+    const days=Object.values(S.days).filter(o=>o.sheet===sn); let all=0;
+    for(const o of days){ const tt={};
+      for(const sh of ["d","n"]){ const C=SIDE[sh]; let t=0;
+        for(let i=0;i<ROWS;i++){ const r=o.row+i, fk=sn+"|"+r+"|"+sh, ch=(fk in FIN)||made.includes(sn); const cur=(fk in FIN)?FIN[fk]:made.includes(sn)?null:(o[sh][i]?{hin:o[sh][i].hin,q:o[sh][i].q}:null);
+          const pd=cur&&P[String(cur.hin).trim().toUpperCase()];
+          if(cur&&pd) t+=num(pd.G)*(cur.q||0); else if(cur){ const m=M[N(toZ(cur.hin))]; if(m) t+=(m.unit||0)*(cur.q||0); }
+          if(!ch) continue; // もとからある行はそのまま
+          { const cpv=cur&&pd&&pd.J?pd.J:""; x=setF(x,C.cp+r,cpF(C.h,r,cur&&cur.ship),cur&&cur.ship?(cpv?cpv+"　":"")+`【${cur.ship}】`:(cur?(cpv===""?0:cpv):"")); }
+          if(!cur){ Object.keys(C.map).filter(c=>c!==C.cp).forEach(c=>{ x=setV(x,c+r,""); }); x=setV(x,C.waku+r,"0"); x=setV(x,C.diff+r,""); x=setV(x,C.unit+r,"0"); continue; }
+          if(pd){ Object.entries(C.map).filter(([c])=>c!==C.cp).forEach(([c,src])=>{ const n=src.endsWith("#"), v=pd[src.replace("#","")]; x=setV(x,c+r,n?(+v||0):num(v)); });
+            x=setV(x,C.waku+r,+pd.H?cur.q/+pd.H:0); x=setV(x,C.diff+r,-(cur.q||0)); x=setV(x,C.unit+r,num(pd.G)); }
+          else { miss.add(cur.hin); const mp=manPD(cur.hin), put=(c,v)=>{ x=setCell(x,c+r,v); };
+            Object.entries(C.map).forEach(([c,src])=>{ if(c===C.cp) return; const n=src.endsWith("#"), v=mp[src.replace("#","")]; put(c,n?(+v||0):(v===""||v==null?"":num(v))); });
+            put(C.cp,(mp.J||"")+(mp.J&&cur.ship?"　":"")+(cur.ship?`【${cur.ship}】`:"")); put(C.waku,mp.H?(cur.q||0)/mp.H:0); put(C.diff,-(cur.q||0)); put(C.unit,num(mp.G)); } }
+        tt[sh]=t/1000; x=setV(x,C.tot+o.row,tt[sh]); }
+      const q=+getV(x,"Q"+o.row)||0, aj=+getV(x,"AJ"+o.row)||0, sum=tt.d+tt.n; all+=sum;
+      if(sum) x=setV(x,"R"+o.row,q/sum); if(tt.n) x=setV(x,"AK"+o.row,aj/tt.n); x=setV(x,"AL"+(o.row+9),sum); }
+    x=setV(x,"AI65",all); X[p]=x; }
+  if(STY&&STY.xfs.length>n0) z.file("xl/styles.xml",stx.replace(cx[0],`<cellXfs count="${STY.xfs.length}">${STY.xfs.join("")}</cellXfs>`)); STY=null;
+  return {miss:[...miss]}; }
+// 新しい週のシート：日付が6日分あるシートをひな形にコピーして、品番・個数・実績を空にし、日付を入れる
+async function addSheet(z,ctx,name,days){ const tpl=ctx.tpl; let x=await z.file(tpl).async("string");
+  for(let r=4;r<64;r++) ["C","H","I","Q","V","AA","AB","AJ"].forEach(c=>{ x=setCell(x,c+r,null); });
+  BLK.forEach((r,i)=>{ const d=days[i]; x=setCell(x,"B"+r,d?md(d):null); x=setCell(x,"U"+r,d?md(d):null); });
+  x=x.replace(/\stabSelected="1"/g,"");
+  ctx.n++; const fn=`xl/worksheets/sheet${ctx.n}.xml`, rid="rIdZk"+ctx.n; z.file(fn,x);
+  const tr=z.file(tpl.replace("worksheets/","worksheets/_rels/")+".rels"); if(tr) z.file(fn.replace("worksheets/","worksheets/_rels/")+".rels",await tr.async("string"));
+  ctx.ct=ctx.ct.replace("</Types>",`<Override PartName="/${fn}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+  ctx.rels=ctx.rels.replace("</Relationships>",`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${ctx.n}.xml"/></Relationships>`);
+  ctx.sid++; ctx.wbx=ctx.wbx.replace("</sheets>",`<sheet name="${xe(name)}" sheetId="${ctx.sid}" r:id="${rid}"/></sheets>`); return {path:fn,xml:x}; }
+$("bOut").onclick=async()=>{ const msg=$("msg"); try{
+  const z=await JSZip.loadAsync(S.plan); const ctx={wbx:await z.file("xl/workbook.xml").async("string"), rels:await z.file("xl/_rels/workbook.xml.rels").async("string"), ct:await z.file("[Content_Types].xml").async("string")};
+  const rid={}; [...ctx.rels.matchAll(/<Relationship\b[^>]*>/g)].forEach(t=>{ const id=/Id="([^"]+)"/.exec(t[0]), tg=/Target="([^"]+)"/.exec(t[0]); if(id&&tg) rid[id[1]]=tg[1].replace(/^\/?xl\//,""); });
+  const path={}; [...ctx.wbx.matchAll(/<sheet\b[^>]*>/g)].forEach(t=>{ const nm=/name="([^"]+)"/.exec(t[0]), id=/r:id="([^"]+)"/.exec(t[0]); if(nm&&id) path[nm[1].replace(/&amp;/g,"&")]="xl/"+rid[id[1]]; });
+  ctx.n=Math.max(...Object.keys(z.files).map(f=>+(/worksheets\/sheet(\d+)\.xml$/.exec(f)||[0,0])[1])); ctx.sid=Math.max(...[...ctx.wbx.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1]));
+  const full=S.weeks.filter(w=>!w.virtual&&w.days.length>=6).pop()||S.weeks.find(w=>!w.virtual); ctx.tpl=path[full.sheet];
+  const X={}, done=[], skip=[], used={}, made=[], FIN={}; let nDel=0; Object.values(S.days).forEach(o=>["d","n"].forEach(sh=>o[sh].forEach((x,i)=>{ if(x) used[o.sheet+"|"+(o.row+i)+"|"+sh]=1; })));
+  const G={}; S.add.filter(a=>!a.out&&!a.draft).forEach(a=>{ const key=a.k+"|"+a.date+"|"+a.sh; (G[key]=G[key]||[]).push(a); });
+  for(const L of Object.values(G).sort((p,q)=>p[0].date.localeCompare(q[0].date))){ const a=L[0], o=S.days[a.date]; if(!o){ skip.push(...L); continue; }
+    let p=path[o.sheet]; if(!p&&o.virtual){ const w=S.weeks.find(w=>w.sheet===o.sheet); const mon=addD(w.days[0],-["月","火","水","木","金","土"].indexOf(wd(w.days[0]))); const days=[0,1,2,3,4,5].map(i=>addD(mon,i)); const ns=await addSheet(z,ctx,o.sheet,days); path[o.sheet]=p=ns.path; X[p]=ns.xml; made.push(o.sheet); }
+    if(!p){ skip.push(...L); continue; } if(X[p]==null) X[p]=await z.file(p).async("string");
+    const exRow=o[a.sh].find(x=>x&&x.k===a.k), addQ=L.reduce((s,x)=>s+x.q,0), rewrite=L.filter(x=>x.rewrite);
+    let r=-1, q=addQ; if(exRow){ r=exRow.row; q=Math.max(0,exRow.q-rewrite.reduce((s,x)=>s+(x.prevQ||0),0))+addQ; }
+    else for(let i=0;i<ROWS;i++){ const kk=o.sheet+"|"+(o.row+i)+"|"+a.sh; if(!used[kk]){ used[kk]=1; r=o.row+i; break; } }
+    if(r<0){ skip.push(...L); continue; }
+    const fk=o.sheet+"|"+r+"|"+a.sh;
+    if(exRow&&L.some(x=>x.del)){ X[p]=setCell(X[p],COL[a.sh].hin+r,null); X[p]=setCell(X[p],COL[a.sh].q+r,null); FIN[fk]=null; nDel++; done.push(...L); continue; }
+    X[p]=setCell(X[p],COL[a.sh].hin+r,a.hin); X[p]=setCell(X[p],COL[a.sh].q+r,q);
+    const sd=[...new Set(L.flatMap(x=>x.src||[]).concat(exRow?S.add.filter(x=>x.out&&x.k===a.k&&x.date===a.date&&x.sh===a.sh).flatMap(x=>x.src||[]):[]))].sort();
+    FIN[fk]={hin:a.hin,q,ship:sd.length?sd.map(md).join("・")+" 出荷":""}; done.push(...L); }
+  const pd=await fillPartInfo(z,X,path,FIN,made);
+  Object.entries(X).forEach(([p,x])=>z.file(p,x));
+  // 計算の順番の記録は消して、開いたときに計算しなおす
+  if(z.file("xl/calcChain.xml")){ z.remove("xl/calcChain.xml"); ctx.rels=ctx.rels.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/,""); ctx.ct=ctx.ct.replace(/<Override PartName="\/xl\/calcChain.xml"[^>]*\/>/,""); }
+  ctx.wbx=/<calcPr[^>]*\/>/.test(ctx.wbx)?ctx.wbx.replace(/<calcPr([^>]*?)\s*\/>/,(m,a)=>`<calcPr${a.replace(/\sfullCalcOnLoad="[^"]*"/,"")} fullCalcOnLoad="1"/>`):ctx.wbx.replace("</workbook>",'<calcPr fullCalcOnLoad="1"/></workbook>');
+  z.file("xl/workbook.xml",ctx.wbx); z.file("xl/_rels/workbook.xml.rels",ctx.rels); z.file("[Content_Types].xml",ctx.ct);
+  const out=await z.generateAsync({type:"uint8array",compression:"DEFLATE"}), blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const fn=S.planName.replace(/(_計画入り)?\.xlsx?$/i,"")+"_計画入り.xlsx", u=URL.createObjectURL(blob), lk=document.createElement("a"); lk.href=u; lk.download=fn; document.body.appendChild(lk); lk.click(); setTimeout(()=>{ URL.revokeObjectURL(u); lk.remove(); },2000);
+  done.forEach(a=>{ a.out=true; a.prevQ=a.q; delete a.rewrite; }); S.add=S.add.filter(a=>!a.del); save(); const wk=S.wk; readPlan(out,fn); planKeep(out,fn); S.wk=wk; refresh();
+  msg.style.display="block"; msg.style.background=skip.length?"#fff3e0":"#e8f5e9"; msg.innerHTML=`「${esc(fn)}」をダウンロードしました。${done.length-nDel} 件を書き込みました。${nDel?`${nDel} 行を消しました。`:""}<br>品名・棚・駒数・枠数・温度・材質・添加材・モールド圧・単重・計画 t 数も、部品別データの内容で入れました（式はそのまま）。${pd.miss.length?`<br>⚠ 部品別データにない品番 ${pd.miss.length} 件（${pd.miss.map(esc).join("・")}）は、造型マスターに入れた内容（品名・温度・材質・添加材など）をそのまま入れました（その行は式ではなく値です）。部品別データにも足してください`:""}${made.length?`<br>新しいシートを作りました：${made.map(esc).join("・")}`:""}${skip.length?`<br>⚠ 書き込めなかった ${skip.length} 件：${skip.map(a=>esc(a.hin)+" "+md(a.date)).join("・")}（10行がいっぱい）`:""}`;
+ }catch(e){ console.error(e); msg.style.display="block"; msg.style.background="#ffebee"; msg.textContent="書き込めませんでした："+(e.message||e); } };
+// ---- 読み込み・表示 ----
+function renderFiles(){ $("fileList").innerHTML=`<span class="f" style="border-color:#00838f">📋 注文・内示：管理者の「注文」画面のデータ（${FEED?FEED.rows.length:0} 行）</span> `+S.files.map((f,i)=>`<span class="f">🟨 ${esc(f)}<button class="fx" data-fdel="${i}" title="このファイルを外す">✕</button></span>`).join(" ")+(S.planName?` <span class="f" style="border-color:#2e7d32">📗 ${esc(S.planName)}<button class="fx" data-fdel="plan" title="このファイルを外す">✕</button></span>`:""); }
+$("fileList").addEventListener("click",e=>{ const b=e.target.closest("[data-fdel]"); if(!b) return; const v=b.dataset.fdel;
+  if(v==="plan"){ if(!confirm(`「${S.planName}」を外しますか？\n③の週の表示が消えます（ここで入れた計画は覚えたままです）。`)) return; S.plan=null; S.planName=""; S.days={}; S.weeks=[]; S.xl=[]; S.wk=""; try{ localStorage.removeItem("zkplan:planBin"); }catch(e){} refresh(); return; }
+  const i=+v, nm=S.files[i]; if(!confirm(`「${nm}」を外しますか？\nこのファイルの黄色（計画ずみ）は計算に使わなくなります。`)) return;
+  S.p26f=(S.p26f||[]).filter(x=>x.name!==nm); p26Raw(); zpSaveLater(); refresh(); });
+function refresh(){ buildM(); buildRate(); buildDem(); buildInv(); S.xl.forEach(x=>x.k=N(toZ(x.hin))); addVirtualWeeks(); renderAll(); }
+function renderAll(){ computeCov(); renderFiles(); renderChg(); renderDem(); renderWeek(); renderShort(); }
+$("bOrd").onclick=()=>$("fOrd").click(); $("bPlan").onclick=()=>$("fPlan").click();
+// 注文・内示は管理者の「注文」画面で読み込んだものを使う。ここで読むのは「2026造型生産計画で計画ずみ（黄色）」の内示だけ
+$("fOrd").onchange=async()=>{ let ng=[]; for(const f of $("fOrd").files){ const r=readOrders(new Uint8Array(await f.arrayBuffer()),f.name); if(!r.p26||!r.p26.length){ ng.push(f.name); continue; }
+    S.p26f=(S.p26f||[]).filter(x=>x.name!==f.name).concat([{name:f.name,items:r.p26}]); } $("fOrd").value=""; if(ng.length) alert(`黄色（計画ずみ）の品番が見つかりませんでした：\n${ng.join("\n")}\n\n「日別明細」シートで品番が黄色の行を読みます。注文・内示の数は「注文」の画面で読み込んでください。`); p26Raw(); zpSaveLater(); refresh(); };
+function p26Raw(){ S.raw=S.raw.filter(f=>!f.p26f); S.files=S.files.filter(n=>!(S.p26f||[]).some(x=>x.name===n)&&!S.raw.some(f=>f.p26f&&f.name===n)); (S.p26f||[]).forEach(x=>{ const rows=[]; rows.cover={内示:new Set(),確定:new Set()}; rows.p26=x.items; S.raw.push({name:x.name,rows,p26f:1}); S.files.push(x.name); }); }
+$("fPlan").onchange=async()=>{ const f=$("fPlan").files[0]; if(!f) return; const u8=new Uint8Array(await f.arrayBuffer()); readPlan(u8,f.name); planKeep(u8,f.name); S.wk=""; $("fPlan").value=""; refresh(); };
+// 造型生産計画の Excel は、この端末に覚えておく（次に開いたとき読み込みなおさなくてよい）
+function planKeep(u8,name){ try{ let b=""; for(let i=0;i<u8.length;i+=0x8000) b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); localStorage.setItem("zkplan:planBin",JSON.stringify({name,b:btoa(b),at:Date.now()})); }catch(e){} }
+$("bReset").onclick=()=>{ if(!confirm("ここで入れた計画・下書きを全部消しますか？（ほかの端末からも消えます。Excel に書き込みずみの計画は Excel に残ります）")) return; S.add=[]; save(); refresh(); };
+const RULES=["rDef","rMin","lotNG","wipDays","cap","capLo","lead","grp","p26cut"];
+RULES.forEach(id=>$(id).addEventListener("change",()=>{ S.add.forEach(a=>{ if(!a.out&&a.need) a.q=qOf(a); }); zpSaveLater(); refresh(); }));
+const rulesGet=()=>Object.fromEntries(RULES.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])), rulesSet=o=>Object.entries(o||{}).forEach(([id,v])=>{ const e=$(id); if(!e) return; if(e.type==="checkbox") e.checked=!!v; else e.value=v; });
+// ---- 保存（管理者のデータ：ほかの端末でも同じ計画） ----
+let ZT=0, ZBUSY=false, ZREADY=false; const PAR=(()=>{ try{ return window.parent&&window.parent!==window&&window.parent.zpFeed?window.parent:null; }catch(e){ return null; } })();
+function zpState(){ return {v:1,add:S.add,cal:S.cal,mman:MMAN,p26f:S.p26f||[],rules:rulesGet()}; }
+function zpSaveLater(){ LS.set("rules",rulesGet()); if(!PAR||!ZREADY) return; clearTimeout(ZT); $("zpSt").textContent="保存を待っています…"; ZT=setTimeout(zpSaveNow,1500); }
+async function zpSaveNow(){ if(ZBUSY){ ZT=setTimeout(zpSaveNow,1500); return; } ZBUSY=true; try{ await PAR.zpStateSave(zpState()); const d=new Date(); $("zpSt").textContent=`保存しました ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; }catch(e){ $("zpSt").textContent="⚠ 保存できませんでした（もう一度変えると保存しなおします）"; } finally{ ZBUSY=false; } }
+// ---- 読み込み（注文・在庫・造型ずみ・不良率・マスターを管理者画面から） ----
+let FEED=null; const FIXMAP={FP190279FKK01:"FP19-1203-FKK",FP190280FKK01:"FP19-1204-FKK"};   // 注文の品番 → 造型の品番（はじめから入れておく）
+async function zpStart(force){ const ld=$("zpLoad"); ld.hidden=false; ld.textContent="読み込んでいます…";
+  if(!PAR){ ld.innerHTML="⚠ 管理者画面の「造型計画」から開いてください（注文・在庫のデータを管理者画面から読みます）"; return; }
+  try{ if(!ZREADY){ const st=await PAR.zpStateLoad().catch(()=>null); if(st){ S.add=st.add||[]; S.cal=st.cal||{}; MMAN=st.mman||{}; S.p26f=st.p26f||[]; rulesSet(st.rules); LS.set("add",S.add); LS.set("cal",S.cal); LS.set("mman",MMAN); }
+      else { S.p26f=LS.get("p26f",[]); rulesSet(LS.get("rules",{})); }
+      Object.entries(FIXMAP).forEach(([raw,hin])=>{ if(!MMAN[raw]) MMAN[raw]={hin,auto:1}; }); }
+    FEED=await PAR.zpFeed({wipDays:+$("wipDays").value||14,prog:m=>{ ld.textContent=m; }});
+    TODAY=FEED.at; OLD=addD(TODAY,-7); INV=FEED.INV; MASTER=FEED.MASTER; ALIAS=FEED.ALIAS;
+    const rows=FEED.rows.map(x=>({h:x.h,d:x.d,q:x.q,kind:x.kind,feed:1})); rows.cover={内示:new Set(),確定:new Set(FEED.kd)}; rows.p26=[];
+    S.raw=[{name:"注文",rows,feed:1}]; S.files=[]; p26Raw();
+    if(!S.plan){ try{ const pb=JSON.parse(localStorage.getItem("zkplan:planBin")||"null"); if(pb&&pb.b){ const bs=atob(pb.b), u=new Uint8Array(bs.length); for(let i=0;i<bs.length;i++) u[i]=bs.charCodeAt(i); readPlan(u,pb.name); } }catch(e){} }
+    ZREADY=true; ld.hidden=true; $("zpInfo").textContent=`${md(TODAY)} の時点（注文 ${FEED.nLines} 行・在庫の初期値 ${FEED.base?md(FEED.base):"なし"}）`; refresh(); }
+  catch(e){ ld.innerHTML=`⚠ 読み込めませんでした：${esc(e.message||e)}　<button id="zpRe">もう一度</button>`; $("zpRe").onclick=()=>zpStart(true); console.error(e); } }
+$("bRe").onclick=()=>zpStart(true);
+zpStart();
+
+</script></body></html>
