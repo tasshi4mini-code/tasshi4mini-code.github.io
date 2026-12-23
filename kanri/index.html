@@ -452,7 +452,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v109</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v110</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -2561,9 +2561,9 @@ function odAlloc(lines){ const B=OP.base; lines.forEach(l=>delete l.pg); if(!B){
 // v85：今日の検査指示を、品番ごとに出荷日の早い注文から順に割り当てる（どの注文の画面で入れた指示でも、早い出荷から使う）
 function sjAllocIns(lines){ const d=sjDay(), res=odKeyRes(lines), pool={}; lines.forEach(l=>{ l.sjA=[]; });
   const live=lines.filter(sjLive).sort((a,b)=>a.d.localeCompare(b.d)||((a.st==="内示")-(b.st==="内示"))||a.co.localeCompare(b.co,"ja")||OD_BINO(a.bin)-OD_BINO(b.bin));
-  const need=new Map(live.map(l=>[l,l.pg?Math.max(0,l.pg.need-l.pg.give):l.qty])), byLid={}; live.forEach(l=>byLid[odLid(l)]=l);
+  const need=new Map(live.map(l=>[l,sjAll(l)?0:l.pg?Math.max(0,l.pg.need-l.pg.give):l.qty])), byLid={}; live.forEach(l=>byLid[odLid(l)]=l);
   const give=(l,q)=>{ const n=need.get(l)||0, t=Math.min(n,q.left); if(t<=0) return; l.sjA.push(Object.assign({},q.x,{n:t})); if(!q.x.aod) q.x.aod=l.d; q.left-=t; need.set(l,n-t); };
-  const ins=SJ.L.filter(x=>x.day===d).sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>{ delete x.aod; return {x,left:+x.qty||0,k:res(OD_K(x.hin),x.hin)}; });
+  const ins=SJ.L.filter(x=>x.day===d&&!x.all).sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>{ delete x.aod; return {x,left:+x.qty||0,k:res(OD_K(x.hin),x.hin)}; });
   // v88：①まず、指示を入れた注文（同じ会社・出荷日・便）に入れる ②残りは品番ごとに出荷日の早い注文から
   ins.forEach(q=>{ const id=String(q.x.lid||""), p=id.split("|"); let l=byLid[id];
     if(!l&&p.length>=3) l=live.find(z=>z.co===p[0]&&z.d===p[2]&&(z.bin||"")===(p[4]||"")&&OD_K(z.hin)===q.k);
@@ -2746,17 +2746,22 @@ function sjMinInfo(hin,name,per){ const T=sjCfg().time, MK=h=>OD_K(odMapped(OD.c
 function sjMin(hin,name,per){ return sjMinInfo(hin,name,per).m; }
 // 手入力した時間を覚える（品番・分・その時の1杯の個数）
 async function sjLearn(hin,min,per){ const T=sjCfg().time; T.tbl=(T.tbl||[]).filter(x=>OD_K(x[0])!==OD_K(hin)); T.tbl.push([hin,min,per]); try{ await odCfgSave(); }catch(e){ toastK("時間を覚えられませんでした："+(e.message||e)); } }
-const sjToday=l=>l.sjA||SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l));
+const sjToday=l=>sjAll(l)?SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l)):(l.sjA||SJ.L.filter(x=>x.day===sjDay()&&x.lid===odLid(l)));
 // v105：昨日の指示は「同じ注文（会社・出荷日・便）に出した指示」だけ。ほかの出荷日の注文に出した指示は出さない
 const sjYest=l=>{ const MK=h=>OD_K(odMapped(OD.cfg||{},h)||h), k=MK(l.hin); return SJ.L.filter(x=>{ if(x.day!==kcAdd(sjDay(),-1)||MK(x.hin)!==k) return false;
   const p=String(x.lid||"").split("|"), co=x.co||p[0]||"", od=x.od||p[2]||"", bin=p.length>=5?p[4]:null;
   return co===l.co&&od===l.d&&(bin==null||bin===(l.bin||"")); }); };
 // まだ検査が必要な数（在庫で足りない分）と、今日の指示で足りない数
 // v86：もう出荷が終わったはずの注文（在庫の初期値の日より前・初期値がないときは今日より前）は、検査指示の対象にしない
-const sjLive=l=>l.qty!=null&&!(l.pg&&l.pg.st==="done")&&(OP.base?!!l.pg:l.d>=ymd(new Date()));
-function sjNeed(l){ if(l.qty==null||!sjLive(l)) return null; const g=l.pg; const need=g?Math.max(0,g.need-g.give):l.qty; const ins=sjToday(l).reduce((a,x)=>a+(x.n!=null?x.n:(+x.qty||0)),0); return {need,ins,rest:Math.max(0,need-ins)}; }
-function sjLineHtml(l){ if(l.qty==null||(l.pg&&l.pg.st==="done")) return ""; const n=sjNeed(l); if(!n) return ""; const T=sjToday(l), Y=sjYest(l);
-  let h=T.map(x=>`<span class="sjchip" data-sjx="${esc(x.ref)}" title="今日の検査指示（押すと取り消し）">📋${esc(x.insp)}${SJ_PRI[(x.pri||1)-1]||""} ${(+x.per).toLocaleString()}×${x.cups}${x.n!=null&&x.n<(+x.qty||0)?`<small>（うち ${x.n.toLocaleString()}）</small>`:""}</span>`).join("");
+// v109：数が「全数」の注文も検査指示できる（指示の個数は ALL）
+const sjAll=l=>l.qty==null&&/全数/.test(String(l.qtyText||""))&&!l.skip;
+const sjLive=l=>sjAll(l)?l.d>=ymd(new Date()):(l.qty!=null&&!(l.pg&&l.pg.st==="done")&&(OP.base?!!l.pg:l.d>=ymd(new Date())));
+function sjNeed(l){ if(sjAll(l)){ if(!sjLive(l)) return null; const T=sjToday(l); return {all:true,need:0,ins:0,rest:0,has:T.length>0}; } if(l.qty==null||!sjLive(l)) return null; const g=l.pg; const need=g?Math.max(0,g.need-g.give):l.qty; const ins=sjToday(l).reduce((a,x)=>a+(x.n!=null?x.n:(+x.qty||0)),0); return {need,ins,rest:Math.max(0,need-ins)}; }
+function sjLineHtml(l){ if((l.qty==null&&!sjAll(l))||(l.pg&&l.pg.st==="done")) return ""; const n=sjNeed(l); if(!n) return ""; const T=sjToday(l), Y=sjYest(l);
+  if(n.all){ let h=T.map(x=>`<span class="sjchip" data-sjx="${esc(x.ref)}" title="今日の検査指示（押すと取り消し）">📋${esc(x.insp)}${SJ_PRI[(x.pri||1)-1]||""} ALL</span>`).join("");
+    if(!T.length) h+=`<button class="sjb" data-sj="${esc(odLid(l))}">📋 指示 <b>全数（ALL）</b></button>`+(Y.length?`<button class="sjb y" data-sjre="${esc(odLid(l))}" title="昨日の指示の人・順番で入れる">昨日 ${esc(Y.map(x=>x.insp+(SJ_PRI[(x.pri||1)-1]||"")).join("・"))} → 今日も同じ人に</button>`:"");
+    return h?`<div class="sjrow">${h}</div>`:""; }
+  let h=T.map(x=>`<span class="sjchip" data-sjx="${esc(x.ref)}" title="今日の検査指示（押すと取り消し）">📋${esc(x.insp)}${SJ_PRI[(x.pri||1)-1]||""} ${x.all?"ALL":(+x.per).toLocaleString()+"×"+x.cups}${x.n!=null&&x.n<(+x.qty||0)?`<small>（うち ${x.n.toLocaleString()}）</small>`:""}</span>`).join("");
   if(n.need>0&&n.rest>0){ h+=`<button class="sjb" data-sj="${esc(odLid(l))}">📋 指示 <b>あと ${n.rest.toLocaleString()} 個</b></button>`;
     if(Y.length&&!T.length) h+=`<button class="sjb y" data-sjre="${esc(odLid(l))}" title="昨日の指示の人・順番で入れる">昨日 ${esc(Y.map(x=>x.insp+(SJ_PRI[(x.pri||1)-1]||"")).join("・"))} の残り → 今日も同じ人に</button>`; }
   else if(n.need>0) h+=`<span class="sjok">📋 指示ずみ</span>`;
@@ -2766,7 +2771,7 @@ const sjInspMin=nm=>SJ.L.filter(x=>x.day===sjDay()&&x.insp===nm).reduce((a,x)=>a
 const sjH=m=>(Math.round(m/6)/10)+"h";
 function sjPanel(){ const d=sjDay(), T=SJ.L.filter(x=>x.day===d), ins=sjCfg().insp; const by={}; T.forEach(x=>(by[x.insp]=by[x.insp]||[]).push(x));
   const rows=[...new Set([...ins,...Object.keys(by)])].map(n=>{ const L=(by[n]||[]).sort((a,b)=>(a.pri||0)-(b.pri||0)), mins=L.reduce((a,x)=>a+(x.min?x.min*x.cups:0),0);
-    return `<div class="sjp" data-sjrow="${esc(n)}"><b>${esc(n)}</b> <span class="sjh ${mins>8*60?"over":""}">${mins?(Math.round(mins/6)/10)+" h":"－"}</span> ${L.map(x=>`<span class="sjchip" draggable="true" data-sjx="${esc(x.ref)}" title="押す：順番・担当・取り消し／ドラッグ：並べかえ・ほかの人へ">${SJ_PRI[(x.pri||1)-1]||""}${esc(x.hin)} ${(+x.per).toLocaleString()}×${x.cups}</span>`).join("")||'<span class="subt">まだありません</span>'}</div>`; }).join("");
+    return `<div class="sjp" data-sjrow="${esc(n)}"><b>${esc(n)}</b> <span class="sjh ${mins>8*60?"over":""}">${mins?(Math.round(mins/6)/10)+" h":"－"}</span> ${L.map(x=>`<span class="sjchip" draggable="true" data-sjx="${esc(x.ref)}" title="押す：順番・担当・取り消し／ドラッグ：並べかえ・ほかの人へ">${SJ_PRI[(x.pri||1)-1]||""}${esc(x.hin)} ${x.all?"ALL":(+x.per).toLocaleString()+"×"+x.cups}</span>`).join("")||'<span class="subt">まだありません</span>'}</div>`; }).join("");
   const need=(OD.data?OD.data.lines:[]).filter(l=>{ const n=l.qty!=null&&!(l.pg&&l.pg.st==="done")&&sjNeed(l); return n&&n.rest>0&&n.need>0; }).sort((a,b)=>a.d.localeCompare(b.d));
   const side=sjWide(), fold=!side&&LS.get("kanri:sjFold",sjMob()), sum=[...new Set([...ins,...Object.keys(by)])].map(n=>{ const m=sjInspMin(n); return `<span class="sjsm ${m>480?"over":""}" data-sjrow="${esc(n)}">${esc(n)} <b>${m?sjH(m):"－"}</b></span>`; }).join("");
   return `<div class="kcsec sjpanel${fold?" fold":""}${side?" side":""}"><h3>${side?"":`<button class="sjfold" data-sjfold="1" title="たたむ／ひらく">${fold?"▼":"▲"}</button>`}<span class="sjtt">📋 今日（${odMD(d)}）の検査指示</span><span class="sjtt2">📋 今日の指示</span> <span class="subt">朝5時で次の日にかわります</span>
@@ -2788,7 +2793,7 @@ const sjMob=()=>matchMedia("(max-width:820px)").matches;
 const sjWide=()=>matchMedia("(min-width:1300px)").matches;
 // 札のメニュー：順番・担当・取り消し
 function sjChipMenu(ref){ const x=SJ.L.find(y=>y.ref===ref); if(!x) return; const C=sjCfg(), L=SJ.L.filter(y=>y.day===x.day&&y.insp===x.insp).sort((a,b)=>(a.pri||0)-(b.pri||0)||a.at-b.at), i=L.indexOf(x);
-  odDlg(`<h3 style="margin:0 0 6px">📋 ${esc(x.insp)} ${SJ_PRI[(x.pri||1)-1]||""}　${esc(x.hin)} ${(+x.per).toLocaleString()}×${x.cups}</h3><div class="subt">出荷 ${x.od?odMD(x.od):""}　${esc(x.co||"")}</div>
+  odDlg(`<h3 style="margin:0 0 6px">📋 ${esc(x.insp)} ${SJ_PRI[(x.pri||1)-1]||""}　${esc(x.hin)} ${x.all?"ALL":(+x.per).toLocaleString()+"×"+x.cups}</h3><div class="subt">出荷 ${x.od?odMD(x.od):""}　${esc(x.co||"")}</div>
     <div class="sjf"><b>順番</b> <button data-sjmv="${esc(ref)}" data-d="-1" ${i<=0?"disabled":""}>⬆ 上へ（先に）</button><button data-sjmv="${esc(ref)}" data-d="1" ${i>=L.length-1?"disabled":""}>⬇ 下へ（後に）</button></div>
     <div class="sjf"><b>担当を変える</b> ${C.insp.filter(n=>n!==x.insp).map(n=>`<button class="sji" data-sjto="${esc(ref)}" data-n="${esc(n)}">${esc(n)}<small>${sjH(sjInspMin(n))}</small></button>`).join("")}</div>
     <div class="oddbt sticky"><button data-sjdel="${esc(ref)}" style="color:#c62828">🗑 取り消す</button><span style="flex:1"></span><button data-odx="1">とじる</button></div>`); }
@@ -2938,36 +2943,42 @@ function sjRowsGet(){ return [...document.querySelectorAll("#sjRows .sjrw")].map
 async function sjDlg(lid,re){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l) return; const n=sjNeed(l), C=sjCfg(), Y=re?sjYest(l)[0]:null;
   if(!sjPerOf(l.hin)&&!sjNoteSplit(l).length&&!SJA.S){ odDlg(`<div class="mrwait">入り数を過去の検査実績から探しています…</div>`); try{ await sjActLoad(); }catch(e){} }
   const PI=sjPerInfo(l.hin);
-  const rows=sjSplit(l,n.rest,Y), insp=Y?Y.insp:(LS.get("kanri:sjLast","")||C.insp[0]), fromNote=!Y&&sjNoteSplit(l).length;
+  const rows=n.all?[["ALL",1]]:sjSplit(l,n.rest,Y), insp=Y?Y.insp:(LS.get("kanri:sjLast","")||C.insp[0]), fromNote=!n.all&&!Y&&sjNoteSplit(l).length;
   const nextPri=nm=>SJ.L.filter(x=>x.day===sjDay()&&x.insp===nm).reduce((a,x)=>Math.max(a,x.pri||0),0)+1;
-  odDlg(`<h3 style="margin:0 0 6px">📋 検査指示（${odMD(sjDay())}）</h3><div style="font-size:16px"><b>${esc(l.co)}</b>　出荷 ${odMD(l.d)}　<b>${esc(l.hin)}</b> ${esc(l.name||"")}　注文 ${esc(odQ(l.qty))}${odNote(l)?` <span class="subt">（${esc(odNote(l))}）</span>`:""}　→ 検査が必要 <b>${n.need.toLocaleString()} 個</b>${n.ins?`（今日の指示ずみ ${n.ins.toLocaleString()}）`:""}</div>
+  odDlg(`<h3 style="margin:0 0 6px">📋 検査指示（${odMD(sjDay())}）</h3><div style="font-size:16px"><b>${esc(l.co)}</b>　出荷 ${odMD(l.d)}　<b>${esc(l.hin)}</b> ${esc(l.name||"")}　注文 ${esc(n.all?"全数":odQ(l.qty))}${odNote(l)?` <span class="subt">（${esc(odNote(l))}）</span>`:""}　→ ${n.all?`<b>全数</b>（指示の個数は <b>ALL</b>）`:`検査が必要 <b>${n.need.toLocaleString()} 個</b>${n.ins?`（今日の指示ずみ ${n.ins.toLocaleString()}）`:""}`}</div>
     <div class="sjf"><b>検査員</b> <span id="sjIns">${C.insp.map((x,i)=>{ const m=sjInspMin(x); return `<button class="sji ${x===insp?"on":""}" data-sjins="${esc(x)}" title="キー ${i+1}">${esc(x)}<small class="${m>480?"over":""}">${m?sjH(m):"0h"}</small></button>`; }).join("")}</span></div>
     <div class="sjcum" id="sjCum"></div>
     <div class="sjf"><b>優先</b> <select id="sjPri">${Array.from({length:10},(_,i)=>`<option value="${i+1}">${SJ_PRI[i]}</option>`).join("")}</select>
-      　<b>入り数</b> <span id="sjRows">${rows.map(r=>sjRowHtml(r[0],r[1])).join("")}</span> <button id="sjAdd" class="sjadd">＋ 入り数のちがう杯</button> ＝ <b id="sjQty"></b>${fromNote?` <span class="subt" style="color:#2e7d32">✔ 注文表の入り数から</span>`:""}</div>
-    <div class="sjperi">${fromNote||Y?"":PI.src==="pack"?"✔ 入り数：入り数マスターから":PI.src==="learn"?"✔ 入り数：前に入れた入り数":PI.src==="def"?"✔ 入り数：決まっている入り数":PI.src==="jisseki"?`✔ 入り数：過去の検査実績から（${PI.all}回のうち ${PI.c}回が ${PI.n}個）`:`<b class="ask">❓ この品番の入り数がわかりません（入り数マスターにも、過去の検査実績にもありません）。1杯の個数を入れてください → 次から覚えます</b>`}</div>
-    <div class="sjf"><b>時間/1杯</b> <input id="sjMin" inputmode="decimal" value="" style="width:70px"> 分 <span class="subt" id="sjMinP"></span> <span id="sjTot" class="subt"></span>　<label class="odchk"><input type="checkbox" id="sjHai"> 廃棄</label></div>
+      　${n.all?`<b>個数</b> <b style="font-size:18px">ALL</b>（全数） <span id="sjRows" hidden></span><b id="sjQty" hidden></b>`:`<b>入り数</b> <span id="sjRows">${rows.map(r=>sjRowHtml(r[0],r[1])).join("")}</span> <button id="sjAdd" class="sjadd">＋ 入り数のちがう杯</button> ＝ <b id="sjQty"></b>`}${fromNote?` <span class="subt" style="color:#2e7d32">✔ 注文表の入り数から</span>`:""}</div>
+    <div class="sjperi">${fromNote||Y||n.all?"":PI.src==="pack"?"✔ 入り数：入り数マスターから":PI.src==="learn"?"✔ 入り数：前に入れた入り数":PI.src==="def"?"✔ 入り数：決まっている入り数":PI.src==="jisseki"?`✔ 入り数：過去の検査実績から（${PI.all}回のうち ${PI.c}回が ${PI.n}個）`:`<b class="ask">❓ この品番の入り数がわかりません（入り数マスターにも、過去の検査実績にもありません）。1杯の個数を入れてください → 次から覚えます</b>`}</div>
+    <div class="sjf"><b>${n.all?"時間":"時間/1杯"}</b> <input id="sjMin" inputmode="decimal" value="" style="width:70px"> 分 <span class="subt" id="sjMinP"></span> <span id="sjTot" class="subt"></span>　<label class="odchk"><input type="checkbox" id="sjHai"> 廃棄</label></div>
     <div class="sjf" id="sjAct" style="margin-top:-4px"></div>
     <div class="oddbt sticky"><span class="subt kbh">Enter：指示に入れる　Esc：やめる　1〜${C.insp.length}：検査員</span><button data-odx="1">やめる</button><button class="pri" data-sjsave="${esc(lid)}">指示に入れる</button></div>`);
-  const p0=()=>(sjRowsGet()[0]||[0])[0];
-  const upd=()=>{ const R=sjRowsGet(), p=p0(), q=R.reduce((a,x)=>a+x[0]*x[1],0), m=parseFloat($("sjMin").value); $("sjQty").textContent=q.toLocaleString()+" 個"+(q<n.rest?`（あと ${(n.rest-q).toLocaleString()}）`:"");
+  const p0=()=>n.all?0:(sjRowsGet()[0]||[0])[0];
+  const upd=()=>{ if(n.all){ const m=parseFloat($("sjMin").value)||0, nm=(document.querySelector("#sjIns .sji.on")||{}).dataset?.sjins; if(nm&&$("sjCum")){ const b0=sjInspMin(nm), t=b0+m, o=t>480; $("sjCum").className="sjcum"+(o?" over":""); $("sjCum").innerHTML=`⏱ <b>${esc(nm)}</b> の累計：今日の指示 ${Math.round(b0)}分 ＋ この指示 ${m?Math.round(m)+"分":"（時間なし）"} ＝ <b>${Math.round(t)}分（${sjH(t)}）</b>　${o?`<b>8時間を ${Math.round(t-480)}分 こえます</b>`:`8時間まで あと ${Math.round(480-t)}分`}`; } $("sjTot").textContent=""; return; }
+    const R=sjRowsGet(), p=p0(), q=R.reduce((a,x)=>a+x[0]*x[1],0), m=parseFloat($("sjMin").value); $("sjQty").textContent=q.toLocaleString()+" 個"+(q<n.rest?`（あと ${(n.rest-q).toLocaleString()}）`:"");
     $("sjMinP").textContent=p?`（${p}個の1杯）`:""; if($("sjAct")) $("sjAct").innerHTML=p?sjActHtml(l.hin,p):""; const tot=m&&p?R.reduce((a,x)=>a+m*x[0]/p*x[1],0):0; const mi=sjMinInfo(l.hin,sjNm(l.hin,l.name),p), hand=m&&m!==mi.m;
     $("sjTot").innerHTML=(tot?`合計 ${Math.round(tot)} 分　`:"")+(hand?`<b style="color:#1565c0">✍ 手入力→覚えます</b>`:mi.src==="tbl"?`<span style="color:#2e7d32">✔ 覚えた時間${mi.p0&&mi.p0!==p?`（${mi.p0}個で${(sjCfg().time.tbl.find(x=>OD_K(x[0])===OD_K(l.hin))||[])[1]}分から換算）`:""}</span>`:mi.src?`（${mi.src==="H"?"ハブ":"リング"}の目安・直すと覚えます）`:`<b style="color:#c62828">時間なし→入れると覚えます</b>`);
     const nm=(document.querySelector("#sjIns .sji.on")||{}).dataset?.sjins; if(nm&&$("sjCum")){ const b0=sjInspMin(nm), t=b0+tot, o=t>480;
       $("sjCum").className="sjcum"+(o?" over":""); $("sjCum").innerHTML=`⏱ <b>${esc(nm)}</b> の累計：今日の指示 ${Math.round(b0)}分 ＋ この指示 ${tot?Math.round(tot)+"分":"（時間なし）"} ＝ <b>${Math.round(t)}分（${sjH(t)}）</b>　${o?`<b>8時間を ${Math.round(t-480)}分 こえます</b>`:`8時間まで あと ${Math.round(480-t)}分`}`; }  };
-  const setMin=()=>{ const m=sjMin(l.hin,sjNm(l.hin,l.name),p0()); $("sjMin").value=m==null?"":m; upd(); };
+  const setMin=()=>{ if(n.all){ $("sjMin").value=Y&&Y.min?Y.min:""; upd(); return; } const m=sjMin(l.hin,sjNm(l.hin,l.name),p0()); $("sjMin").value=m==null?"":m; upd(); };
   const setIns=nm=>{ document.querySelectorAll("#sjIns .sji").forEach(b=>b.classList.toggle("on",b.dataset.sjins===nm)); $("sjPri").value=String(Math.min(10,Y&&Y.insp===nm?Y.pri:nextPri(nm))); if($("sjCum")) upd(); };
   setIns(insp); setMin();
-  const unk=!PI.n&&!fromNote&&!Y; let at=null;
+  const unk=!n.all&&!PI.n&&!fromNote&&!Y; let at=null;
   $("sjRows").oninput=e=>{ const first=e.target.closest(".sjrw")===document.querySelector("#sjRows .sjrw"); if(first&&e.target.classList.contains("sjP")){
       if(unk&&document.querySelectorAll("#sjRows .sjrw").length<=2){ clearTimeout(at); at=setTimeout(()=>{ const p=+String(e.target.value).replace(/[^\d]/g,""); if(!p||!n.rest) return; const f=Math.floor(n.rest/p), m=n.rest%p, o=[]; if(f) o.push([p,f]); if(m) o.push([m,1]); $("sjRows").innerHTML=o.map(r=>sjRowHtml(r[0],r[1])).join(""); const i0=document.querySelector("#sjRows .sjP"); if(i0){ i0.focus(); i0.setSelectionRange(99,99); } setMin(); },600); }
       setMin(); } else upd(); };
   $("sjRows").onchange=e=>{ if(e.target.classList.contains("sjC")) upd(); };
   $("sjRows").onclick=e=>{ if(e.target.closest("[data-sjrm]")&&document.querySelectorAll("#sjRows .sjrw").length>1){ e.target.closest(".sjrw").remove(); setMin(); } };
-  $("sjAdd").onclick=()=>{ const R=sjRowsGet(), q=R.reduce((a,x)=>a+x[0]*x[1],0), r=Math.max(0,n.rest-q); $("sjRows").insertAdjacentHTML("beforeend",sjRowHtml(r||"",1)); upd(); };
+  if($("sjAdd")) $("sjAdd").onclick=()=>{ const R=sjRowsGet(), q=R.reduce((a,x)=>a+x[0]*x[1],0), r=Math.max(0,n.rest-q); $("sjRows").insertAdjacentHTML("beforeend",sjRowHtml(r||"",1)); upd(); };
   $("sjMin").oninput=upd; $("sjAct").onclick=e=>{ const b=e.target.closest("[data-sjuse]"); if(b){ $("sjMin").value=b.dataset.sjuse; upd(); } };
   if(!SJA.S||Date.now()-SJA.at>600000) sjActLoad().then(()=>{ if($("sjAct")) upd(); }).catch(()=>{}); $("sjIns").onclick=e=>{ const b=e.target.closest("[data-sjins]"); if(b) setIns(b.dataset.sjins); }; }
-async function sjSave(lid){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l) return; const insp=(document.querySelector("#sjIns .sji.on")||{}).dataset?.sjins; const R=sjRowsGet(), min=parseFloat($("sjMin").value)||null;
+async function sjSave(lid){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l) return; const insp=(document.querySelector("#sjIns .sji.on")||{}).dataset?.sjins; const min=parseFloat($("sjMin").value)||null;
+  if(sjAll(l)){ if(!insp){ toastK("検査員を選んでください"); return; } LS.set("kanri:sjLast",insp); const day=sjDay(), at=Date.now(), pri=+$("sjPri").value, hai=$("sjHai").checked;
+    const raw={day,insp,pri,hin:l.hin,name:sjNm(l.hin,l.name),per:"ALL",cups:1,qty:0,all:true,min,haiki:hai,co:l.co,od:l.d,lid,at,u:at}, ref=`${day}|${insp}|${at}`, rec=Object.assign({ref},raw);
+    SJ.L.push(rec); odDlgClose(); odRender(); toastK(`📋 ${insp} に ${l.hin} 全数（ALL）を指示しました`);
+    try{ await postTo(P.kensa,{ops:[{type:"sj",date:"_shiji",equip:day.slice(0,7),ref,u:at,raw}]}); }catch(e){ SJ.L=SJ.L.filter(x=>x.ref!==ref); odRender(); toastK("保存できませんでした（取り消しました）："+(e.message||e)); } return; }
+  const R=sjRowsGet();
   if(!insp||!R.length){ toastK("検査員・入り数・杯数を入れてください"); return; } LS.set("kanri:sjLast",insp);
   const per0=R[0][0], C=sjCfg(), mi=sjMinInfo(l.hin,sjNm(l.hin,l.name),per0), learn=min&&min!==mi.m; let learnP=false;
   { const pi=sjPerInfo(l.hin); if(pi.src!=="pack"&&!sjNoteSplit(l).length&&pi.n!==per0&&(C.per||{})[OD_K(l.hin)]!==per0&&!(pi.n&&R.length===1&&R[0][1]===1&&per0<pi.n)){ C.per=C.per||{}; C.per[OD_K(l.hin)]=per0; learnP=true; } }
@@ -2976,7 +2987,7 @@ async function sjSave(lid){ const l=OD.data.lines.find(x=>odLid(x)===lid); if(!l
   R.forEach(([per,cups],i)=>{ const at=at0+i, m=min?Math.round(min*per/per0*10)/10:null, raw={day,insp,pri,hin:l.hin,name:sjNm(l.hin,l.name),per,cups,qty:per*cups,min:m,haiki:hai,co:l.co,od:l.d,lid,at,u:at}, ref=`${day}|${insp}|${at}`; recs.push(Object.assign({ref},raw)); ops.push({type:"sj",date:"_shiji",equip:day.slice(0,7),ref,u:at,raw}); });
   SJ.L.push(...recs); odDlgClose(); odRender(); toastK(`📋 ${insp} に ${l.hin} ${R.map(x=>x[0]+"×"+x[1]).join("・")} を指示しました`+(learn?`（時間 ${min}分/${per0}個 を覚えました）`:"")+(learnP?`（入り数 ${per0} を覚えました）`:""));
   try{ await postTo(P.kensa,{ops}); }catch(e){ const rs=new Set(recs.map(x=>x.ref)); SJ.L=SJ.L.filter(x=>!rs.has(x.ref)); odRender(); toastK("保存できませんでした（取り消しました）："+(e.message||e)); } }
-async function sjDel(ref,noAsk){ const x=SJ.L.find(y=>y.ref===ref); if(!x||!noAsk&&!confirm(`${x.insp} の指示「${x.hin} ${x.per}×${x.cups}」を取り消しますか？`)) return; const at=Date.now(), raw=Object.assign({},x,{del:true,u:at}); delete raw.ref;
+async function sjDel(ref,noAsk){ const x=SJ.L.find(y=>y.ref===ref); if(!x||!noAsk&&!confirm(`${x.insp} の指示「${x.hin} ${x.all?"ALL":x.per+"×"+x.cups}」を取り消しますか？`)) return; const at=Date.now(), raw=Object.assign({},x,{del:true,u:at}); delete raw.ref;
   SJ.L=SJ.L.filter(y=>y.ref!==ref); odRender(); try{ await postTo(P.kensa,{ops:[{type:"sj",date:"_shiji",equip:x.day.slice(0,7),ref,u:at,raw}]}); }catch(e){ SJ.L.push(x); odRender(); toastK("取り消せませんでした："+(e.message||e)); } }
 // 指示の設定：検査員・時間/1杯の表・きまり
 function sjCfgDlg(){ const C=sjCfg(), T=C.time; odDlg(`<h3 style="margin:0 0 6px">⚙ 検査指示の設定</h3>
