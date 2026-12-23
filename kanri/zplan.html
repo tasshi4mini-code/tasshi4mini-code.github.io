@@ -164,7 +164,9 @@ function buildDem(){ S.dem={}; const put=x=>{ if(!x.d||x.d<OLD) return; const z=
   S.p26={}; S.raw.forEach(f=>(f.rows.p26||[]).forEach(x=>{ const k=N(toZ(x.h)); S.p26[k+"|"+x.d]=(S.p26[k+"|"+x.d]||0)+x.q; }));
   // 黄色のある内示（0104 など）は「どこまで造型計画に入っているか」だけに使い、数は新しい内示（0111）を正とする
   S.raw.forEach(f=>{ f.planOnly=!!(f.rows.p26&&f.rows.p26.length); });
-  { let au=""; S.raw.forEach(f=>{ if(f.planOnly) return; [...((f.rows.cover||{}).確定||[])].forEach(d=>{ if(d>au) au=d; }); }); S.cutAuto=au; S.cut=$("p26cut").value||au; $("p26auto").textContent=$("p26cut").value?"":au?`（自動：確定のいちばん後 ${md(au)}）`:""; }
+  // 自動：造型生産計画（2027）のいちばん最初の造型日から、出荷の○稼働日前に間に合わない出荷日まで＝2026 で計画ずみ（例：1/6 から造型・3稼働日前 → 1/8 出荷まで）
+  { let au=""; const ds=Object.keys(S.days||{}).filter(d=>!S.days[d].virtual).sort(); if(ds.length){ let d=ds[0], n=Math.max(1,+$("lead").value||1)-1; while(n>0){ d=addD(d,1); if(wd(d)!=="日") n--; } au=d; }
+    S.cutAuto=au; S.cut=$("p26cut").value||au; $("p26auto").textContent=$("p26cut").value?"":au?`（自動：造型生産計画の最初の日 ${md(ds[0])} から ${md(au)} 出荷分まで）`:""; }
   const last={}; S.raw.forEach((f,fi)=>{ if(f.planOnly) return; const cv=f.rows.cover||{}; Object.entries(cv).forEach(([kind,set])=>set.forEach(d=>{ last[kind+"|"+d]=fi; })); });
   S.raw.forEach((f,fi)=>!f.planOnly&&f.rows.forEach(x=>{ const l=last[x.kind+"|"+x.d]; if(l==null||l===fi) put(x); }));
   // 12月の注文で、在庫・検査ずみでは足りない分（管理者の注文画面の計算）
