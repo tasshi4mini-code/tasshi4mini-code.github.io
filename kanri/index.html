@@ -452,7 +452,7 @@ body.phz header,body.phz nav.procs,body.phz .sub,body.phz #home,body.phz #frameB
 </div></div>
 
 <header>
-  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v108</small></h1>
+  <h1>鋳造課 日報<small>管理者</small><small style="font-size:11px;opacity:.6;margin-left:6px;font-weight:normal">v109</small></h1>
   <label>日付 <input type="date" id="date"></label>
   <button class="hb" id="btnToday">今日</button>
   <span class="sp"></span>
@@ -653,7 +653,7 @@ function urlOf(p,mode,eq){ const q=new URLSearchParams(); if(JUMP&&JUMP.k===p.k)
   let s=q.toString(); if(mode==="view") s+=(s?"&":"")+"view"; return p.path+(s?"?"+s:""); }
 function open(k){ if(ONLY) k="od"; st.tab=k; if(!ONLY) save(); renderProcs();
   $("delPage").hidden=true; $("qrPage").hidden=true; $("chkPage").hidden=true; $("monPage").hidden=true; $("bsPage").hidden=true; $("hsPage").hidden=true; $("m4Page").hidden=true; $("hzPage").hidden=true; $("kcPage").hidden=true; $("odPage").hidden=true; $("zpPage").hidden=true;
-  if(k==="zp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("zpPage").hidden=false; const zf=$("zpFrame"); if(!zf.getAttribute("src")) zf.src="zplan.html?v=108"; return; }
+  if(k==="zp"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("zpPage").hidden=false; const zf=$("zpFrame"); if(!zf.getAttribute("src")) zf.src="zplan.html?v=109"; return; }
   if(k==="od"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("odPage").hidden=false; odOpen(); return; }
   if(k==="kc"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("kcPage").hidden=false; kcOpen(); return; }
   if(k==="hz"){ $("sub").hidden=true; $("frameBox").hidden=true; $("home").hidden=true; $("frame").src="about:blank"; $("hzPage").hidden=false; hzOpen(); return; }
@@ -676,7 +676,7 @@ $("eqSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-e]"); i
 $("date").value=st.date;
 $("date").addEventListener("change",()=>{ if(!$("date").value) return; st.date=$("date").value; if(st.tab==="del"){ dl.month=st.date.slice(0,7); loadDel(); return; } if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); });
 $("btnToday").onclick=()=>{ st.date=ymd(new Date()); $("date").value=st.date; if(st.tab==="chk"){ ck.month=st.date.slice(0,7); ck.day=null; ckLoad(); return; } if(st.tab==="mon"){ const m=st.date.slice(0,7); if(MR.mode!=="r"&&m!==MR.mon){ MR.mon=m; mrReady(); } return; } if(st.tab==="home") loadStatus(); else open(st.tab); };
-$("btnReload").onclick=()=>{ if(st.tab==="zp"){ try{ $("zpFrame").contentWindow.zpStart(true); }catch(e){ $("zpFrame").src="zplan.html?v=108&t="+Date.now(); } return; } if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
+$("btnReload").onclick=()=>{ if(st.tab==="zp"){ try{ $("zpFrame").contentWindow.zpStart(true); }catch(e){ $("zpFrame").src="zplan.html?v=109&t="+Date.now(); } return; } if(st.tab==="del"){ loadDel(); return; } if(st.tab==="bs"){ if(window.__bousai) window.__bousai.records($("bsPage")); return; } if(st.tab==="chk"){ ck.cache={}; ckLoad(); return; } if(st.tab==="mon"){ MR.data=null; mrLoad(true); return; } if(st.tab==="home") loadStatus(true); else { try{ $("frame").contentWindow.location.reload(); }catch(e){ open(st.tab); } } };
 
 // ---- 入力状況（各工程のスプレッドシートの「日報一覧」を読む） ----
 const fmtT=u=>{ if(!u) return ""; const x=new Date(u); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,"0")}`; };
@@ -2086,7 +2086,7 @@ function odDate(cell,today){ if(!cell) return ""; if(cell.iso) return cell.iso; 
   const mo=+m[1], d=+m[2]; if(mo<1||mo>12||d<1||d>31) return ""; const ty=+today.slice(0,4); let best="", bd=1e18;
   [ty-1,ty,ty+1].forEach(y=>{ const s=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`, diff=Math.abs(new Date(s)-new Date(today)); if(diff<bd){ bd=diff; best=s; } }); return best; }
 const odLabel=s=>String(s||"").normalize("NFKC").trim().replace(/\s*\n\s*/g,"・").replace(/\s+/g," ").replace(/^・+|・+$/g,"").trim();
-function odDetect(G){ if(odDailyHead(G.sheets[0]||{cells:[]})) return "daily"; const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join("\n")).join("\n"); if(/製品コード/.test(all)&&/発注数/.test(all)) return "matrix"; return "calendar"; }
+function odDetect(G){ if(odDailyHead(G.sheets[0]||{cells:[]})) return "daily"; if(G.sheets.some(s=>String(s.name||"").trim()==="内示")) return "naiji"; const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join("\n")).join("\n"); if(/製品コード/.test(all)&&/発注数/.test(all)) return "matrix"; return "calendar"; }
 // v76：内堀製作所の「出荷予定確認」（1日1シート。見出し：日付・品番・品名・単重・個数・重量）
 function odDailyHead(sh){ const by={}; (sh.cells||[]).forEach(([r,c,d])=>{ const t=String(d).normalize("NFKC").replace(/\s/g,""); (by[r]=by[r]||{})[t]=c; });
   for(const r of Object.keys(by).map(Number).sort((a,b)=>a-b).slice(0,5)){ const h=by[r]; if(h["日付"]!=null&&h["品番"]!=null&&h["個数"]!=null) return {r,dc:h["日付"],hc:h["品番"],qc:h["個数"],nc:h["品名"]}; } return null; }
@@ -2119,6 +2119,16 @@ function odCellLines(text,opt){ const out=[]; let prev=null; const fixed=opt&&op
     if(prev&&/^(空パレ|敷板|ビニール袋)/.test(t)){ prev.note=(prev.note?prev.note+" ":"")+t; return; }
     out.push({hinRaw:t,qty:null,note:"",bad:true}); });
   return out; }
+// v109：内堀製作所の「3週間内示」（シート「内示」：A列＝品番・上の行＝日付）… すべて内示
+function odNaiji(G,today){ const L=[];
+  G.sheets.forEach(sh0=>{ if(/日別|サマリー|^確定$/.test(String(sh0.name||"").trim())) return; const S=odSheet(sh0);
+    const dOf=x=>{ if(!x) return ""; if(x.iso) return x.iso; const n=+String(x.d).replace(/[,\s]/g,""); if(n>40000&&n<60000){ const t=new Date(Math.round((n-25569)*864e5)); return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,"0")}-${String(t.getUTCDate()).padStart(2,"0")}`; } return /\d\s*\/\s*\d/.test(x.d)?odDate(x,today):""; };
+    let hr=-1, dc={}; for(let r=0;r<=Math.min(S.maxR,15)&&hr<0;r++){ const m={}; let n=0; for(let c=1;c<=S.maxC;c++){ const d=dOf(S.get(r,c)); if(d){ m[c]=d; n++; } } if(n>=5){ hr=r; dc=m; } }
+    if(hr<0) return;
+    for(let r=hr+1;r<=S.maxR;r++){ const a=S.get(r,0); if(!a) continue; const hin=String(a.d).split(/\n/)[0].normalize("NFKC").trim(); if(!hin||!/[0-9]/.test(hin)||hin.length<5||/重量|合計/.test(hin)) continue;
+      Object.entries(dc).forEach(([c,d])=>{ const x=S.get(r,+c); if(!x) return; const q=+String(x.d).replace(/[,\s]/g,""); if(!(q>0)) return;
+        L.push({co:OD_UCHI,sub:"出荷",d,text:`${hin}・${q}`,col:"",st:"内示",sheet:S.name,cell:`${S.name}!${XLSX.utils.encode_cell({r,c:+c})}`}); }); } });
+  return L; }
 // 出荷予定表（日付が横・会社が縦）
 function odCalendar(G,today){ const L=[];
   G.sheets.forEach(sh0=>{ const S=odSheet(sh0); const heads=[];
@@ -2158,7 +2168,7 @@ function odSubRead(cc,sub){ if(sub in (cc.subs||{})) return !!cc.subs[sub]; retu
 // セル → 注文の行（品番を品番マスターに合わせる・読まないものに印）
 function odBuild(cells,cfg,M){ const idx={}; (M||[]).forEach(m=>{ idx[OD_K(m.hin)]=m; }); const keys=Object.keys(idx);
   const skipG=(cfg.skip||OD_SKIP_DEF); const out=[];
-  cells.forEach(x=>{ const cc=odCoCfg(cfg,x.co); const st0=x.matrix||cc.color===false?"確定":(odColorSt(x.col)||"確定");
+  cells.forEach(x=>{ const cc=odCoCfg(cfg,x.co); const st0=x.st||(x.matrix||cc.color===false?"確定":(odColorSt(x.col)||"確定"));
     odCellLines(x.text,{fixed:cc.fixed}).forEach(l=>{ const o={co:x.co,sub:x.sub,bin:x.bin||"",d:x.d,hinRaw:l.hinRaw,qty:l.qty,qtyText:l.qtyText||"",note:l.note||"",alt:l.alt||"",st:st0,cell:x.cell,flag:"",skip:""};
       if(!cc.read) o.skip="この会社は読まない"; else if(!odSubRead(cc,x.sub)) o.skip=`「${x.sub}」の行は読まない`;
       if(l.bad){ o.flag="品番・数量を読めません"; }
@@ -2174,7 +2184,7 @@ function odBuild(cells,cfg,M){ const idx={}; (M||[]).forEach(m=>{ idx[OD_K(m.hin
       out.push(o); }); });
   return out; }
 function odParse(G,cfg,M,today,fname){ const type=odDetect(G); if(type==="daily"){ const X=odDaily(G,today,fname); return {type,days:X.days,lines:odBuild(X.cells,cfg||{},M)}; }
-  const cells=type==="matrix"?odMatrix(G,today):odCalendar(G,today); return {type,lines:odBuild(cells,cfg||{},M)}; }
+  const cells=type==="matrix"?odMatrix(G,today):type==="naiji"?odNaiji(G,today):odCalendar(G,today); return {type,lines:odBuild(cells,cfg||{},M)}; }
 
 // ==== v55：注文（全社の注文表を日付ごとにまとめる）====
 const OD={from:null,to:null,per:LS.get("kanri:odPer","6"),co:"",nai:true,view:"day",data:null,busy:false,cfg:null,pend:null,ms:""};
@@ -2324,7 +2334,7 @@ async function odGridGoogle(file,buf){ const c=hzOcrCfg(); let warn="";
 async function odImport(files){ if(!files||!files.length) return; const M=await gpMaster().catch(()=>[]); await odCfgLoad(); const today=ymd(new Date());
   for(const f of files){ if(!/\.(xls|xlsx|xlsm)$/i.test(f.name)){ toastK(`${f.name}：Excel のファイルだけ読み込めます（PDF は見本をもらってから対応します）`); continue; }
     odDlg(`<div class="mrwait">${esc(f.name)} を読んでいます…</div>`);
-    try{ const {G,how,warn}=await odGrid(f); const R=odParse(G,OD.cfg,M,today,f.name); let doc=""; if(R.type==="daily") doc="出荷予定確認";
+    try{ const {G,how,warn}=await odGrid(f); const R=odParse(G,OD.cfg,M,today,f.name); let doc=""; if(R.type==="daily") doc="出荷予定確認"; if(R.type==="naiji") doc="3週間内示";
       if(R.type==="matrix"){ const all=G.sheets.map(s=>s.cells.map(c=>String(c[2])).join(" ")).join(" ").normalize("NFKC"); const m=/№\s*(\d+)/.exec(all)||/No\.?\s*(\d+)/i.exec(all); doc=m?"№"+m[1]:f.name; }
       OD.pend={file:f.name,how,warn,type:R.type,doc,lines:R.lines,G,days:R.days||null}; await odConfirm(); }
     catch(e){ odDlg(`<div class="gpv gpq">読み込めませんでした：${esc(e.message||e)}</div><div class="oddbt"><button data-odx="1">閉じる</button></div>`); return; } } }
@@ -2343,7 +2353,7 @@ async function odConfirm(){ const p=OD.pend; if(!p) return; const today=ymd(new 
   p.units=units; p.sum=sum;
   const show=p.lines.filter(l=>l.d>=kcAdd(today,-3)), hidden=p.lines.length-show.length;
   const row=l=>`<tr class="${l.skip?"odskip":l.flag?"odflag":""}"><td>${odMD(l.d)}</td><td>${esc(l.co)}</td><td>${esc(l.bin||l.sub)}</td><td><b>${esc(l.hin)}</b>${l.alt?`（${esc(l.alt)}）`:""}${l.info?`<div class="subt">${esc(l.info)}</div>`:""}</td><td class="n" style="white-space:nowrap">${esc(odQ(l.qty,l.qtyText||""))}</td><td class="${l.st==="内示"?"nai":"kak"}">${esc(l.st)}</td><td>${esc(l.note)}</td><td>${l.skip?`読まない：${esc(l.skip)}`:l.flag?`⚠ ${esc(l.flag)}`:l.chg?`<b>${esc(l.chg)}</b>`:""}${!l.skip&&l.hin&&/マスターにない/.test(l.info||"")?` <button class="odsk" data-odmap="${esc(l.hinRaw||l.hin)}" title="社内の品番に置き換える（次からも）">品番を置き換える</button>`:""}${!l.skip&&l.hin?` <button class="odsk" data-odsk="${esc(l.co)}|${esc(l.hin)}" title="この会社では今後この品番を読まない">今後読まない</button>`:""}</td></tr>`;
-  odDlg(`<h3 style="margin:0 0 6px">📄 ${esc(p.file)}　<span class="subt">${p.type==="daily"?"内堀製作所の出荷予定確認（1日1シート）":p.type==="matrix"?"注文書の形":"出荷予定表の形"}${p.doc&&p.type!=="daily"?`（${esc(p.doc)}）`:""}・${p.type==="daily"?"すべて確定":p.type==="matrix"?"注文書なので、すべて確定":p.how==="google"?"Google で読み取り（文字色：赤＝確定／青＝内示）":p.how==="localc"?"文字色：赤＝確定／青＝内示":"文字色は読めないので、すべて確定"}</span></h3>
+  odDlg(`<h3 style="margin:0 0 6px">📄 ${esc(p.file)}　<span class="subt">${p.type==="daily"?"内堀製作所の出荷予定確認（1日1シート）":p.type==="naiji"?"内堀製作所の3週間内示":p.type==="matrix"?"注文書の形":"出荷予定表の形"}${p.doc&&p.type!=="daily"?`（${esc(p.doc)}）`:""}・${p.type==="daily"?"すべて確定":p.type==="naiji"?"すべて内示（出荷予定確認を読んだ日は、そちらの確定を使います）":p.type==="matrix"?"注文書なので、すべて確定":p.how==="google"?"Google で読み取り（文字色：赤＝確定／青＝内示）":p.how==="localc"?"文字色：赤＝確定／青＝内示":"文字色は読めないので、すべて確定"}</span></h3>
     ${p.warn&&p.type!=="daily"?`<div class="gpv gpq" style="font-size:15px">⚠ ${esc(p.warn)}</div>`:""}<table class="mrt"><thead><tr><th>会社</th><th>月</th><th>読む件数</th><th>今の登録とくらべて</th></tr></thead><tbody>${sum.sort((a,b)=>a.co.localeCompare(b.co,"ja")||a.m.localeCompare(b.m)).map(s=>`<tr><td>${esc(s.co)}</td><td>${esc(s.m)}</td><td class="n">${s.n}</td><td>${!s.had?"新しく登録":`<b style="color:#1565c0">新 ${s.add}</b>・<b style="color:#e65100">変更 ${s.chg}</b>・<b style="color:#c62828">なくなる ${s.del}</b>`}</td></tr>`).join("")}</tbody></table>
     <div class="subt" style="margin:6px 0">灰色＝読まない行（設定・読まない品目）／黄色＝確かめてほしい行。${hidden?`3日より前の ${hidden} 行は表示していません（登録はされます）。`:""}${p.days?`このファイルの日（${odMD(p.days[0])} 〜 ${odMD(p.days[p.days.length-1])}）の注文は、この内容に置きかわります（前の注文書の、この日の分は使いません）。ほかの日はそのまま残ります。`:"同じ会社・同じ月の注文は、この内容に置きかわります。"}</div>
     <div class="mrscroll" style="max-height:52vh"><table class="mrt odct"><thead><tr><th>日付</th><th>会社</th><th>欄</th><th>品番</th><th>数量</th><th>状態</th><th>メモ</th><th></th></tr></thead><tbody>${show.map(row).join("")}</tbody></table></div>
