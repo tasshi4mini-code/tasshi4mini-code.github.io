@@ -119,7 +119,7 @@ let M={}, MK={}, AL={}, MMAN=LS.get("mman",{});
 function buildM(){ M={}; MK={}; AL={}; MASTER.forEach(([h,nm,k,u,x])=>{ M[N(h)]={hin:h,name:nm,koma:+k||1,unit:+u||0,x:x||{}}; });
   Object.values(MMAN).forEach(x=>{ if(x.hin&&!M[N(x.hin)]) M[N(x.hin)]={hin:x.hin,name:x.name||"",koma:+x.koma||1,unit:+x.unit||0,man:1}; });
   Object.values(M).forEach(m=>(MK[K(m.hin)]=MK[K(m.hin)]||[]).push(m.hin));
-  ALIAS.forEach(([app,sys])=>{ if(M[N(app)]) (AL[N(sys)]=AL[N(sys)]||[]).push(app); }); Object.entries(MMAN).forEach(([raw,x])=>{ if(x.hin) AL[raw]=[x.hin]; }); }
+  ALIAS.forEach(([app,sys])=>{ if(M[N(app)]) (AL[N(sys)]=AL[N(sys)]||[]).push(M[N(app)].hin); }); Object.entries(MMAN).forEach(([raw,x])=>{ if(x.hin) AL[raw]=[x.hin]; }); }
 function toZ(h){ const n=N(h); if(AL[n]) return AL[n][0]; if(M[n]) return M[n].hin; const c=MK[K(h)]; if(c&&c.length===1) return c[0];
   const k=K(h), c2=Object.keys(MK).filter(x=>x.length>=6&&((k.startsWith(x)&&k.length-x.length<=3)||(x.startsWith(k)&&x.length-k.length<=3))); if(c2.length===1&&MK[c2[0]].length===1) return MK[c2[0]][0]; return h; }
 // ---- 決まり（不良率・ロットNG・在庫） ----
@@ -257,7 +257,7 @@ function makeDraft(){ S.add=S.add.filter(a=>!a.draft); computeCov(); const r=R()
     const cand=[...W.filter(d=>d<=tgt).reverse(),...W.filter(d=>d>tgt&&d<n.first)]; let put=null;
     for(const d of cand){ if(dayT(d)+t>capOf(d)+1e-9) continue; const sh=pickSh(d,n.k); if(!sh) continue; put={d,sh}; break; }
     if(!put){ skip.push(n); return; } addPlan(n.k,n.q,n.src,n.srcQ,put.d,put.sh,true); placed[pk]=placed[pk]||put.d; if(put.d>=n.first) late.push({n,d:put.d}); });
-  const mv=levelDraft(W,r); fifoLabel(LEFT); save(); renderAll(); const nd=S.add.filter(a=>a.draft).length;
+  const mv=levelDraft(W,r); fifoLabel(LEFT); orderSwap(W,r); fifoLabel(LEFT); save(); renderAll(); const nd=S.add.filter(a=>a.draft).length;
   $("msg").style.display="block"; $("msg").style.background=skip.length?"#fff3e0":"#f3e5f5"; $("msg").innerHTML=`🪄 下書きを ${nd} 件作りました（紫の点線）。1日 ${r.lo}〜${r.cap} t になるよう、あとの日の分を前の日へ ${mv} 回動かしました。`+(()=>{ const em=W.filter(d=>dayT(d)<loOf(d)-1e-9); const lw=em.filter(d=>dayT(d)>0), z=em.filter(d=>dayT(d)<=0); return em.length?`<br>${r.lo} t に足りない日：${lw.map(d=>md(d)+" "+dayT(d).toFixed(1)+"t").join("・")}${z.length?`${lw.length?"・":""}${md(z[0])} からあとは 0 t`:""}（作る分がもうない日です。次の内示で入ります）`:""; })()+`直してから「✓ 下書きを採用」を押してください。${skip.length?`<br>⚠ 入れられなかった ${skip.length} 件：${skip.slice(0,12).map(n=>esc(S.dem[n.k].hin)+" "+md(n.first)+(M[n.k]?"":"（マスターにない）")).join("・")}${skip.length>12?" ほか":""}（上限 ${r.cap} t・1勤務10行・出荷日の前日までに入らない）`:""}${late.length?`<br>⚠ 出荷日に間に合わない ${late.length} 件（いちばん早い造型日に入れました）：${late.slice(0,10).map(x=>esc(S.dem[x.n.k].hin)+" "+md(x.n.first)+"出荷→"+md(x.d)+"造型").join("・")}${late.length>10?" ほか":""}`:""}`; }
 // 同じ品番は、早く造型する方に早い出荷日をあてる（各下書きの数はそのまま、出荷日の割りあてだけ直す）
 function fifoLabel(LEFT){ Object.entries(LEFT).forEach(([k,L])=>{ const sl=S.add.filter(a=>a.draft&&a.k===k).sort((a,b)=>a.date.localeCompare(b.date)||(a.sh==="d"?0:1)-(b.sh==="d"?0:1)); if(sl.length<2) return;
@@ -265,6 +265,14 @@ function fifoLabel(LEFT){ Object.entries(LEFT).forEach(([k,L])=>{ const sl=S.add
     sl.forEach((a,j)=>{ let cap=a.need||0; a.src=[]; a.srcQ={}; const last=j===sl.length-1;
       while(i<Q.length&&(cap>0||last)){ const x=Q[i], t=last?x.left:Math.min(cap,x.left); if(!a.src.includes(x.d)) a.src.push(x.d); if(!sl.some(b=>b!==a&&b.srcQ&&x.d in b.srcQ)) a.srcQ[x.d]=x.q; x.left-=t; cap-=t; if(x.left<=0) i++; else if(!last) break; }
       if(!a.src.length&&Q.length) a.src=[Q[Q.length-1].d]; }); }); }
+// 出荷日の早い製品を先に造型する：あとの日の下書きのほうが出荷日が早いときは、2つの日を入れかえる（どちらの日も上限以内・出荷に間に合うときだけ）
+function orderSwap(W,r){ const fs=a=>(a.src||[]).slice().sort()[0]||"9999", ok=(a,d)=>d<fs(a);
+  for(let it=0;it<400;it++){ let done=false; const D=S.add.filter(a=>a.draft).sort((a,b)=>a.date.localeCompare(b.date));
+    for(let i=0;i<D.length&&!done;i++) for(let j=i+1;j<D.length&&!done;j++){ const a=D[i], b=D[j]; if(a.date===b.date||a.k===b.k||fs(b)>=fs(a)) continue; if(!ok(a,b.date)) continue;
+      if(S.add.some(x=>x.draft&&x!==b&&x.k===a.k&&x.date===b.date&&x.sh===b.sh)||S.add.some(x=>x.draft&&x!==a&&x.k===b.k&&x.date===a.date&&x.sh===a.sh)) continue;
+      const ta=tOf(a.k,a.q), tb=tOf(b.k,b.q), la=dayT(a.date)-ta+tb, lb=dayT(b.date)-tb+ta; if(la>capOf(a.date)+1e-9||lb>capOf(b.date)+1e-9) continue;
+      const [d1,s1]=[a.date,a.sh]; a.date=b.date; a.sh=b.sh; b.date=d1; b.sh=s1; done=true; }
+    if(!done) break; } }
 // t 数をならす：下限（26 t）に足りない日に、あとの日の下書きを前へ持ってくる（近い日から。早く作る分には出荷に間に合う）
 function levelDraft(W,r){ let mv=0; const slotOf=pickSh;
   W.forEach(d=>{ let guard=0;
