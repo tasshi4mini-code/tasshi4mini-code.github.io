@@ -71,8 +71,8 @@ table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e
 <label><span><input type="checkbox" id="lotNG" checked> 1ロット（造型1回）につき1個は品質検査でNG</span></label>
 <label>造型ずみ・未検査に入れるロット <span>直近 <input id="wipDays" type="number" min="1" max="60" value="14" style="width:56px"> 日</span></label>
 <label>1日の t 数 <span><input id="capLo" type="number" min="0" step="0.5" value="26" style="width:58px"> 〜 <input id="cap" type="number" min="1" step="0.5" value="28" style="width:58px"> t</span></label>
-<label>造型日 <span>出荷の <input id="lead" type="number" min="0" max="10" value="3" style="width:52px"> 稼働日前</span></label>
-<label>下書きでまとめる出荷日 <span><input id="grp" type="number" min="1" max="5" value="2" style="width:52px"> 日分</span></label><label>2026造型生産計画で計画ずみの出荷日 <span>〜 <input id="p26cut" type="date" style="width:140px"> まで <small id="p26auto" class="sub"></small></span></label>
+<label>造型日 <span>出荷の <input id="lead" type="number" min="0" max="10" value="3" style="width:52px"> 稼働日前（土日は数えない）</span></label>
+<label style="flex-basis:100%">1日の枠数の上限 <span><input id="fcapN" type="number" min="0" step="50" value="1000" style="width:70px"> 枠まで：<input id="fcapH" value="RD2231F-001 RD2367A-010 RD2405A-010 RD2331B-010" style="width:420px"></span></label><label>下書きでまとめる出荷日 <span><input id="grp" type="number" min="1" max="5" value="2" style="width:52px"> 日分</span></label><label>2026造型生産計画で計画ずみの出荷日 <span>〜 <input id="p26cut" type="date" style="width:140px"> まで <small id="p26auto" class="sub"></small></span></label>
 </div></div>
 
 <div class="card chg" id="chgCard" hidden><h2><span class="n">4</span>内示・注文が変わったもの <span class="sub">前に計画した出荷日の数と、いまの注文・内示の数がちがう</span></h2><div id="chg"></div></div>
@@ -166,7 +166,7 @@ function buildDem(){ S.dem={}; const put=x=>{ if(!x.d||x.d<OLD) return; const z=
   // 黄色のある内示（0104 など）は「どこまで造型計画に入っているか」だけに使い、数は新しい内示（0111）を正とする
   S.raw.forEach(f=>{ f.planOnly=!!(f.rows.p26&&f.rows.p26.length); });
   // 自動：造型生産計画（2027）のいちばん最初の造型日から、出荷の○稼働日前に間に合わない出荷日まで＝2026 で計画ずみ（例：1/6 から造型・3稼働日前 → 1/8 出荷まで）
-  { let au=""; const ds=Object.keys(S.days||{}).filter(d=>!S.days[d].virtual).sort(); if(ds.length){ let d=ds[0], n=Math.max(1,+$("lead").value||1)-1; while(n>0){ d=addD(d,1); if(wd(d)!=="日") n--; } au=d; }
+  { let au=""; const ds=Object.keys(S.days||{}).filter(d=>!S.days[d].virtual).sort(); if(ds.length){ let d=ds[0], n=Math.max(1,+$("lead").value||1)-1; while(isWE(d)) d=addD(d,1); while(n>0){ d=addD(d,1); if(!isWE(d)) n--; } au=d; }
     S.cutAuto=au; S.cut=$("p26cut").value||au; $("p26auto").textContent=$("p26cut").value?"":au?`（自動：造型生産計画の最初の日 ${md(ds[0])} から ${md(au)} 出荷分まで）`:""; }
   const last={}; S.raw.forEach((f,fi)=>{ if(f.planOnly) return; const cv=f.rows.cover||{}; Object.entries(cv).forEach(([kind,set])=>set.forEach(d=>{ last[kind+"|"+d]=fi; })); });
   S.raw.forEach((f,fi)=>!f.planOnly&&f.rows.forEach(x=>{ const l=last[x.kind+"|"+x.d]; if(l==null||l===fi) put(x); }));
@@ -237,7 +237,16 @@ S.cal=LS.get("cal",{}); const calOf=d=>S.cal[d]!=null?S.cal[d]:(wd(d)==="日"?""
 const capOf=d=>R().cap*calOf(d).length/2, loOf=d=>R().lo*calOf(d).length/2;
 const pickSh=(d,k)=>{ const ex=k&&S.add.find(a=>a.draft&&a.k===k&&a.date===d&&shOk(d,a.sh)); if(ex) return ex.sh; const L=[...calOf(d)].filter(s=>rowsUsed(d,s)<ROWS).sort((a,b)=>rowsUsed(d,a)-rowsUsed(d,b)); return L[0]||null; };
 const prodDays=()=>workDays().filter(d=>calOf(d)&&d>TODAY);
-function leadDay(first){ const W=prodDays(), n=R().lead, before=W.filter(d=>d<first); return before[before.length-n]||before[0]||W[0]; }
+// 出荷の○日前：土日は数えない（土日は検査をしないため）。その日かそれより前の、いちばん近い造型日
+const isWE=d=>{ const w=wd(d); return w==="土"||w==="日"; };
+function backWD(d,n){ let x=d; while(n>0){ x=addD(x,-1); if(!isWE(x)) n--; } return x; }
+function leadDay(first){ const W=prodDays(), x=backWD(first,R().lead), before=W.filter(d=>d<=x); return before[before.length-1]||W.filter(d=>d<first)[0]||W[0]; }
+// 1日の枠数の上限（品番ごと）
+const fcapSet=()=>new Set(String($("fcapH").value||"").split(/[\s,、]+/).filter(Boolean).map(h=>N(toZ(h))));
+function fcapOf(k){ return fcapSet().has(k)?(+$("fcapN").value||0):0; }
+const frOf=(k,q)=>Math.ceil(q/((M[k]&&M[k].koma)||1));
+function framesOn(d,k,ex){ return ["d","n"].reduce((a,s)=>a+slotItems(d,s).filter(x=>x.k===k&&!x.delId&&(!ex||x.id!==ex.id)).reduce((b,x)=>b+frOf(k,x.qq),0),0); }
+function fcapOk(d,k,q,ex){ const c=fcapOf(k); return !c||framesOn(d,k,ex)+frOf(k,q)<=c; }
 $("bAuto").onclick=()=>{ const G=selGroups(); if(!G.length) return; const d=leadDay(G.flatMap(g=>g.src).sort()[0]); if(d){ S.slot={date:d,sh:S.slot?S.slot.sh:"d"}; const w=S.weeks.find(w=>w.days.includes(d)); if(w) S.wk=w.sheet; renderWeek(); renderSel(); } };
 const qOf=a=>(a.need?planQ(a.k,a.need):0)+(a.fq||0);
 function addPlan(k,need,src,srcQ,date,sh,draft){ const ex=S.add.find(a=>!a.out&&a.k===k&&a.date===date&&a.sh===sh&&!!a.draft===!!draft);
@@ -250,12 +259,16 @@ function rowsUsed(d,s){ return slotItems(d,s).length; }
 function makeDraft(){ S.add=S.add.filter(a=>!a.draft); computeCov(); const r=R(), W=prodDays(); if(!W.length){ alert("造型生産計画を読み込んでください"); return; }
   const need=[], LEFT={}; Object.values(S.dem).forEach(o=>{ const C=COV[o.k]||{}; const L=Object.keys(o.d).sort().map(d=>({d,left:C[d]?C[d].need-C[d].got:o.d[d].q,q:o.d[d].q})).filter(x=>x.left>0); if(!L.length) return; LEFT[o.k]=L;
     for(let i=0;i<L.length;i+=r.grp){ const B=L.slice(i,i+r.grp); need.push({k:o.k,first:B[0].d,src:B.map(x=>x.d),srcQ:Object.fromEntries(B.map(x=>[x.d,x.q])),q:B.reduce((a,x)=>a+x.left,0)}); } });
+  // 1日の枠数の上限がある品番は、1回の造型が上限をこえないように分ける
+  for(let i=0;i<need.length;i++){ const n=need[i], c=fcapOf(n.k); if(!c||!M[n.k]) continue; if(frOf(n.k,planQ(n.k,n.q))<=c) continue;
+    const kk=M[n.k].koma||1; let per=Math.floor(c*kk*(1-rateOf(n.k).r))-1; while(per>0&&frOf(n.k,planQ(n.k,per))>c) per-=kk; if(per<=0) continue;
+    const parts=[]; let left=n.q; while(left>0){ const t=Math.min(per,left); parts.push(Object.assign({},n,{q:t,srcQ:parts.length?{}:n.srcQ})); left-=t; } need.splice(i,1,...parts); i+=parts.length-1; }
   need.sort((a,b)=>a.first.localeCompare(b.first)||a.k.localeCompare(b.k));
   const late=[], base=k=>K(S.dem[k]?S.dem[k].hin:k).replace(/[-]?\d{3}[A-Z]?$/,"").replace(/\d{3}$/,""), placed={}, skip=[];
   need.forEach(n=>{ if(!M[n.k]){ skip.push(n); return; } const q=planQ(n.k,n.q), t=tOf(n.k,q); let tgt=leadDay(n.first); const pk=base(n.k)+"|"+n.first; if(placed[pk]&&placed[pk]<n.first) tgt=placed[pk];
     // 上限・行がいっぱいなら前の日へ。前がなければ後ろへ（出荷日の前日まで）
     const cand=[...W.filter(d=>d<=tgt).reverse(),...W.filter(d=>d>tgt&&d<n.first)]; let put=null;
-    for(const d of cand){ if(dayT(d)+t>capOf(d)+1e-9) continue; const sh=pickSh(d,n.k); if(!sh) continue; put={d,sh}; break; }
+    for(const d of cand){ if(dayT(d)+t>capOf(d)+1e-9) continue; if(!fcapOk(d,n.k,q)) continue; const sh=pickSh(d,n.k); if(!sh) continue; put={d,sh}; break; }
     if(!put){ skip.push(n); return; } addPlan(n.k,n.q,n.src,n.srcQ,put.d,put.sh,true); placed[pk]=placed[pk]||put.d; if(put.d>=n.first) late.push({n,d:put.d}); });
   const mv=levelDraft(W,r); fifoLabel(LEFT); orderSwap(W,r); fifoLabel(LEFT); save(); renderAll(); const nd=S.add.filter(a=>a.draft).length;
   $("msg").style.display="block"; $("msg").style.background=skip.length?"#fff3e0":"#f3e5f5"; $("msg").innerHTML=`🪄 下書きを ${nd} 件作りました（紫の点線）。1日 ${r.lo}〜${r.cap} t になるよう、あとの日の分を前の日へ ${mv} 回動かしました。`+(()=>{ const em=W.filter(d=>dayT(d)<loOf(d)-1e-9); const lw=em.filter(d=>dayT(d)>0), z=em.filter(d=>dayT(d)<=0); return em.length?`<br>${r.lo} t に足りない日：${lw.map(d=>md(d)+" "+dayT(d).toFixed(1)+"t").join("・")}${z.length?`${lw.length?"・":""}${md(z[0])} からあとは 0 t`:""}（作る分がもうない日です。次の内示で入ります）`:""; })()+`直してから「✓ 下書きを採用」を押してください。${skip.length?`<br>⚠ 入れられなかった ${skip.length} 件：${skip.slice(0,12).map(n=>esc(S.dem[n.k].hin)+" "+md(n.first)+(M[n.k]?"":"（マスターにない）")).join("・")}${skip.length>12?" ほか":""}（上限 ${r.cap} t・1勤務10行・出荷日の前日までに入らない）`:""}${late.length?`<br>⚠ 出荷日に間に合わない ${late.length} 件（いちばん早い造型日に入れました）：${late.slice(0,10).map(x=>esc(S.dem[x.n.k].hin)+" "+md(x.n.first)+"出荷→"+md(x.d)+"造型").join("・")}${late.length>10?" ほか":""}`:""}`; }
@@ -270,7 +283,7 @@ function orderSwap(W,r){ const fs=a=>(a.src||[]).slice().sort()[0]||"9999", ok=(
   for(let it=0;it<400;it++){ let done=false; const D=S.add.filter(a=>a.draft).sort((a,b)=>a.date.localeCompare(b.date));
     for(let i=0;i<D.length&&!done;i++) for(let j=i+1;j<D.length&&!done;j++){ const a=D[i], b=D[j]; if(a.date===b.date||a.k===b.k||fs(b)>=fs(a)) continue; if(!ok(a,b.date)) continue;
       if(S.add.some(x=>x.draft&&x!==b&&x.k===a.k&&x.date===b.date&&x.sh===b.sh)||S.add.some(x=>x.draft&&x!==a&&x.k===b.k&&x.date===a.date&&x.sh===a.sh)) continue;
-      const ta=tOf(a.k,a.q), tb=tOf(b.k,b.q), la=dayT(a.date)-ta+tb, lb=dayT(b.date)-tb+ta; if(la>capOf(a.date)+1e-9||lb>capOf(b.date)+1e-9) continue;
+      const ta=tOf(a.k,a.q), tb=tOf(b.k,b.q), la=dayT(a.date)-ta+tb, lb=dayT(b.date)-tb+ta; if(la>capOf(a.date)+1e-9||lb>capOf(b.date)+1e-9) continue; if(!fcapOk(b.date,a.k,a.q,b)||!fcapOk(a.date,b.k,b.q,a)) continue;
       const [d1,s1]=[a.date,a.sh]; a.date=b.date; a.sh=b.sh; b.date=d1; b.sh=s1; done=true; }
     if(!done) break; } }
 // t 数をならす：下限（26 t）に足りない日に、あとの日の下書きを前へ持ってくる（近い日から。早く作る分には出荷に間に合う）
@@ -280,11 +293,11 @@ function levelDraft(W,r){ let mv=0; const slotOf=pickSh;
       const C=S.add.filter(a=>a.draft&&a.date>d&&M[a.k]&&M[a.k].unit).sort((a,b)=>a.date.localeCompare(b.date)||tOf(b.k,b.q)-tOf(a.k,a.q));
       let done=false;
       // まず丸ごと入るもの（近い日から）
-      for(const a of C){ const sh=slotOf(d,a.k); if(!sh) continue; if(tOf(a.k,a.q)<=room+1e-9){ S.add=S.add.filter(x=>x!==a); addPlan(a.k,a.need,a.src,a.srcQ,d,sh,true); mv++; done=true; break; } }
+      for(const a of C){ const sh=slotOf(d,a.k); if(!sh) continue; if(tOf(a.k,a.q)<=room+1e-9&&fcapOk(d,a.k,a.q)){ S.add=S.add.filter(x=>x!==a); addPlan(a.k,a.need,a.src,a.srcQ,d,sh,true); mv++; done=true; break; } }
       if(done) continue;
       // 入らないときは、入るだけ分ける（駒数の枠単位。小さすぎる分け方はしない：動かす分も残る分も 2 t 以上）
       for(const a of C){ const sh=slotOf(d,a.k); if(!sh) continue;
-        const m=M[a.k], kk=m.koma||1; let qmax=Math.floor(room*1000/m.unit/kk)*kk; if(qmax*m.unit/1000<2) continue;
+        const m=M[a.k], kk=m.koma||1; let qmax=Math.floor(room*1000/m.unit/kk)*kk; { const c=fcapOf(a.k); if(c) qmax=Math.min(qmax,Math.max(0,c-framesOn(d,a.k))*kk); } if(qmax*m.unit/1000<2) continue;
         let nd=Math.floor(qmax*(1-rateOf(a.k).r))-1; while(nd>0&&planQ(a.k,nd)>qmax) nd-=kk; if(nd<=0||nd>=a.need||tOf(a.k,planQ(a.k,nd))<2||tOf(a.k,planQ(a.k,a.need-nd))<2) continue;
         a.need-=nd; a.q=planQ(a.k,a.need); addPlan(a.k,nd,a.src,{},d,sh,true); mv++; done=true; break; }
       if(!done) break; } });
@@ -487,7 +500,7 @@ $("fPlan").onchange=async()=>{ const f=$("fPlan").files[0]; if(!f) return; const
 // 造型生産計画の Excel は、この端末に覚えておく（次に開いたとき読み込みなおさなくてよい）
 function planKeep(u8,name){ try{ let b=""; for(let i=0;i<u8.length;i+=0x8000) b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); localStorage.setItem("zkplan:planBin",JSON.stringify({name,b:btoa(b),at:Date.now()})); }catch(e){} }
 $("bReset").onclick=()=>{ if(!confirm("ここで入れた計画・下書きを全部消しますか？（ほかの端末からも消えます。Excel に書き込みずみの計画は Excel に残ります）")) return; S.add=[]; save(); refresh(); };
-const RULES=["useInv","rDef","rMin","lotNG","wipDays","cap","capLo","lead","grp","p26cut"];
+const RULES=["useInv","fcapH","fcapN","rDef","rMin","lotNG","wipDays","cap","capLo","lead","grp","p26cut"];
 RULES.forEach(id=>$(id).addEventListener("change",()=>{ S.add.forEach(a=>{ if(!a.out&&a.need) a.q=qOf(a); }); zpSaveLater(); refresh(); }));
 const rulesGet=()=>Object.fromEntries(RULES.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])), rulesSet=o=>Object.entries(o||{}).forEach(([id,v])=>{ const e=$(id); if(!e) return; if(e.type==="checkbox") e.checked=!!v; else e.value=v; });
 // ---- 保存（管理者のデータ：ほかの端末でも同じ計画） ----
