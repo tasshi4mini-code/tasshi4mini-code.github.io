@@ -48,7 +48,7 @@ dialog{border:0;border-radius:12px;padding:16px;max-width:480px;width:94vw}dialo
 .rules{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;padding:8px 10px;background:#f5f7fb;border-radius:8px}.rules label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:2px}.rules label span{color:var(--ink);font-size:13px}
 table.dm td.r{text-align:right}table.dm td.rdef{color:#e65100;font-weight:bold}
 table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e3f2fd;color:#78909c;font-weight:normal}table.dm td.q small.i{color:#1565c0}table.dm td.q.p26{background:#fffde7;color:#78909c;font-weight:normal}table.dm td.q small.p{display:block;color:#9e7c00;font-size:10px}.lg .p26{background:#fff59d}
-.it.drf{background:#f3e5f5;border:1px dashed #8e24aa}.files .f .fx{border:0;background:none;color:#90a4ae;padding:0 0 0 6px;min-height:0;cursor:pointer;font-size:13px}.files .f .fx:hover{color:#c62828}.day.off h3{background:#78909c}.day h3 select.cal{font-size:12px;padding:1px 2px;border-radius:4px;border:0;margin:0 4px;min-height:0;height:22px}.shift.soff{background:repeating-linear-gradient(45deg,#f5f5f5,#f5f5f5 6px,#eceff1 6px,#eceff1 12px)}.shift.soff .sh b{color:#90a4ae}.day.off{background:#f5f5f5}#dlgM .mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}#dlgM{max-width:640px}.it.delp{opacity:.75;background:#ffebee}.it.delp b{text-decoration:line-through}
+.it.drf{background:#f3e5f5;border:1px dashed #8e24aa}.files .f .fx{border:0;background:none;color:#90a4ae;padding:0 0 0 6px;min-height:0;cursor:pointer;font-size:13px}.files .f .fx:hover{color:#c62828}.day.off h3{background:#78909c}.day h3 select.cal{font-size:12px;padding:1px 2px;border-radius:4px;border:0;margin:0 4px;min-height:0;height:22px}.shift.soff{background:repeating-linear-gradient(45deg,#f5f5f5,#f5f5f5 6px,#eceff1 6px,#eceff1 12px)}.shift.soff .sh b{color:#90a4ae}.day.off{background:#f5f5f5}#dlgM .mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}#dlgM{max-width:640px}table.dm td.q.my{background:#e8f5e9;color:#78909c;font-weight:normal}table.dm td.q small.my{display:block;color:#2e7d32;font-size:10px;font-weight:bold}table.dm td.q small.mn{display:block;color:#c62828;font-size:10px;font-weight:bold}table.dm td.q.mn{outline:2px dashed #e57373;outline-offset:-3px}table.dm td.q.mm{cursor:cell}table.dm th.mmh{cursor:pointer;background:#c8e6c9}.it.delp{opacity:.75;background:#ffebee}.it.delp b{text-decoration:line-through}
 .day .dt{font-weight:normal;font-size:12px}.day.over h3{background:#c62828}.capbar{height:5px;background:#eceff1}.capbar i{display:block;height:100%;background:#43a047}.day.over .capbar i{background:#c62828}
 </style></head><body>
 <header><h1>造型計画</h1><span class="sub" style="color:#cfd8dc" id="zpInfo"></span><span class="sub" style="color:#b2dfdb;margin-left:auto" id="zpSt"></span><button id="bRe" class="sm">🔄 最新にする</button></header>
@@ -79,8 +79,8 @@ table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e
 
 <div class="card"><h2><span class="n">2</span>注文・内示（出荷日ごとの数） <span class="sub" id="dmInfo"></span></h2>
 <div class="legend"><span><b class="kak">赤</b>＝確定</span><span><b class="nai">青</b>＝内示</span><span><b style="color:#6a1b9a">紫</b>＝12月の注文で足りない分</span><span><span class="sw" style="background:#fff59d"></span>2026造型計画で計画ずみ（内示の黄色）</span><span><span class="sw" style="background:#e3f2fd"></span>在庫・造型ずみでまかなえる</span><span><span class="sw" style="background:#e8f5e9"></span>計画ずみ（↓造型日）</span><span><span class="sw" style="background:#fff3e0"></span>一部だけ（あと○）</span><span><span class="sw" style="background:var(--sel)"></span>選んでいる</span>
-<label style="margin-left:auto"><input type="checkbox" id="onlyLeft" checked> 不足がある品番だけ</label> <input id="q" placeholder="🔍 品番" style="width:140px"></div>
-<div class="scroll" id="dmWrap"></div>
+<button id="bMark" class="sm" style="margin-left:auto">✍ 計画ずみ／計画なしを選ぶ</button> <label><input type="checkbox" id="onlyLeft" checked> 不足がある品番だけ</label> <input id="q" placeholder="🔍 品番" style="width:140px"></div>
+<div id="markHint" class="sub" hidden style="background:#e8f5e9;border:1px solid #66bb6a;border-radius:6px;padding:6px 10px;margin:6px 0">✍ 出荷日の数を押すたびに <b style="color:#2e7d32">✔計画ずみ</b> → <b style="color:#c62828">✖計画なし</b> → もとどおり。日付（見出し）を押すと、その日の出荷分を全部「計画ずみ」にします。<b>計画ずみ</b>は足りない数・下書きに入れません。<b>計画なし</b>は、2026計画（自動・黄色）とみなしていても、足りない数に入れます。</div><div class="scroll" id="dmWrap"></div>
 <div class="bar"><span class="selinfo" id="selInfo">出荷日の数を押して選んでください</span>
 <span>入れる先 <span class="to" id="toInfo">③で昼勤か夜勤を押して選ぶ</span></span>
 <label><input type="checkbox" id="roundK" checked> 枠単位に切り上げ</label>
@@ -200,8 +200,11 @@ function computeCov(){ COV={}; Object.values(S.dem).forEach(o=>{ const C=COV[o.k
   Object.entries(COV).forEach(([k,C])=>{ const I=INVK[k]; if(!I) return; let left=I.stock+I.wipGood; Object.keys(C).sort().forEach(d=>{ if(left<=0) return; const t=Math.min(left,C[d].need-C[d].got); C[d].got+=t; C[d].inv+=t; left-=t; }); I.left=left; });
   // 2026造型生産計画で計画ずみ（内示の黄色）：在庫・造型ずみをあてたあと、残りを 2026 の計画でまかなう
   // この出荷日までは全部 2026 で計画ずみ（空なら、出荷予定確認＝確定のいちばん後の日）
-  Object.entries(COV).forEach(([k,C])=>Object.entries(C).forEach(([d,c])=>{ const o=S.dem[k]&&S.dem[k].d[d]; if(!o||o.kind==="前"||!S.cut||d>S.cut) return; const t=Math.max(0,c.need-c.got); if(t>0){ c.got+=t; c.p26=t; } c.p26q=o.q; c.cut=1; }));
-  Object.entries(S.p26||{}).forEach(([key,q])=>{ const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1), c=COV[k]&&COV[k][d]; if(!c) return; const t=Math.max(0,Math.min(q-c.inv,c.need-c.got)); if(t>0){ c.got+=t; c.p26=t; } c.p26q=q; });
+  const MK=S.mark||{};
+  // 手で選んだ「計画ずみ」：その出荷日の数は全部まかなえているとする
+  Object.entries(MK).forEach(([key,v])=>{ if(v!=="y") return; const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1), c=COV[k]&&COV[k][d]; if(!c) return; const t=Math.max(0,c.need-c.got); if(t>0){ c.got+=t; } c.my=1; });
+  Object.entries(COV).forEach(([k,C])=>Object.entries(C).forEach(([d,c])=>{ const o=S.dem[k]&&S.dem[k].d[d]; if(!o||o.kind==="前"||!S.cut||d>S.cut||MK[k+"|"+d]) return; const t=Math.max(0,c.need-c.got); if(t>0){ c.got+=t; c.p26=t; } c.p26q=o.q; c.cut=1; }));
+  Object.entries(S.p26||{}).forEach(([key,q])=>{ const i=key.lastIndexOf("|"), k=key.slice(0,i), d=key.slice(i+1), c=COV[k]&&COV[k][d]; if(!c||MK[key]) return; const t=Math.max(0,Math.min(q-c.inv,c.need-c.got)); if(t>0){ c.got+=t; c.p26=t; } c.p26q=q; });
   const byK={}; supplies().forEach(s=>(byK[s.k]=byK[s.k]||[]).push(s));
   Object.entries(byK).forEach(([k,L])=>{ const C=COV[k]; if(!C) return; L.sort((a,b)=>a.date.localeCompare(b.date)||(a.sh>b.sh?1:-1));
     L.forEach(s=>{ s.left=goodOf(k,s.q); (s.src||[]).slice().sort().forEach(d=>{ const c=C[d]; if(!c||s.left<=0) return; const t=Math.min(s.left,c.need-c.got); if(t>0){ c.got+=t; s.left-=t; c.by.push(s); } }); });
@@ -214,13 +217,13 @@ function renderDem(){ const ks=Object.keys(S.dem).sort((a,b)=>S.dem[a].hin.local
   const q=K($("q").value), only=$("onlyLeft").checked;
   const rows=ks.filter(k=>{ const o=S.dem[k]; if(q&&!K(o.hin).includes(q)&&![...o.raw].some(r=>K(r).includes(q))) return false; if(only) return ds.some(d=>COV[k]&&COV[k][d]&&COV[k][d].got<COV[k][d].need)||[...S.sel].some(id=>id.startsWith(k+"|")); return true; });
   $("dmInfo").textContent=`${ks.length} 品番・${ds.length?md(ds[0])+"〜"+md(ds[ds.length-1]):""}`;
-  let h=`<table class="dm"><thead><tr><th class="hc">品番（造型）</th><th>品名</th><th>駒数</th><th>単重</th><th title="検査ずみ・出荷していない数（12月の注文をあてたあと）">在庫</th><th title="造型ずみで、まだ検査していない数（良品の見込み）">造型ずみ<br>未検査</th><th>不良率</th>${ds.map(d=>`<th class="${/[日土]/.test(wd(d))?"we":""}">${md(d)}<br>${wd(d)}</th>`).join("")}<th>選んだ数</th></tr></thead><tbody>`;
+  let h=`<table class="dm"><thead><tr><th class="hc">品番（造型）</th><th>品名</th><th>駒数</th><th>単重</th><th title="検査ずみ・出荷していない数（12月の注文をあてたあと）">在庫</th><th title="造型ずみで、まだ検査していない数（良品の見込み）">造型ずみ<br>未検査</th><th>不良率</th>${ds.map(d=>`<th class="${/[日土]/.test(wd(d))?"we":""}${S.markMode?" mmh":""}" data-mh="${d}" ${S.markMode?'title="押すと、この日の出荷分を全部「計画ずみ」にする（もう一度押すと元に戻す）"':""}>${md(d)}<br>${wd(d)}</th>`).join("")}<th>選んだ数</th></tr></thead><tbody>`;
   rows.forEach(k=>{ const o=S.dem[k], m=M[k], I=INVK[k]||{stock:0,wip:0,wipGood:0,lots:[]}, rt=rateOf(k); const raw=[...o.raw].filter(r=>N(r)!==N(o.hin));
     let selSum=0; h+=`<tr><td class="hc"><b>${esc(o.hin)}</b>${raw.length?`<div class="sub">${esc(raw.join("・"))}</div>`:""}${m?(m.man?`<div class="sub" style="color:#2e7d32">手で入れたマスター <button class="sm" data-mm="${esc(k)}">直す</button></div>`:""):`<div class="sub" style="color:#c62828">造型マスターにない <button class="sm" data-mm="${esc(k)}">入れる</button></div>`}</td><td>${esc(m&&m.name||"")}</td><td class="r">${m?m.koma:""}</td><td class="r">${m?m.unit:""}</td>
       <td class="r">${I.stock?fmt(I.stock):""}</td><td class="r" title="${esc(I.lots.join("・"))}${I.wip?`\n造型ずみ ${fmt(I.wip)}個（1ロット1個NG を引いたあと）× 良品率`:""}">${I.wipGood?fmt(I.wipGood):""}</td><td class="r ${rt.src==="実績"?"":"rdef"}" title="${esc(rt.src)}">${(rt.r*100).toFixed(1)}%</td>`;
     ds.forEach(d=>{ const c=o.d[d]; if(!c){ h+=`<td></td>`; return; } const id=k+"|"+d, on=S.sel.has(id), cv=(COV[k]||{})[d]||{need:c.q,got:0,inv:0,by:[]}, left=cv.need-cv.got; if(on) selSum+=left;
-      const by=[...new Set(cv.by.map(tag))].join(" "), full=cv.got>=cv.need, cls=on?"on":full?(cv.by.length?"cov":cv.p26q?"p26":"inv"):cv.got>0?"part":"";
-      h+=`<td class="q ${kindCls[c.kind]||""} ${cls}" data-c="${esc(id)}" title="${md(d)} 出荷 ${fmt(c.q)}個（${c.kind==="前"?"12月の注文の不足":c.kind}）${cv.inv?`\n在庫・造型ずみ ${fmt(cv.inv)}`:""}${cv.p26q?`\n2026造型生産計画で計画ずみ ${fmt(cv.p26q)}`:""}${by?"\n造型 "+by:""}">${fmt(c.q)}${cv.inv&&!on?`<small class="i">在庫${cv.inv>=cv.need?"":fmt(cv.inv)}</small>`:""}${cv.p26q&&!on?`<small class="p">2026計画${cv.p26q!==c.q?" "+fmt(cv.p26q):""}</small>`:""}${by?`<small class="c">↓${esc(by)}</small>`:""}${cv.got>0&&left>0?`<small class="r">あと${fmt(left)}</small>`:""}</td>`; });
+      const mk=(S.mark||{})[id]||"", by=[...new Set(cv.by.map(tag))].join(" "), full=cv.got>=cv.need, cls=(on?"on":full?(cv.my?"my":cv.by.length?"cov":cv.p26q?"p26":"inv"):cv.got>0?"part":"")+(mk==="n"?" mn":"")+(S.markMode?" mm":"");
+      h+=`<td class="q ${kindCls[c.kind]||""} ${cls}" data-c="${esc(id)}" title="${md(d)} 出荷 ${fmt(c.q)}個（${c.kind==="前"?"12月の注文の不足":c.kind}）${mk==="y"?"\n✔ 手で「計画ずみ」にした":mk==="n"?"\n✖ 手で「計画していない」にした":""}${cv.inv?`\n在庫・造型ずみ ${fmt(cv.inv)}`:""}${cv.p26q?`\n2026造型生産計画で計画ずみ ${fmt(cv.p26q)}`:""}${by?"\n造型 "+by:""}">${fmt(c.q)}${cv.inv&&!on?`<small class="i">在庫${cv.inv>=cv.need?"":fmt(cv.inv)}</small>`:""}${mk==="y"&&!on?`<small class="my">✔計画ずみ</small>`:mk==="n"?`<small class="mn">✖計画なし</small>`:cv.p26q&&!on?`<small class="p">2026計画${cv.p26q!==c.q?" "+fmt(cv.p26q):""}</small>`:""}${by?`<small class="c">↓${esc(by)}</small>`:""}${cv.got>0&&left>0?`<small class="r">あと${fmt(left)}</small>`:""}</td>`; });
     h+=`<td class="sum">${selSum?fmt(selSum):""}</td></tr>`; });
   h+=`</tbody></table>`; if(!rows.length) h=`<div class="sub" style="padding:10px">${ks.length?"不足はありません（上のチェックをはずすと全部出ます）":"注文・内示を読み込んでください"}</div>`;
   const W=$("dmWrap"), st=W.scrollTop, sl=W.scrollLeft; W.innerHTML=h; W.scrollTop=st; W.scrollLeft=sl; renderSel(); }
@@ -230,7 +233,13 @@ function renderSel(){ const G=selGroups(), sl=S.slot; $("bAdd").disabled=!G.leng
   $("toInfo").textContent=sl?`${md(sl.date)}（${wd(sl.date)}）${sl.sh==="d"?"☀ 昼勤":"🌙 夜勤"}`:"③で昼勤か夜勤を押して選ぶ";
   $("selInfo").innerHTML=G.length?G.map(g=>{ const kk=(M[g.k]||{koma:1}).koma||1, rt=rateOf(g.k), q0=planQ(g.k,g.q,false), q2=planQ(g.k,g.q);
     return `${esc(S.dem[g.k].hin)}　${g.src.sort().map(md).join("・")} 出荷分　足りない <span style="color:var(--sel)">${fmt(g.q)}個</span> → 不良 ${(rt.r*100).toFixed(1)}%${R().lot?"・ロットの1個":""} で ${fmt(q0)}個${q2!==q0?` → 枠で ${fmt(q2)}個`:""}（${Math.ceil(q2/kk)}枠）`; }).join("<br>"):"出荷日の数を押して選んでください"; }
-$("dmWrap").addEventListener("click",e=>{ const mb=e.target.closest("[data-mm]"); if(mb){ openM(mb.dataset.mm); return; } const td=e.target.closest("td.q"); if(!td) return; const id=td.dataset.c; if(S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); renderDem(); });
+// 「計画ずみ／計画なしを選ぶ」：出荷日の数を押すたびに 計画ずみ → 計画なし → もとどおり
+function markToggle(on){ S.markMode=on; $("bMark").classList.toggle("pri",on); $("bMark").textContent=on?"✓ 選び終わった":"✍ 計画ずみ／計画なしを選ぶ"; $("markHint").hidden=!on; if(on) $("onlyLeft").checked=false; renderDem(); }
+$("bMark").onclick=()=>markToggle(!S.markMode);
+$("dmWrap").addEventListener("click",e=>{ const mb=e.target.closest("[data-mm]"); if(mb){ openM(mb.dataset.mm); return; }
+  if(S.markMode){ S.mark=S.mark||{}; const th=e.target.closest("[data-mh]"); if(th){ const d=th.dataset.mh, ids=Object.keys(S.dem).filter(k=>S.dem[k].d[d]).map(k=>k+"|"+d); const all=ids.every(id=>S.mark[id]==="y"); ids.forEach(id=>{ if(all) delete S.mark[id]; else S.mark[id]="y"; }); LS.set("mark",S.mark); zpSaveLater(); renderAll(); return; }
+    const td=e.target.closest("td.q"); if(!td) return; const id=td.dataset.c, v=S.mark[id]||""; if(v==="") S.mark[id]="y"; else if(v==="y") S.mark[id]="n"; else delete S.mark[id]; LS.set("mark",S.mark); zpSaveLater(); renderAll(); return; }
+  const td=e.target.closest("td.q"); if(!td) return; const id=td.dataset.c; if(S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); renderDem(); });
 $("bClr").onclick=()=>{ S.sel.clear(); renderDem(); }; $("q").oninput=renderDem; $("onlyLeft").onchange=renderDem; $("roundK").onchange=renderSel;
 // 稼働日：日ごとに「昼夜」「昼だけ」「夜だけ」「休み」を選べる（何も選んでいない日曜は休み）
 S.cal=LS.get("cal",{}); const calOf=d=>S.cal[d]!=null?S.cal[d]:(wd(d)==="日"?"":"dn"), shOk=(d,s)=>calOf(d).includes(s);
@@ -505,15 +514,15 @@ RULES.forEach(id=>$(id).addEventListener("change",()=>{ S.add.forEach(a=>{ if(!a
 const rulesGet=()=>Object.fromEntries(RULES.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])), rulesSet=o=>Object.entries(o||{}).forEach(([id,v])=>{ const e=$(id); if(!e) return; if(e.type==="checkbox") e.checked=!!v; else e.value=v; });
 // ---- 保存（管理者のデータ：ほかの端末でも同じ計画） ----
 let ZT=0, ZBUSY=false, ZREADY=false; const PAR=(()=>{ try{ return window.parent&&window.parent!==window&&window.parent.zpFeed?window.parent:null; }catch(e){ return null; } })();
-function zpState(){ return {v:1,add:S.add,cal:S.cal,mman:MMAN,p26f:S.p26f||[],rules:rulesGet()}; }
+function zpState(){ return {v:1,add:S.add,cal:S.cal,mman:MMAN,p26f:S.p26f||[],mark:S.mark||{},rules:rulesGet()}; }
 function zpSaveLater(){ LS.set("rules",rulesGet()); if(!PAR||!ZREADY) return; clearTimeout(ZT); $("zpSt").textContent="保存を待っています…"; ZT=setTimeout(zpSaveNow,1500); }
 async function zpSaveNow(){ if(ZBUSY){ ZT=setTimeout(zpSaveNow,1500); return; } ZBUSY=true; try{ await PAR.zpStateSave(zpState()); const d=new Date(); $("zpSt").textContent=`保存しました ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; }catch(e){ $("zpSt").textContent="⚠ 保存できませんでした（もう一度変えると保存しなおします）"; } finally{ ZBUSY=false; } }
 // ---- 読み込み（注文・在庫・造型ずみ・不良率・マスターを管理者画面から） ----
 let FEED=null; const FIXMAP={FP190279FKK01:"FP19-1203-FKK",FP190280FKK01:"FP19-1204-FKK"};   // 注文の品番 → 造型の品番（はじめから入れておく）
 async function zpStart(force){ const ld=$("zpLoad"); ld.hidden=false; ld.textContent="読み込んでいます…";
   if(!PAR){ ld.innerHTML="⚠ 管理者画面の「造型計画」から開いてください（注文・在庫のデータを管理者画面から読みます）"; return; }
-  try{ if(!ZREADY){ const st=await PAR.zpStateLoad().catch(()=>null); if(st){ S.add=st.add||[]; S.cal=st.cal||{}; MMAN=st.mman||{}; S.p26f=st.p26f||[]; rulesSet(st.rules); LS.set("add",S.add); LS.set("cal",S.cal); LS.set("mman",MMAN); }
-      else { S.p26f=LS.get("p26f",[]); rulesSet(LS.get("rules",{})); }
+  try{ if(!ZREADY){ const st=await PAR.zpStateLoad().catch(()=>null); if(st){ S.add=st.add||[]; S.cal=st.cal||{}; MMAN=st.mman||{}; S.p26f=st.p26f||[]; S.mark=st.mark||{}; rulesSet(st.rules); LS.set("add",S.add); LS.set("cal",S.cal); LS.set("mman",MMAN); }
+      else { S.p26f=LS.get("p26f",[]); S.mark=LS.get("mark",{}); rulesSet(LS.get("rules",{})); }
       Object.entries(FIXMAP).forEach(([raw,hin])=>{ if(!MMAN[raw]) MMAN[raw]={hin,auto:1}; }); }
     FEED=await PAR.zpFeed({wipDays:+$("wipDays").value||14,prog:m=>{ ld.textContent=m; }});
     TODAY=FEED.at; OLD=addD(TODAY,-7); INV=FEED.INV; MASTER=FEED.MASTER; ALIAS=FEED.ALIAS;
