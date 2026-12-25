@@ -94,6 +94,11 @@ table.dm td.q.prv{color:#6a1b9a;font-weight:bold}table.dm td.q.inv{background:#e
 
 <div class="card"><h2><span class="n">5</span>注文・内示に対して足りないもの <span class="sub">在庫・造型ずみ（未検査）・計画をあてても足りない数</span></h2><div id="short"></div></div>
 </main>
+<dialog id="dlgS"><h3 style="margin:0 0 8px">✂ 計画を分ける</h3><div id="spH"></div><div id="spDates"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin:6px 0"><button class="pri" id="spBy">選んだ出荷日を別の計画にする</button></div>
+<div class="sub" style="margin-top:8px;border-top:1px solid #e0e0e0;padding-top:8px">数で分ける：<input id="spN" inputmode="numeric" style="width:90px"> 個（良品）を別の計画にする <span id="spNInfo"></span> <button id="spNum">数で分ける</button></div>
+<div class="sub" style="margin-top:6px">分けた計画は同じ勤務にもう1つ出ます。ドラッグでほかの日・勤務へ移すと、複数ロットになります。</div>
+<div style="display:flex;justify-content:flex-end;margin-top:8px"><button id="spX">閉じる</button></div></dialog>
 <dialog id="dlgM"><h3 style="margin:0 0 8px">📝 造型マスターに入れる</h3><div class="sub" id="dmH" style="margin-bottom:8px"></div>
 <label>造型の品番（造型生産計画に入れる品番）<input id="mH" list="mHL"><datalist id="mHL"></datalist></label>
 <label>部品別データの品番から写す（似ている品番を選ぶと、下に全部入ります）<input id="mCp" list="mPL" placeholder="例：RD2331B-000"><datalist id="mPL"></datalist></label>
@@ -337,7 +342,21 @@ function renderWeek(){ if(!S.wk&&S.weeks[0]) S.wk=(S.weeks.find(w=>w.days[w.days
 $("week").addEventListener("change",e=>{ const c=e.target.closest("[data-cal]"); if(!c) return; const d=c.dataset.cal; S.cal[d]=c.value; LS.set("cal",S.cal); zpSaveLater();
   const n=S.add.filter(a=>a.draft&&a.date===d&&!shOk(d,a.sh)).length; renderAll(); if(n&&confirm(`${md(d)} の休みにした勤務に下書きが ${n} 件あります。下書きを作り直しますか？`)) makeDraft(); });
 $("wk").onchange=()=>{ S.wk=$("wk").value; renderWeek(); };
-$("week").addEventListener("click",e=>{ const bx=e.target.closest("[data-delx]");
+// 製品を押す → 出荷日ごと（または数）で分ける。分けた分は同じ勤務に別の計画として出るので、ドラッグでほかの日へ移せる
+let SPA=null; function openSplit(id){ const a=S.add.find(x=>x.id===id); if(!a) return; SPA=a; const ds=(a.src||[]).slice().sort(), sq=a.srcQ||{}; const kk=(M[a.k]||{}).koma||1;
+  $("spH").innerHTML=`<b>${esc(a.hin)}</b>　${md(a.date)}（${wd(a.date)}）${a.sh==="d"?"昼勤":"夜勤"}　${fmt(a.q)}個（${Math.ceil(a.q/kk)}枠）${a.draft?"・下書き":""}`;
+  $("spDates").innerHTML=ds.length>1?`<div class="sub" style="margin:6px 0 4px">別の計画にする出荷日を選んでください</div>`+ds.map((d,i)=>`<label style="display:block;margin:4px 0"><input type="checkbox" data-spd="${d}" ${i===ds.length-1?"checked":""}> ${md(d)}（${wd(d)}）出荷分${sq[d]?`　注文 ${fmt(sq[d])}個`:""}</label>`).join(""):`<div class="sub" style="margin:6px 0">出荷日は ${ds.map(md).join("・")||"なし"} の1つだけです。数で分けてください</div>`;
+  $("spBy").hidden=ds.length<2; $("spN").value=""; $("spNInfo").textContent=`（全部で ${fmt(a.need||a.q)}個の良品が必要）`; $("dlgS").showModal(); }
+function splitDo(byDate){ const a=SPA; if(!a) return; const ds=(a.src||[]).slice().sort(), sq=a.srcQ||{}; let take=[], needB=0;
+  if(byDate){ take=[...document.querySelectorAll("#spDates [data-spd]:checked")].map(x=>x.dataset.spd); if(!take.length||take.length===ds.length){ alert("のこす出荷日と、分ける出荷日の両方が必要です"); return; }
+    const tot=ds.reduce((s,d)=>s+(+sq[d]||1),0), part=take.reduce((s,d)=>s+(+sq[d]||1),0); needB=Math.round((a.need||0)*part/tot); }
+  else { needB=Math.round(+String($("spN").value).replace(/[^\d]/g,"")||0); if(!(needB>0&&needB<(a.need||0))){ alert(`1〜${fmt((a.need||1)-1)} の数を入れてください`); return; } take=[]; }
+  const b=Object.assign({},a,{id:Math.random().toString(36).slice(2),at:Date.now(),need:needB,src:byDate?take:ds.slice(),srcQ:byDate?Object.fromEntries(take.map(d=>[d,sq[d]])):{}});
+  a.need=Math.max(0,(a.need||0)-needB); if(byDate){ a.src=ds.filter(d=>!take.includes(d)); take.forEach(d=>delete a.srcQ[d]); }
+  a.q=qOf(a); b.q=qOf(b); S.add.push(b); $("dlgS").close(); save(); renderAll(); }
+$("spBy").onclick=()=>splitDo(true); $("spNum").onclick=()=>splitDo(false); $("spX").onclick=()=>$("dlgS").close();
+$("week").addEventListener("click",e=>{ const it0=e.target.closest(".it[data-id]"); if(it0&&!e.target.closest("button")){ e.stopPropagation(); openSplit(it0.dataset.id); return; }
+  const bx=e.target.closest("[data-delx]");
   if(bx){ e.stopPropagation(); const [d,sh,k]=bx.dataset.delx.split("|"), o=S.days[d], ex=o&&o[sh].find(x=>x&&x.k===k); if(!ex) return;
     const pend=S.add.filter(a=>!a.out&&!a.draft&&a.k===k&&a.date===d&&a.sh===sh);
     if(!confirm(`${ex.hin}（${md(d)} ${sh==="d"?"昼勤":"夜勤"} ${fmt(ex.q)}個）を Excel から消しますか？${pend.length?"\nここで追加した分もいっしょに消します。":""}\n「造型生産計画に書き込んでダウンロード」で、その行が空になります。`)) return;
